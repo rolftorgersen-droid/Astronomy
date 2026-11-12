@@ -69,14 +69,11 @@
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE734;" /><TextBlock Text="Himlen nu" /></StackPanel>
                     </RadioButton>
 
-                    <TextBlock Text="PÅ VÄG" Style="{StaticResource Label}" Margin="12,22,0,8" />
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsEnabled="False" Opacity="0.55"
-                                 ToolTip="Solsystemet i 3D med fri kamera – kommer i en senare version">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE909;" /><TextBlock Text="Solsystemet 3D" />
-                            <Border Style="{StaticResource SoonBadge}"><TextBlock Text="snart" FontSize="10" /></Border>
-                        </StackPanel>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Solar" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE909;" /><TextBlock Text="Solsystemet 3D" /></StackPanel>
                     </RadioButton>
+
+                    <TextBlock Text="PÅ VÄG" Style="{StaticResource Label}" Margin="12,22,0,8" />
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsEnabled="False" Opacity="0.55"
                                  ToolTip="Stjärnors födelse, liv och död i ett interaktivt HR-diagram – kommer i en senare version">
                         <StackPanel Orientation="Horizontal">

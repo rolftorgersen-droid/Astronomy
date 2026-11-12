@@ -350,6 +350,81 @@ public static class ObjectInfoBuilder
     }
 
     // =====================================================================
+    //  Solsystemet i 3D
+    // =====================================================================
+
+    /// <summary>Information om ett objekt sett "utifrån" i 3D-vyn: banan, farten och skalan.</summary>
+    public static ObjectInfo ForOrbitView(BodyInfo b, double t, Vec3 helio, Vec3 earth)
+    {
+        var info = new ObjectInfo { Title = b.Name, Subtitle = b.Type, Accent = b.Color };
+        double r = helio.Length;
+
+        if (b.Kind == BodyKind.Sun)
+        {
+            info.Rows.Add(("Avstånd till jorden", $"{N(earth.Length, 4)} AU"));
+            info.Rows.Add(("Ljusets restid till jorden", $"{N(earth.Length * AstroMath.AuKm / AstroMath.LightKmS / 60, 1)} minuter"));
+        }
+        else if (b.Kind == BodyKind.Moon)
+        {
+            double km = (helio - earth).Length * AstroMath.AuKm;
+            info.Rows.Add(("Avstånd till jorden", $"{N(km, 0)} km"));
+            info.Rows.Add(("Fart runt jorden", "≈ 1,02 km/s (3 680 km/h)"));
+            info.Deep.Add(("Månen i rätt skala",
+                $"Månen är {N(km, 0)} km bort – ungefär 30 jorddiametrar. Får jorden plats på en fotboll (22 cm) är månen en tennisboll " +
+                "7 meter bort. I läsbar skala har avståndet förstorats kraftigt, annars skulle månen ligga inne i jordens prick."));
+        }
+        else
+        {
+            var o = b.Orbit!;
+            double a = o.SemiMajorAxis(t);
+            double e = o.E + o.DE * t;
+            double rKm = r * AstroMath.AuKm, aKm = a * AstroMath.AuKm;
+            double v = Math.Sqrt(SolarSystem.GmSunKm3S2 * (2 / rKm - 1 / aKm));
+            double vPeri = Math.Sqrt(SolarSystem.GmSunKm3S2 * (2 / (aKm * (1 - e)) - 1 / aKm));
+            double vAph = Math.Sqrt(SolarSystem.GmSunKm3S2 * (2 / (aKm * (1 + e)) - 1 / aKm));
+            info.Rows.Add(("Avstånd till solen", $"{N(r, 3)} AU ({Big(rKm)} km)"));
+            info.Rows.Add(("Fart i banan just nu", $"{N(v, 1)} km/s ({N(v * 3600, 0)} km/h)"));
+            if (b.Id != "earth")
+            {
+                double d = (helio - earth).Length;
+                info.Rows.Add(("Avstånd till jorden", $"{N(d, 3)} AU"));
+                info.Rows.Add(("Ljusets restid till jorden", $"{N(d * AstroMath.AuKm / AstroMath.LightKmS / 60, 1)} minuter"));
+            }
+            info.Rows.Add(("Banans storlek (a)", $"{N(a, 3)} AU"));
+            info.Rows.Add(("Excentricitet (e)", N(e, 4)));
+            info.Rows.Add(("Banans lutning", $"{N(o.I + o.DI * t, 2)}° mot ekliptikan"));
+
+            info.Deep.Add(("Hur fort går planeten?",
+                "Farten i en ellipsbana ges av vis-viva-ekvationen, som följer av att rörelseenergi plus lägesenergi är konstant:\n\n" +
+                "    v² = G·M☉ · (2/r − 1/a)\n\n" +
+                $"Med G·M☉ = 1,327 · 10¹¹ km³/s², r = {Big(rKm)} km och a = {Big(aKm)} km blir v ≈ {N(v, 2)} km/s.\n\n" +
+                $"Närmast solen (perihelium) går {b.Name} {N(vPeri, 2)} km/s och längst bort (aphelium) {N(vAph, 2)} km/s. " +
+                "Det är Keplers andra lag: en linje från solen till planeten sveper över lika stora ytor på lika lång tid."));
+            info.Deep.Add(("Omloppstiden",
+                "Keplers tredje lag, P² = a³ (år och AU), ger\n\n" +
+                $"    P = {N(a, 3)}^1,5 = {N(o.PeriodYears(t), 3)} år\n\n" +
+                "Ju längre ut, desto långsammare och desto längre väg. Neptunus har gått runt solen bara en gång sedan den upptäcktes 1846 (varvet fullbordades 2011)."));
+            if (b.Id == "earth")
+                info.Deep.Add(("Vi rusar fram",
+                    $"Jorden går {N(v, 1)} km/s runt solen – från Stockholm till Göteborg på mindre än 15 sekunder. " +
+                    "I januari är vi närmast solen och går som fortast; i juli längst bort och långsammast. Därför är vinterhalvåret på norra halvklotet några dygn kortare än sommarhalvåret."));
+        }
+
+        info.Facts.Add(("Diameter", b.Diameter));
+        info.Facts.Add(("Massa", b.Mass));
+        info.Facts.Add(("Rotation", b.Day));
+        info.Facts.Add((b.Kind == BodyKind.Planet ? "Ett varv runt solen" : b.Kind == BodyKind.Moon ? "Månad" : "Galaktiskt år", b.Year));
+        info.Facts.Add(("Temperatur", b.Temperature));
+        if (b.Kind != BodyKind.Moon) info.Facts.Add((b.Kind == BodyKind.Sun ? "Planeter" : "Månar", b.Moons));
+
+        info.Deep.Add(("Solsystemet är tomt",
+            "Krymp solen till en apelsin (10 cm). Då är jorden ett sandkorn 11 meter bort, Jupiter en körsbärskärna 56 meter bort " +
+            "och Neptunus ett pepparkorn 320 meter bort. Närmaste stjärna, Proxima Centauri, skulle ligga 2 900 km bort – ungefär som från Stockholm till Lissabon. " +
+            "Slå på Verklig skala för att se hur små planeterna egentligen är."));
+        return info;
+    }
+
+    // =====================================================================
     //  Stjärnbild
     // =====================================================================
 

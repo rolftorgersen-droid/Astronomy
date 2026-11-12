@@ -78,7 +78,18 @@ public static class SolarSystem
         "Isjätte, den yttersta planeten", "49 244 km", "17,1 jordmassor", "16 h 6 min", "164,8 år",
         "≈ −200 °C", "16 kända", C(110, 150, 255));
 
+    /// <summary>Jorden (används i 3D-vyn).</summary>
+    public static readonly BodyInfo Earth = new("earth", "Jorden", BodyKind.Planet, Orbits.EarthMoon, 6371.0,
+        "Stenplanet – den enda platsen vi vet har liv", "12 742 km", "1 jordmassa (5,97 · 10²⁴ kg)", "23 h 56 min (stjärndygn)",
+        "365,26 dygn", "15 °C i medel", "1 (Månen)", C(90, 150, 255));
+
     public static IReadOnlyList<BodyInfo> All { get; } = [Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune];
+
+    /// <summary>De åtta planeterna i ordning från solen.</summary>
+    public static IReadOnlyList<BodyInfo> Planets { get; } = [Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune];
+
+    /// <summary>Solens gravitationsparameter GM☉ i km³/s².</summary>
+    public const double GmSunKm3S2 = 1.32712440018e11;
 
     /// <summary>Ljusets gångtid för 1 AU i dygn.</summary>
     private const double LightDaysPerAu = 0.0057755183;

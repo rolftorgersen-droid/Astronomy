@@ -18,5 +18,6 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - `Astro/` – beräkningar: tid och koordinater (`SkyFrame`), planetbanor (`Orbits`), Sol/Måne/planeter (`SolarSystem`),
   stjärnkatalog, stjärnbilder, upp/nedgång, fysiktexter (`ObjectInfo`).
 - `Controls/SkyCanvas.cs` – ritar himlen (stereografisk projektion) och sköter musen.
-- `Views/` – sidorna. Kommande: Solsystemet 3D, Stjärnors liv, Exoplaneter, Fysiklabb.
+- `Controls/OrbitCanvas.cs` – Solsystemet i 3D med egen perspektivprojektion och fri kamera.
+- `Views/` – sidorna. `InfoRenderer` ritar informationspanelerna. Kommande: Stjärnors liv, Exoplaneter, Fysiklabb.
 - `Data/` – stjärnor (HYG 4.1) och stjärnbildslinjer (Stellarium), byggs med `tools/build_star_data.py`.

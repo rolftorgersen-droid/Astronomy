@@ -1,0 +1,90 @@
+<UserControl x:Class="Astronomy.Views.SolarSystemView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Astronomy.Controls">
+    <UserControl.Resources>
+        <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= Tid ================= -->
+        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" MinWidth="300">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="DateText" Text="–" FontSize="19" FontWeight="SemiBold" />
+                        <Border x:Name="LiveBadge" Margin="10,0,0,0" CornerRadius="6" Padding="7,1" VerticalAlignment="Center"
+                                Background="{StaticResource GoodBrush}">
+                            <TextBlock Text="JUST NU" FontSize="10.5" FontWeight="Bold" Foreground="#0B1020" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="SubText" Style="{StaticResource Muted}" Margin="0,3,0,0"
+                               Text="Planeternas verkliga lägen i sina banor runt solen" />
+                </StackPanel>
+
+                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource ToolButton}" Content="−1 år" Tag="-365.25" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource ToolButton}" Content="−1 månad" Tag="-30" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource ToolButton}" Content="−1 dygn" Tag="-1" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="Nu" Padding="14,6" Margin="0,0,4,4" Click="Now_Click" />
+                    <Button Style="{StaticResource ToolButton}" Content="+1 dygn" Tag="1" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource ToolButton}" Content="+1 månad" Tag="30" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource ToolButton}" Content="+1 år" Tag="365.25" Click="Step_Click" Margin="0,0,12,4" />
+                    <Button Style="{StaticResource ToolButton}" Click="Play_Click" Margin="0,0,4,4">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="PlayIcon" FontFamily="{StaticResource Icons}" Text="&#xE768;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock x:Name="PlayText" Text="Spela" />
+                        </StackPanel>
+                    </Button>
+                    <ComboBox x:Name="SpeedBox" Width="160" Margin="0,0,0,4" SelectionChanged="SpeedBox_SelectionChanged" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ================= Visning ================= -->
+        <WrapPanel Grid.Row="1" Margin="20,10,20,4">
+            <ToggleButton x:Name="ChipReal" Style="{StaticResource ChipToggle}" Content="Verklig skala" Click="Chip_Click"
+                          ToolTip="Verkliga avstånd och storlekar – då ser du hur tomt solsystemet är" />
+            <ToggleButton x:Name="ChipOrbits" Style="{StaticResource ChipToggle}" Content="Banor" IsChecked="True" Click="Chip_Click" />
+            <ToggleButton x:Name="ChipNames" Style="{StaticResource ChipToggle}" Content="Namn" IsChecked="True" Click="Chip_Click" />
+            <ToggleButton x:Name="ChipBelt" Style="{StaticResource ChipToggle}" Content="Asteroidbältet" IsChecked="True" Click="Chip_Click"
+                          ToolTip="Illustration av huvudbältet mellan Mars och Jupiter" />
+            <ToggleButton x:Name="ChipLine" Style="{StaticResource ChipToggle}" Content="Siktlinje från jorden" Click="Chip_Click"
+                          ToolTip="Linjen från jorden genom vald planet visar var vi ser den bland stjärnorna. Spela upp tiden och se den vända (retrograd rörelse)." />
+            <Border Width="16" />
+            <Button Style="{StaticResource ToolButton}" Content="Hela solsystemet" Click="All_Click" Margin="0,0,6,6" />
+            <Button Style="{StaticResource ToolButton}" Content="Inre planeterna" Click="Inner_Click" Margin="0,0,6,6" />
+        </WrapPanel>
+
+        <!-- ================= 3D + panel ================= -->
+        <Grid Grid.Row="2" Margin="20,6,20,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="370" />
+            </Grid.ColumnDefinitions>
+
+            <Border CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
+                <c:OrbitCanvas x:Name="Scene" />
+            </Border>
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="GÅ TILL" Style="{StaticResource Label}" Margin="4,0,0,8" />
+                    <Border Style="{StaticResource Card}" Padding="8">
+                        <WrapPanel x:Name="Jump" />
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel x:Name="InfoHost" />
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

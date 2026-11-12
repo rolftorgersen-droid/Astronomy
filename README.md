@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.1.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.2.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -12,9 +12,15 @@ Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna
 - Informationspanel med läge, upp- och nedgång, avstånd och fakta, plus fördjupning med fysiken bakom
 - Ekliptikan, koordinatnät, genomskinlig mark, verkligt dagsljus och rött nattläge
 
+## Solsystemet 3D (version 0.2)
+
+- Planeternas verkliga lägen i sina banor, med fri kamera (vrid, flytta, zooma) och mjuk flygning till varje planet
+- Läsbar och verklig skala, Saturnus ringar, asteroidbältet och stjärnhimlen i bakgrunden
+- Tiden kan spelas upp från ett dygn till tio år per sekund – och siktlinjen från jorden visar retrograd rörelse
+- Fart i banan (vis-viva), Keplers lagar och skalmodeller under Fördjupning
+
 ## På väg
 
-- **Solsystemet i 3D** med fri kamera, verklig och läsbar skala
 - **Stjärnors liv** – interaktivt HR-diagram från gasmoln till vit dvärg, neutronstjärna eller svart hål
 - **Exoplaneter** – NASA:s katalog, transit- och radialhastighetsmetoden, beboeliga zoner
 - **Fysiklabb** – gravitation och banor, Keplers lagar, svartkroppsstrålning, spektrallinjer och rödförskjutning

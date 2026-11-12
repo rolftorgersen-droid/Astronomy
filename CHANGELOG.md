@@ -2,6 +2,14 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.2.0] – 2026-11-12
+
+- **Nytt**: *Solsystemet 3D* – solen och alla planeter på sina verkliga platser i banorna, med fri kamera: dra för att vrida, högerklicka och dra för att flytta, rulla för att zooma. Klicka på en planet så flyger kameran dit och följer den.
+- **Nytt**: växla mellan läsbar och *verklig skala* – med mjuk övergång – och se hur små planeterna är jämfört med avstånden.
+- **Nytt**: spela upp tiden från ett dygn till tio år per sekund (även baklänges). *Siktlinje från jorden* visar varför planeter ibland ser ut att gå baklänges.
+- **Nytt**: Saturnus ringar i rätt lutning, månen runt jorden, asteroidbältet (illustration) och stjärnhimlen i bakgrunden. Planeterna belyses från solen och visar fas.
+- **Nytt**: informationspanel med avstånd, fart i banan just nu och fördjupning: vis-viva-ekvationen, Keplers andra och tredje lag och solsystemet i skalmodell.
+
 ## [0.1.0] – 2026-11-12
 
 Första versionen (testversion, inte publicerad).

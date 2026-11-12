@@ -59,6 +59,7 @@ public partial class MainWindow : Window
             view = key switch
             {
                 "Sky" => new SkyView(),
+                "Solar" => new SolarSystemView(),
                 "About" => new AboutView(),
                 _ => throw new ArgumentOutOfRangeException(nameof(key)),
             };
