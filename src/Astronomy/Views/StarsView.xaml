@@ -62,8 +62,14 @@
                 <Border CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
                     <Grid>
                         <c:HrCanvas x:Name="Hr" />
-                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,14,0" IsHitTestVisible="False"
-                                   Foreground="#A0AECB" FontSize="12" Text="Hertzsprung–Russell-diagrammet · klicka på en stjärna" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,14,0">
+                            <TextBlock IsHitTestVisible="False" Foreground="#A0AECB" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"
+                                       Text="Rulla för att zooma · dra för att flytta · klicka på en stjärna" />
+                            <TextBox x:Name="StarSearch" Width="150" KeyDown="StarSearch_KeyDown"
+                                     ToolTip="Skriv en stjärna, t.ex. Betelgeuse, Vega eller Sirius, och tryck Enter" />
+                            <Button Style="{StaticResource ToolButton}" Content="Hitta" Margin="6,0,6,0" Click="StarSearch_Click" />
+                            <Button Style="{StaticResource ToolButton}" Content="Hela diagrammet" Margin="0" Click="ResetZoom_Click" />
+                        </StackPanel>
                     </Grid>
                 </Border>
                 <StackPanel Grid.Row="1" Margin="0,12,0,0">

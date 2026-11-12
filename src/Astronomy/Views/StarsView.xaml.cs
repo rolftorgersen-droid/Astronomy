@@ -256,7 +256,71 @@ public partial class StarsView : UserControl
         if (!double.IsNaN(r)) info.Rows.Add(("Radie", $"{FormatNum(r)} × solens"));
         info.Rows.Add(("Avstånd", $"{s.DistLy.ToString(s.DistLy < 100 ? "0.0" : "N0", Sv)} ljusår"));
         if (s.Spect.Length > 0) info.Rows.Add(("Spektraltyp", s.Spect));
-        InfoRenderer.Render(PickedHost, info, false, _ => { });
+
+        // Följ stjärnan: starta simulatorn med en uppskattad massa i det skede stjärnan är i nu.
+        var (mass, stage, note) = StellarEvolution.Estimate(s);
+        var follow = new Button
+        {
+            Style = (Style)FindResource("PrimaryButton"), Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left,
+            Content = $"Följ {s.DisplayName} genom livet",
+            ToolTip = $"Startar simulatorn med ≈ {mass.ToString("0.#", Sv)} solmassor",
+        };
+        follow.Click += (_, _) => FollowStar(mass, stage);
+        var panel = new StackPanel();
+        panel.Children.Add(follow);
+        panel.Children.Add(new TextBlock
+        {
+            Text = $"Uppskattad massa ≈ {mass.ToString("0.#", Sv)} solmassor. {note}",
+            Style = (Style)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(0, 6, 0, 0),
+        });
+        InfoRenderer.Render(PickedHost, info, false, _ => { }, panel);
+    }
+
+    /// <summary>Startar simulatorn med en stjärna av given massa, placerad i rätt skede – och spelar upp resten av livet.</summary>
+    private void FollowStar(double mass, StageKind kind)
+    {
+        double m = mass < 1 ? Math.Round(mass, 2) : mass < 10 ? Math.Round(mass, 1) : Math.Round(mass);
+        _ready = false;
+        MassSlider.Value = Math.Log10(m);
+        _ready = true;
+        var track = StellarEvolution.Track(m);
+        int idx = track.FindIndex(st => st.Kind == kind);
+        if (idx < 0) idx = track.FindIndex(st => st.Kind == StageKind.MainSequence);
+        SetPlaying(false);
+        SetMass(m, startAt: Math.Max(0, idx) + 0.5);
+    }
+
+    // =====================================================================
+    //  Sök och zoom i diagrammet
+    // =====================================================================
+
+    private void StarSearch_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Enter) return;
+        FindStar();
+        e.Handled = true;
+    }
+
+    private void StarSearch_Click(object sender, RoutedEventArgs e) => FindStar();
+
+    private void ResetZoom_Click(object sender, RoutedEventArgs e) => Hr.ResetZoom();
+
+    private void FindStar()
+    {
+        var q = StarSearch.Text.Trim();
+        if (q.Length == 0) return;
+        bool Usable(Star s) => !double.IsNaN(s.Lum) && s.Lum > 0 && s.DistPc > 0 && !double.IsNaN(s.BV);
+        var stars = StarCatalog.Instance.Stars;
+        var hit = stars.FirstOrDefault(s => Usable(s) && s.Proper.Equals(q, StringComparison.OrdinalIgnoreCase))
+                  ?? stars.FirstOrDefault(s => Usable(s) && s.BayerName.Equals(q, StringComparison.OrdinalIgnoreCase))
+                  ?? stars.FirstOrDefault(s => Usable(s) && s.Proper.StartsWith(q, StringComparison.OrdinalIgnoreCase));
+        if (hit is null)
+        {
+            MessageBox.Show($"Hittade ingen stjärna som heter \"{q}\" i diagrammet.\n\nPröva till exempel Betelgeuse, Rigel, Vega, Sirius eller Aldebaran.",
+                AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        Hr.FocusStar(hit);
     }
 
     // =====================================================================

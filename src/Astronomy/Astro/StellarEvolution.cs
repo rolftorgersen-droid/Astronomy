@@ -292,6 +292,68 @@ public static class StellarEvolution
         return WithAges(s);
     }
 
+    /// <summary>Massan på huvudserien som ger luminositeten L (söks numeriskt, eftersom sambandet är styckvis).</summary>
+    public static double MassForLuminosity(double lum)
+    {
+        double lo = 0.08, hi = 150;
+        for (int i = 0; i < 60; i++)
+        {
+            double mid = Math.Sqrt(lo * hi);
+            if (ZamsLuminosity(mid) < lum) lo = mid; else hi = mid;
+        }
+        return Math.Sqrt(lo * hi);
+    }
+
+    /// <summary>
+    /// Grov uppskattning av en verklig stjärnas massa och vilket skede den är i, utifrån spektraltyp,
+    /// temperatur och utstrålning. Används för att kunna "följa" en stjärna ur katalogen i simulatorn.
+    /// </summary>
+    public static (double Mass, StageKind Stage, string Note) Estimate(Star s)
+    {
+        double t = StarPhysics.TemperatureFromBV(s.BV);
+        double lum = double.IsNaN(s.Lum) || s.Lum <= 0 ? 1 : s.Lum;
+        var (cls, lc) = StarPhysics.ParseSpectrum(s.Spect);
+
+        if (cls == "D")
+            return (3, StageKind.WhiteDwarf, "En vit dvärg – stjärnan var troligen 1–6 solmassor när den föddes.");
+
+        if (lc.Length == 0)
+        {
+            // Ingen luminositetsklass: avgör med hur ljus den är jämfört med en huvudseriestjärna med samma temperatur.
+            double mGuess = MassForLuminosity(lum);
+            double lMs = ZamsLuminosity(mGuess);
+            double tMs = Temperature(lMs, ZamsRadius(mGuess));
+            lc = !double.IsNaN(t) && t < tMs * 0.75 ? (lum > 5000 ? "I" : "III") : "V";
+        }
+
+        switch (lc)
+        {
+            case "V" or "VI":
+            {
+                double m = Math.Clamp(MassForLuminosity(lum / 1.3), 0.1, 60);
+                return (m, StageKind.MainSequence, "Massan är uppskattad ur utstrålningen med massa–luminositetssambandet L ∝ M^3,5.");
+            }
+            case "IV":
+            {
+                double m = Math.Clamp(MassForLuminosity(lum / 2.2), 0.5, 7);
+                return (m, StageKind.Subgiant, "En underjätte – massan är uppskattad ur utstrålningen.");
+            }
+            case "III" or "II":
+            {
+                double m = Math.Clamp(1.8 * Math.Pow(lum / 100, 0.22), 0.9, 7.5);
+                return (m, StageKind.RedGiant, "Jättars massa går inte att läsa ut ur ljusstyrkan lika säkert – det här är en grov gissning.");
+            }
+            default:
+            {
+                double m = Math.Clamp(MassForLuminosity(lum / 1.5), 8.5, 60);
+                bool red = !double.IsNaN(t) && t < 6500;
+                if (red && m >= 30) m = 25; // tyngre stjärnor blir inte röda superjättar i modellen
+                return (m, red ? StageKind.RedSupergiant : StageKind.BlueSupergiant,
+                    "En superjätte – massan är uppskattad ur utstrålningen och är osäker.");
+            }
+        }
+    }
+
     private static Stage WhiteDwarf(double wdMass, double t0, double l0, bool helium)
     {
         double radius = 0.0126 * Math.Pow(wdMass / 0.6, -1.0 / 3);

@@ -2,6 +2,13 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.4.0] – 2026-11-12
+
+- **Nytt**: zooma i HR-diagrammet – rulla med musen för att zooma kring muspekaren och dra för att flytta. Dubbelklicka eller tryck *Hela diagrammet* för att visa allt. Axlarna får tätare skala när du zoomar in.
+- **Nytt**: när du har zoomat in visas stjärnornas namn direkt i diagrammet, och namn, temperatur och utstrålning visas när du håller muspekaren över en stjärna.
+- **Nytt**: sök efter en stjärna (t.ex. Betelgeuse, Vega eller Sirius) – diagrammet zoomar in och markerar den.
+- **Nytt**: *Följ stjärnan genom livet* – välj en stjärna i diagrammet så startar simulatorn med en uppskattad massa i det skede stjärnan är i nu, och du kan spela upp resten av dess liv.
+
 ## [0.3.0] – 2026-11-12
 
 - **Nytt**: *Stjärnors liv* – ett Hertzsprung–Russell-diagram med drygt 4 000 av katalogens stjärnor, områden för huvudserien, jättar och vita dvärgar och linjer som visar stjärnornas radie. Klicka på en stjärna för att se vad den är.

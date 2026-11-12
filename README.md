@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.3.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.4.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -21,7 +21,8 @@ Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna
 
 ## Stjärnors liv (version 0.3)
 
-- Hertzsprung–Russell-diagram med katalogens stjärnor, linjer för samma radie och klickbara stjärnor
+- Hertzsprung–Russell-diagram med katalogens stjärnor, linjer för samma radie och klickbara stjärnor – zooma, flytta och sök
+- Följ en verklig stjärna (t.ex. Betelgeuse) genom resten av livet i simulatorn
 - Simulator: välj massa och följ stjärnan från gasmoln och protostjärna via huvudserien till vit dvärg, neutronstjärna eller svart hål
 - Bild av stjärnan i varje skede (storlek jämfört med solen) och fysiken bakom varje steg
 - Räknare för Jeansmassan – när ett gasmoln kollapsar och bildar stjärnor
