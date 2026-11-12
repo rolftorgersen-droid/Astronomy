@@ -1,0 +1,60 @@
+name: Bygg
+
+# Bygger programmet vid varje push och PR. Ingen publicering till rolfit.se ännu:
+# Rolf testar först i Visual Studio, och publiceringen läggs till när programmet är klart för det.
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ '**.md', '.gitignore', 'LICENSE*' ]
+  pull_request:
+    paths-ignore: [ '**.md', '.gitignore', 'LICENSE*' ]
+  workflow_dispatch:
+
+concurrency:
+  group: bygg-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Läs versionsnummer
+        id: ver
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.VersionPrefix | Where-Object { $_ } | Select-Object -First 1
+          $v = "$v".Trim()
+          Write-Host "Version: $v"
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Bygg (Release)
+        run: dotnet build src/Astronomy/Astronomy.csproj -c Release
+
+      # Fristående exe: .NET behöver inte vara installerat på datorn.
+      - name: Publicera exe
+        run: >
+          dotnet publish src/Astronomy/Astronomy.csproj -c Release -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -o publish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 7
+          name: Astronomy-${{ steps.ver.outputs.version }}
+          path: publish/Astronomy.exe
+
+      - name: Sammanfattning
+        if: always()
+        shell: pwsh
+        run: |
+          "## Astronomy ${{ steps.ver.outputs.version }}`n`nExe-filen finns under **Artifacts** ovan (testversion, publiceras inte)." >> $env:GITHUB_STEP_SUMMARY

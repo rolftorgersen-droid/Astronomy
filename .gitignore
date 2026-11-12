@@ -1,0 +1,21 @@
+## Visual Studio / .NET
+.vs/
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+TestResults/
+*.log
+.idea/
+
+# Installationsprogram (byggs i CI)
+installer-output/
+installer/Swedish.isl
+
+# Filer till rolfit.se (skapas av bygget)
+rolfit/
+rolfit-astronomy.zip

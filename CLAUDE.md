@@ -1,0 +1,22 @@
+# Astronomy – instruktioner för Claude
+
+Astronomy är ett WPF-program (.NET 10, Windows 10/11) av Rolf Torgersen: stjärnhimlen just nu, solsystemet och astrofysik
+som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programmet, i commits och i dokumentation skrivs på **svenska**.
+
+## Arbetssätt
+
+- Programmet följer samma upplägg som NetTester: mörkt tema (`Themes/Theme.xaml`), sidomeny, version i `Directory.Build.props`,
+  `CHANGELOG.md`, svenskt gränssnitt och bygge med GitHub Actions vid push.
+- Pusha ändringar direkt till `main`. Rolf hämtar dem i Visual Studio och testar.
+- **Ingen publicering till rolfit.se ännu.** Rolf testar först; publicering (installationsprogram, uppdateringar, rolfit.se) läggs
+  till först när han säger till.
+- Höj versionen vid varje ändring (rättning → PATCH, ny funktion → MINOR) och skriv ett avsnitt överst i `CHANGELOG.md`.
+- Säg ärligt att programmet inte har körts – det finns ingen Windows-dator i molnmiljön, så kontrollen är att bygget blir grönt.
+
+## Kodstruktur
+
+- `Astro/` – beräkningar: tid och koordinater (`SkyFrame`), planetbanor (`Orbits`), Sol/Måne/planeter (`SolarSystem`),
+  stjärnkatalog, stjärnbilder, upp/nedgång, fysiktexter (`ObjectInfo`).
+- `Controls/SkyCanvas.cs` – ritar himlen (stereografisk projektion) och sköter musen.
+- `Views/` – sidorna. Kommande: Solsystemet 3D, Stjärnors liv, Exoplaneter, Fysiklabb.
+- `Data/` – stjärnor (HYG 4.1) och stjärnbildslinjer (Stellarium), byggs med `tools/build_star_data.py`.

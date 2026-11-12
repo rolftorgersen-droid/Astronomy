@@ -1,0 +1,681 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
+using Astronomy.Astro;
+using Astronomy.Services;
+
+namespace Astronomy.Controls;
+
+/// <summary>
+/// Ritar himlen som en observatör ser den: stjärnor, stjärnbilder, Solen, Månen och planeterna,
+/// med horisont och väderstreck. Dra med musen för att titta runt, rulla för att zooma, klicka för att välja.
+///
+/// Projektionen är stereografisk: den bevarar former (cirklar blir cirklar), så stjärnbilderna
+/// ser rätt ut även med stort synfält. Det är samma projektion som används i vridbara stjärnkartor.
+/// </summary>
+public sealed class SkyCanvas : FrameworkElement
+{
+    private SkyFrame? _frame;
+    private IReadOnlyList<BodyState> _bodies = [];
+    private Vec3[] _starH = [];
+
+    private double _az = 180, _alt = 30, _fov = 100;
+
+    public SkyCanvas()
+    {
+        ClipToBounds = true;
+        Focusable = true;
+        Cursor = Cursors.Arrow;
+    }
+
+    public event Action<SkySelection?>? SelectionChanged;
+    public event Action? ViewChanged;
+
+    public double ViewAz { get => _az; set { _az = AstroMath.Norm360(value); InvalidateVisual(); } }
+    public double ViewAlt { get => _alt; set { _alt = Math.Clamp(value, -89.5, 89.5); InvalidateVisual(); } }
+    public double Fov { get => _fov; set { _fov = Math.Clamp(value, 4, 180); InvalidateVisual(); } }
+
+    private SkySelection? _selected;
+    public SkySelection? Selected
+    {
+        get => _selected;
+        set { _selected = value; InvalidateVisual(); SelectionChanged?.Invoke(value); }
+    }
+
+    /// <summary>Gränsmagnitud just nu (svagaste stjärnan som ritas).</summary>
+    public double LimitingMagnitude { get; private set; } = 6;
+    /// <summary>Solens höjd (grader) vid senaste uppdateringen.</summary>
+    public double SunAltitude { get; private set; } = -90;
+
+    public void Update(SkyFrame frame, IReadOnlyList<BodyState> bodies)
+    {
+        _frame = frame;
+        _bodies = bodies;
+        var stars = StarCatalog.Instance.Stars;
+        if (_starH.Length != stars.Count) _starH = new Vec3[stars.Count];
+        for (int i = 0; i < stars.Count; i++)
+            _starH[i] = SkyFrame.Refract(frame.ToHorizon(stars[i].Dir));
+        var sun = bodies.FirstOrDefault(b => b.Info.Kind == BodyKind.Sun);
+        if (sun is not null) SunAltitude = SkyFrame.AltAz(Topocentric.Horizon(sun, frame)).AltDeg;
+        InvalidateVisual();
+    }
+
+    /// <summary>Vänder blicken mot en riktning i horisontsystemet.</summary>
+    public void LookAt(Vec3 h)
+    {
+        var (alt, az) = SkyFrame.AltAz(h);
+        _az = az;
+        _alt = Math.Clamp(alt, -89.5, 89.5);
+        InvalidateVisual();
+        ViewChanged?.Invoke();
+    }
+
+    /// <summary>Penslar byggs om (t.ex. när nattläget slås av eller på).</summary>
+    public void RefreshStyle()
+    {
+        _brushes.Clear();
+        _pens.Clear();
+        InvalidateVisual();
+    }
+
+    // =====================================================================
+    //  Projektion
+    // =====================================================================
+
+    private Vec3 _f, _r, _u;
+    private double _scale, _cx, _cy;
+
+    private void SetupCamera()
+    {
+        _f = SkyFrame.FromAltAz(_alt, _az);
+        _r = new Vec3(0, 0, 1).Cross(_f).Normalized();
+        _u = _f.Cross(_r);
+        double w = Math.Max(1, ActualWidth);
+        _cx = ActualWidth / 2;
+        _cy = ActualHeight / 2;
+        _scale = (w / 2) / (2 * Math.Tan(_fov * AstroMath.Deg / 4));
+    }
+
+    /// <summary>Horisontvektor → skärmpunkt. Falskt om punkten ligger för långt bakom betraktaren.</summary>
+    private bool Project(Vec3 h, out Point p, double minZ = -0.6)
+    {
+        double z = h.Dot(_f);
+        if (z < minZ) { p = default; return false; }
+        double k = 2 / (1 + z);
+        p = new Point(_cx + _scale * k * h.Dot(_r), _cy - _scale * k * h.Dot(_u));
+        return true;
+    }
+
+    /// <summary>Lokal skala (pixlar per radian) i stereografisk projektion.</summary>
+    private double LocalScale(Vec3 h) => _scale * 2 / (1 + Math.Max(-0.99, h.Dot(_f)));
+
+    private bool OnScreen(Point p, double margin = 40) =>
+        p.X > -margin && p.Y > -margin && p.X < ActualWidth + margin && p.Y < ActualHeight + margin;
+
+    // =====================================================================
+    //  Färger och penslar
+    // =====================================================================
+
+    private readonly Dictionary<uint, SolidColorBrush> _brushes = [];
+    private readonly Dictionary<(uint, double, bool), Pen> _pens = [];
+
+    private static bool Night => AppSettings.Current.NightMode;
+
+    private static Color Tint(Color c)
+    {
+        if (!Night) return c;
+        double l = 0.3 * c.R + 0.59 * c.G + 0.11 * c.B;
+        return Color.FromArgb(c.A, (byte)Math.Clamp(l * 1.1, 0, 255), (byte)(l * 0.10), (byte)(l * 0.06));
+    }
+
+    private SolidColorBrush GetBrush(Color c)
+    {
+        c = Tint(c);
+        uint key = (uint)(c.A << 24 | c.R << 16 | c.G << 8 | c.B);
+        if (!_brushes.TryGetValue(key, out var b))
+        {
+            b = new SolidColorBrush(c);
+            b.Freeze();
+            _brushes[key] = b;
+        }
+        return b;
+    }
+
+    private Pen GetPen(Color c, double thickness, bool dashed = false)
+    {
+        c = Tint(c);
+        uint key = (uint)(c.A << 24 | c.R << 16 | c.G << 8 | c.B);
+        if (!_pens.TryGetValue((key, thickness, dashed), out var p))
+        {
+            var b = new SolidColorBrush(c);
+            b.Freeze();
+            p = new Pen(b, thickness);
+            if (dashed) p.DashStyle = new DashStyle([4, 4], 0);
+            p.Freeze();
+            _pens[(key, thickness, dashed)] = p;
+        }
+        return p;
+    }
+
+    private static Color A(Color c, double a) => Color.FromArgb((byte)Math.Clamp(a * 255, 0, 255), c.R, c.G, c.B);
+    private static Color Rgb(byte r, byte g, byte b) => Color.FromRgb(r, g, b);
+    private static Color Lerp(Color a, Color b, double t)
+    {
+        t = Math.Clamp(t, 0, 1);
+        return Color.FromArgb((byte)(a.A + (b.A - a.A) * t), (byte)(a.R + (b.R - a.R) * t),
+            (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
+    }
+
+    private static readonly Typeface UiFace = new(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    private static readonly Typeface UiFaceBold = new(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+
+    private FormattedText Text(string s, double size, Color c, bool bold = false) =>
+        new(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, bold ? UiFaceBold : UiFace, size, GetBrush(c),
+            VisualTreeHelper.GetDpi(this).PixelsPerDip);
+
+    // =====================================================================
+    //  Ritning
+    // =====================================================================
+
+    private readonly List<(Point P, double R, SkySelection Sel, int Priority)> _hits = [];
+    private readonly List<Rect> _labelRects = [];
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var bounds = new Rect(0, 0, ActualWidth, ActualHeight);
+        if (bounds.Width < 2 || bounds.Height < 2) return;
+        SetupCamera();
+        _hits.Clear();
+        _labelRects.Clear();
+
+        var s = AppSettings.Current;
+        double sunAlt = SunAltitude;
+
+        // --- Himlens färg efter solens höjd (dag, borgerlig/nautisk/astronomisk skymning, natt)
+        Color night = Rgb(4, 6, 14), astro = Rgb(8, 14, 34), naut = Rgb(16, 32, 70), civil = Rgb(46, 84, 140), day = Rgb(70, 130, 200);
+        Color sky = sunAlt switch
+        {
+            < -18 => night,
+            < -12 => Lerp(night, astro, (sunAlt + 18) / 6),
+            < -6 => Lerp(astro, naut, (sunAlt + 12) / 6),
+            < 0 => Lerp(naut, civil, (sunAlt + 6) / 6),
+            _ => Lerp(civil, day, sunAlt / 8),
+        };
+        var skyBrush = new LinearGradientBrush(Tint(Lerp(sky, Colors.Black, 0.25)), Tint(Lerp(sky, Colors.White, 0.06)), 90);
+        skyBrush.Freeze();
+        dc.DrawRectangle(skyBrush, null, bounds);
+
+        if (_frame is null) return;
+
+        // --- Gränsmagnitud: dagsljuset och synfältet bestämmer hur svaga stjärnor som syns
+        double lim = 6.2;
+        if (s.RealisticSky)
+        {
+            lim = sunAlt switch
+            {
+                < -18 => 6.2,
+                < -12 => 4.6 + 1.6 * (-12 - sunAlt) / 6,
+                < -6 => 2.2 + 2.4 * (-6 - sunAlt) / 6,
+                < 0 => -1.0 + 3.2 * (-sunAlt) / 6,
+                _ => -3.5,
+            };
+        }
+        double fovLim = _fov <= 60 ? 6.2 : _fov >= 150 ? 5.2 : 5.2 + (150 - _fov) / 90;
+        lim = Math.Min(lim, fovLim);
+        LimitingMagnitude = lim;
+        double zoomF = Math.Clamp(Math.Pow(90 / _fov, 0.3), 0.85, 1.9);
+
+        // --- Rutnät och ekliptika
+        if (s.ShowAltAzGrid) DrawAltAzGrid(dc);
+        if (s.ShowEquatorialGrid) DrawEquatorialGrid(dc);
+        if (s.ShowEcliptic) DrawEcliptic(dc);
+
+        // --- Stjärnbildslinjer
+        var stars = StarCatalog.Instance.Stars;
+        if (s.ShowConstellationLines)
+        {
+            var linePen = GetPen(A(Rgb(90, 140, 210), sunAlt > -6 ? 0.25 : 0.45), 1.1);
+            foreach (var con in Constellations.All)
+                foreach (var poly in con.Lines)
+                    for (int i = 0; i + 1 < poly.Length; i++)
+                    {
+                        var h1 = _starH[poly[i]];
+                        var h2 = _starH[poly[i + 1]];
+                        if (!s.ShowBelowHorizon && h1.Z < -0.02 && h2.Z < -0.02) continue;
+                        if (Project(h1, out var p1, -0.3) && Project(h2, out var p2, -0.3) && (OnScreen(p1, 400) || OnScreen(p2, 400)))
+                            dc.DrawLine(linePen, p1, p2);
+                    }
+        }
+
+        // --- Stjärnor (svagast först, så att ljusa stjärnor hamnar överst)
+        for (int i = stars.Count - 1; i >= 0; i--)
+        {
+            var st = stars[i];
+            if (st.Mag > lim) continue;
+            var h = _starH[i];
+            if (!s.ShowBelowHorizon && h.Z < -0.01) continue;
+            if (!Project(h, out var p) || !OnScreen(p, 10)) continue;
+            double r = StarRadius(st.Mag) * zoomF;
+            double alpha = Math.Clamp((lim - st.Mag) / 1.2 + 0.35, 0.3, 1);
+            var col = StarPhysics.ColorFromTemperature(StarPhysics.TemperatureFromBV(st.BV));
+            if (st.Mag < 1.5)
+            {
+                var glow = new RadialGradientBrush(Tint(A(col, 0.35 * alpha)), Tint(A(col, 0)));
+                glow.Freeze();
+                dc.DrawEllipse(glow, null, p, r * 3.2, r * 3.2);
+            }
+            dc.DrawEllipse(GetBrush(A(col, alpha)), null, p, r, r);
+            _hits.Add((p, Math.Max(r, 3), new SkySelection(Star: st), st.Mag < 2.5 ? 1 : 0));
+        }
+
+        // --- Solen, månen och planeterna
+        var sunBody = _bodies.FirstOrDefault(b => b.Info.Kind == BodyKind.Sun);
+        var bodyPos = new List<(BodyState B, Vec3 H, Point P, double R)>();
+        foreach (var b in _bodies.OrderByDescending(b => b.DistanceAu))
+        {
+            var h = SkyFrame.Refract(Topocentric.Horizon(b, _frame));
+            if (!s.ShowBelowHorizon && h.Z < -0.02) continue;
+            if (b.Info.Kind == BodyKind.Planet && b.Magnitude > lim + 1.5) continue;
+            if (!Project(h, out var p) || !OnScreen(p, 60)) continue;
+            double r;
+            switch (b.Info.Kind)
+            {
+                case BodyKind.Sun:
+                    r = Math.Max(7, b.AngularRadiusDeg * AstroMath.Deg * LocalScale(h));
+                    var sg = new RadialGradientBrush(Tint(A(Rgb(255, 230, 150), 0.55)), Tint(A(Rgb(255, 200, 80), 0)));
+                    sg.Freeze();
+                    dc.DrawEllipse(sg, null, p, r * 4, r * 4);
+                    dc.DrawEllipse(GetBrush(Rgb(255, 236, 160)), null, p, r, r);
+                    break;
+                case BodyKind.Moon:
+                    r = Math.Max(7, b.AngularRadiusDeg * AstroMath.Deg * LocalScale(h));
+                    DrawMoon(dc, b, h, p, r, sunBody);
+                    break;
+                default:
+                    r = Math.Max(2.2, StarRadius(b.Magnitude) * zoomF + 0.6);
+                    double pr = b.AngularRadiusDeg * AstroMath.Deg * LocalScale(h);
+                    r = Math.Max(r, pr);
+                    var pg = new RadialGradientBrush(Tint(A(b.Info.Color, 0.35)), Tint(A(b.Info.Color, 0)));
+                    pg.Freeze();
+                    dc.DrawEllipse(pg, null, p, r * 2.6, r * 2.6);
+                    dc.DrawEllipse(GetBrush(b.Info.Color), null, p, r, r);
+                    if (b.Info.Id == "saturn" && r >= 2.5)
+                        dc.DrawEllipse(null, GetPen(A(b.Info.Color, 0.8), Math.Max(1, r * 0.25)), p, r * 2.1, r * 0.75);
+                    break;
+            }
+            bodyPos.Add((b, h, p, r));
+            _hits.Add((p, Math.Max(r, 5), new SkySelection(Body: b.Info), 3));
+        }
+
+        // --- Marken
+        DrawGround(dc, bounds, sunAlt, s.ShowBelowHorizon);
+
+        // --- Etiketter: planeter först (viktigast), sedan stjärnor och stjärnbilder
+        foreach (var (b, h, p, r) in bodyPos)
+        {
+            if (h.Z < -0.02 && !s.ShowBelowHorizon) continue;
+            var c = b.Info.Kind == BodyKind.Planet ? Lerp(b.Info.Color, Colors.White, 0.3) : Rgb(240, 236, 220);
+            TryLabel(dc, b.Info.Name, p, r, 13, c, bold: true, force: true);
+        }
+
+        if (s.ShowStarNames)
+        {
+            double nameLim = _fov > 120 ? 1.3 : _fov > 70 ? 2.0 : _fov > 35 ? 2.8 : 4.0;
+            for (int i = 0; i < stars.Count; i++)
+            {
+                var st = stars[i];
+                if (st.Mag > nameLim || st.Mag > lim) break; // listan är sorterad efter magnitud
+                var h = _starH[i];
+                if (!s.ShowBelowHorizon && h.Z < -0.01) continue;
+                string name = st.Proper.Length > 0 ? st.Proper : _fov < 40 ? st.BayerName : "";
+                if (name.Length == 0) continue;
+                if (!Project(h, out var p) || !OnScreen(p, 0)) continue;
+                TryLabel(dc, name, p, StarRadius(st.Mag) * zoomF, 11.5, Rgb(170, 190, 225));
+            }
+        }
+
+        if (s.ShowConstellationNames)
+        {
+            foreach (var con in Constellations.All)
+            {
+                var h = SkyFrame.Refract(_frame.ToHorizon(con.Center));
+                if (!s.ShowBelowHorizon && h.Z < 0.02) continue;
+                if (!Project(h, out var p, -0.2) || !OnScreen(p, 0)) continue;
+                var ft = Text(con.Swedish.ToUpperInvariant(), 10.5, A(Rgb(120, 150, 205), sunAlt > -6 ? 0.55 : 0.8));
+                var rect = new Rect(p.X - ft.Width / 2, p.Y - ft.Height / 2, ft.Width, ft.Height);
+                if (_labelRects.Any(x => x.IntersectsWith(rect))) continue;
+                _labelRects.Add(rect);
+                dc.DrawText(ft, rect.TopLeft);
+                _hits.Add((p, 4, new SkySelection(Constellation: con), -1));
+            }
+        }
+
+        DrawCardinals(dc);
+
+        // --- Markering av valt objekt
+        if (_selected is not null && Topocentric.HorizonOf(_selected, _frame, _bodies) is { } selH)
+        {
+            var sh = _selected.Constellation is null ? SkyFrame.Refract(selH) : selH;
+            if (Project(sh, out var p, -0.3))
+            {
+                double rr = 14;
+                var hit = _hits.FirstOrDefault(x => x.Sel.Same(_selected));
+                if (hit.Sel is not null) rr = Math.Max(14, hit.R + 8);
+                var pen = GetPen(Rgb(34, 211, 238), 1.6);
+                dc.DrawEllipse(null, pen, p, rr, rr);
+                dc.DrawLine(pen, new Point(p.X - rr - 8, p.Y), new Point(p.X - rr - 2, p.Y));
+                dc.DrawLine(pen, new Point(p.X + rr + 2, p.Y), new Point(p.X + rr + 8, p.Y));
+                dc.DrawLine(pen, new Point(p.X, p.Y - rr - 8), new Point(p.X, p.Y - rr - 2));
+                dc.DrawLine(pen, new Point(p.X, p.Y + rr + 2), new Point(p.X, p.Y + rr + 8));
+            }
+        }
+
+        // --- Svävande namn vid muspekaren
+        if (_hover is not null && _hoverPoint is { } hp)
+        {
+            var ft = Text(_hover.Name, 12, Rgb(232, 236, 248), bold: true);
+            var rect = new Rect(hp.X + 14, hp.Y + 10, ft.Width + 14, ft.Height + 6);
+            dc.DrawRoundedRectangle(GetBrush(A(Rgb(20, 27, 49), 0.92)), GetPen(Rgb(38, 48, 79), 1), rect, 6, 6);
+            dc.DrawText(ft, new Point(rect.X + 7, rect.Y + 3));
+        }
+
+        // --- Synfält och riktning i nedre vänstra hörnet
+        var info = Text($"Synfält {_fov:0}°  ·  Blick mot {AstroMath.CompassName(_az)} ({_az:0}°), höjd {_alt:0}°  ·  Stjärnor till mag {lim:0.0}",
+            11.5, A(Rgb(200, 210, 235), 0.75));
+        dc.DrawText(info, new Point(12, ActualHeight - info.Height - 10));
+    }
+
+    private static double StarRadius(double mag) => Math.Max(0.75, 0.55 + 0.62 * (6.5 - mag));
+
+    private void TryLabel(DrawingContext dc, string text, Point p, double r, double size, Color c, bool bold = false, bool force = false)
+    {
+        var ft = Text(text, size, c, bold);
+        var rect = new Rect(p.X + r + 4, p.Y - ft.Height / 2, ft.Width, ft.Height);
+        if (!force && _labelRects.Any(x => x.IntersectsWith(rect))) return;
+        _labelRects.Add(rect);
+        dc.DrawText(ft, rect.TopLeft);
+    }
+
+    /// <summary>Månen med rätt fas: den belysta sidan vänds mot solen.</summary>
+    private void DrawMoon(DrawingContext dc, BodyState moon, Vec3 h, Point p, double r, BodyState? sun)
+    {
+        dc.DrawEllipse(GetBrush(Rgb(52, 54, 60)), null, p, r, r);
+        if (sun is null || _frame is null) return;
+
+        // Riktningen mot solen på skärmen: ta ett litet steg från månen längs storcirkeln mot solen.
+        var sunH = Topocentric.Horizon(sun, _frame);
+        var d = sunH - h * h.Dot(sunH);
+        double angle = 0;
+        if (d.Length > 1e-9 && Project((h + d.Normalized() * 0.01).Normalized(), out var q, -0.99))
+            angle = Math.Atan2(q.Y - p.Y, q.X - p.X) * AstroMath.Rad;
+
+        double i = moon.PhaseAngleDeg;
+        double rx = r * Math.Abs(Math.Cos(i * AstroMath.Deg));
+        var g = new StreamGeometry();
+        using (var ctx = g.Open())
+        {
+            // Belyst halvcirkel mot +x, sedan terminatorn (en halv ellips) tillbaka.
+            ctx.BeginFigure(new Point(0, -r), true, true);
+            ctx.ArcTo(new Point(0, r), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false);
+            ctx.ArcTo(new Point(0, -r), new Size(Math.Max(0.01, rx), r), 0, false,
+                i < 90 ? SweepDirection.Clockwise : SweepDirection.Counterclockwise, false, false);
+        }
+        var tg = new TransformGroup();
+        tg.Children.Add(new RotateTransform(angle));
+        tg.Children.Add(new TranslateTransform(p.X, p.Y));
+        g.Transform = tg;
+        g.Freeze();
+        var mg = new RadialGradientBrush(Tint(A(Rgb(240, 240, 225), 0.3)), Tint(A(Rgb(240, 240, 225), 0)));
+        mg.Freeze();
+        dc.DrawEllipse(mg, null, p, r * 2.4, r * 2.4);
+        dc.DrawGeometry(GetBrush(Rgb(236, 234, 220)), null, g);
+    }
+
+    /// <summary>
+    /// Marken. Horisonten är en storcirkel, och i stereografisk projektion blir den en cirkel på skärmen
+    /// (eller en rak linje när blicken är exakt vågrät). Ritas som en geometri i stället för punkt för punkt.
+    /// </summary>
+    private void DrawGround(DrawingContext dc, Rect bounds, double sunAlt, bool seeThrough)
+    {
+        Color nightG = Rgb(10, 16, 14), dayG = Rgb(38, 54, 40);
+        var ground = Lerp(nightG, dayG, (sunAlt + 8) / 12);
+        var brush = GetBrush(A(ground, seeThrough ? 0.55 : 1));
+        var linePen = GetPen(Rgb(70, 110, 90), 1.4);
+
+        double sa = Math.Sin(_alt * AstroMath.Deg);
+        var big = bounds;
+        big.Inflate(50, 50);
+        if (Math.Abs(sa) < 0.03)
+        {
+            double y = _cy + _scale * 2 * Math.Tan(_alt * AstroMath.Deg / 2);
+            dc.DrawRectangle(brush, null, new Rect(big.Left, y, big.Width, Math.Max(0, big.Bottom - y)));
+            dc.DrawLine(linePen, new Point(big.Left, y), new Point(big.Right, y));
+            return;
+        }
+        double cy = _cy - _scale * 2 * Math.Cos(_alt * AstroMath.Deg) / sa;
+        double rad = _scale * 2 / Math.Abs(sa);
+        var circle = new EllipseGeometry(new Point(_cx, cy), rad, rad);
+        Geometry g = sa > 0
+            ? Geometry.Combine(new RectangleGeometry(big), circle, GeometryCombineMode.Exclude, null)
+            : circle;
+        dc.DrawGeometry(brush, null, g);
+        dc.DrawEllipse(null, linePen, new Point(_cx, cy), rad, rad);
+    }
+
+    private void DrawCardinals(DrawingContext dc)
+    {
+        string[] names = ["N", "NO", "O", "SO", "S", "SV", "V", "NV"];
+        for (int i = 0; i < 8; i++)
+        {
+            var h = SkyFrame.FromAltAz(0, i * 45);
+            if (!Project(h, out var p, -0.2) || !OnScreen(p, 0)) continue;
+            bool main = i % 2 == 0;
+            var ft = Text(names[i], main ? 17 : 12.5, main ? Rgb(232, 236, 248) : Rgb(150, 170, 160), bold: main);
+            dc.DrawText(ft, new Point(p.X - ft.Width / 2, p.Y + 6));
+        }
+    }
+
+    // ---------------------------------------------------------- linjer på himlen
+
+    /// <summary>Ritar en kurva genom horisontvektorer, och bryter den där den försvinner bakom betraktaren.</summary>
+    private void DrawCurve(DrawingContext dc, IEnumerable<Vec3> points, Pen pen, bool hideBelowHorizon)
+    {
+        var g = new StreamGeometry();
+        using (var ctx = g.Open())
+        {
+            bool open = false;
+            Point last = default;
+            foreach (var h in points)
+            {
+                Point p = default;
+                bool ok = (!hideBelowHorizon || h.Z >= -0.005) && Project(h, out p, -0.4);
+                if (ok && open && (Math.Abs(p.X - last.X) > ActualWidth || Math.Abs(p.Y - last.Y) > ActualHeight)) ok = false;
+                if (!ok) { open = false; continue; }
+                if (!open) { ctx.BeginFigure(p, false, false); open = true; }
+                else ctx.LineTo(p, true, false);
+                last = p;
+            }
+        }
+        g.Freeze();
+        dc.DrawGeometry(null, pen, g);
+    }
+
+    private void DrawAltAzGrid(DrawingContext dc)
+    {
+        var pen = GetPen(A(Rgb(80, 160, 120), 0.35), 0.8);
+        for (int alt = 15; alt < 90; alt += 15)
+            DrawCurve(dc, Enumerable.Range(0, 181).Select(k => SkyFrame.FromAltAz(alt, k * 2.0)), pen, false);
+        for (int az = 0; az < 360; az += 30)
+            DrawCurve(dc, Enumerable.Range(0, 46).Select(k => SkyFrame.FromAltAz(k * 2.0, az)), pen, false);
+        for (int alt = 15; alt < 90; alt += 15)
+            if (Project(SkyFrame.FromAltAz(alt, _az), out var p) && OnScreen(p, 0))
+                dc.DrawText(Text($"{alt}°", 10, A(Rgb(110, 190, 150), 0.8)), new Point(p.X + 3, p.Y - 14));
+    }
+
+    private void DrawEquatorialGrid(DrawingContext dc)
+    {
+        if (_frame is null) return;
+        var pen = GetPen(A(Rgb(120, 120, 220), 0.35), 0.8);
+        var eqPen = GetPen(A(Rgb(150, 150, 255), 0.6), 1.2);
+        var toJ2000 = _frame.Precession.Transposed;
+        Vec3 H(double raDeg, double decDeg) => SkyFrame.Refract(_frame.ToHorizon(toJ2000.Apply(Vec3.FromSpherical(raDeg, decDeg))));
+        bool hide = !AppSettings.Current.ShowBelowHorizon;
+        for (int dec = -60; dec <= 80; dec += 20)
+            DrawCurve(dc, Enumerable.Range(0, 181).Select(k => H(k * 2.0, dec)), dec == 0 ? eqPen : pen, hide);
+        for (int ra = 0; ra < 24; ra += 2)
+            DrawCurve(dc, Enumerable.Range(0, 81).Select(k => H(ra * 15.0, -80 + k * 2.0)), pen, hide);
+        for (int ra = 0; ra < 24; ra += 2)
+        {
+            var h = H(ra * 15.0, 0);
+            if ((!hide || h.Z > 0) && Project(h, out var p) && OnScreen(p, 0))
+                dc.DrawText(Text($"{ra}h", 10, A(Rgb(160, 160, 255), 0.85)), new Point(p.X + 3, p.Y + 2));
+        }
+    }
+
+    private void DrawEcliptic(DrawingContext dc)
+    {
+        if (_frame is null) return;
+        var pen = GetPen(A(Rgb(250, 200, 80), 0.5), 1.1, dashed: true);
+        bool hide = !AppSettings.Current.ShowBelowHorizon;
+        Vec3 H(double lon) => SkyFrame.Refract(_frame.ToHorizon(AstroMath.EclipticToEquatorial(Vec3.FromSpherical(lon, 0))));
+        DrawCurve(dc, Enumerable.Range(0, 181).Select(k => H(k * 2.0)), pen, hide);
+        // Etikett där ekliptikan syns närmast mitten av bilden
+        Point? best = null;
+        double bestD = double.MaxValue;
+        for (int k = 0; k < 360; k += 5)
+        {
+            var h = H(k);
+            if (hide && h.Z < 0.03) continue;
+            if (!Project(h, out var p) || !OnScreen(p, -40)) continue;
+            double dd = Math.Abs(p.X - _cx) + Math.Abs(p.Y - _cy) * 0.3;
+            if (dd < bestD) { bestD = dd; best = p; }
+        }
+        if (best is { } bp)
+            dc.DrawText(Text("Ekliptikan", 10.5, A(Rgb(250, 200, 80), 0.8)), new Point(bp.X + 4, bp.Y + 2));
+    }
+
+    // =====================================================================
+    //  Mus
+    // =====================================================================
+
+    private Point _downPoint;
+    private double _downAz, _downAlt;
+    private bool _dragging, _mouseDown;
+    private SkySelection? _hover;
+    private Point? _hoverPoint;
+
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        Focus();
+        _downPoint = e.GetPosition(this);
+        _downAz = _az;
+        _downAlt = _alt;
+        _dragging = false;
+        _mouseDown = true;
+        CaptureMouse();
+        if (e.ClickCount == 2)
+        {
+            var pick = Pick(_downPoint);
+            if (pick is not null && _frame is not null && Topocentric.HorizonOf(pick, _frame, _bodies) is { } h)
+            {
+                Selected = pick;
+                LookAt(h);
+            }
+        }
+        e.Handled = true;
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        var pos = e.GetPosition(this);
+        if (_mouseDown && e.LeftButton == MouseButtonState.Pressed)
+        {
+            var d = pos - _downPoint;
+            if (!_dragging && d.Length > 4) { _dragging = true; Cursor = Cursors.SizeAll; }
+            if (_dragging)
+            {
+                double degPerPx = _fov / Math.Max(1, ActualWidth);
+                _az = AstroMath.Norm360(_downAz - d.X * degPerPx);
+                _alt = Math.Clamp(_downAlt + d.Y * degPerPx, -89.5, 89.5);
+                _hover = null;
+                InvalidateVisual();
+                ViewChanged?.Invoke();
+            }
+            return;
+        }
+
+        var hov = Pick(pos);
+        bool changed = !(hov is null ? _hover is null : hov.Same(_hover));
+        if (changed)
+        {
+            _hover = hov;
+            Cursor = hov is null ? Cursors.Arrow : Cursors.Hand;
+        }
+        _hoverPoint = pos;
+        // Rita om bara när namnet ska visas, flyttas eller tas bort.
+        if (changed || _hover is not null) InvalidateVisual();
+    }
+
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_hover is not null) { _hover = null; InvalidateVisual(); }
+    }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        if (!_mouseDown) return;
+        _mouseDown = false;
+        ReleaseMouseCapture();
+        Cursor = Cursors.Arrow;
+        if (!_dragging && e.ClickCount == 1)
+            Selected = Pick(e.GetPosition(this));
+        _dragging = false;
+    }
+
+    protected override void OnMouseWheel(MouseWheelEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        Fov = _fov * (e.Delta > 0 ? 0.87 : 1 / 0.87);
+        ViewChanged?.Invoke();
+        e.Handled = true;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        double step = _fov / 12;
+        switch (e.Key)
+        {
+            case Key.Left: ViewAz = _az - step; break;
+            case Key.Right: ViewAz = _az + step; break;
+            case Key.Up: ViewAlt = _alt + step; break;
+            case Key.Down: ViewAlt = _alt - step; break;
+            case Key.Add: case Key.OemPlus: Fov = _fov * 0.87; break;
+            case Key.Subtract: case Key.OemMinus: Fov = _fov / 0.87; break;
+            default: return;
+        }
+        ViewChanged?.Invoke();
+        e.Handled = true;
+    }
+
+    /// <summary>Närmaste objekt under muspekaren (planeter går före stjärnor).</summary>
+    private SkySelection? Pick(Point pos)
+    {
+        SkySelection? best = null;
+        double bestScore = double.MaxValue;
+        foreach (var (p, r, sel, prio) in _hits)
+        {
+            double d = (p - pos).Length;
+            double reach = Math.Max(r + 6, prio < 0 ? 30 : 10);
+            if (d > reach) continue;
+            double score = d - prio * 6;
+            if (score < bestScore) { bestScore = score; best = sel; }
+        }
+        return best;
+    }
+}

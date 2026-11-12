@@ -1,0 +1,406 @@
+using System.Globalization;
+
+namespace Astronomy.Astro;
+
+/// <summary>Text för informationspanelen om ett valt objekt: grunddata och fördjupning.</summary>
+public sealed class ObjectInfo
+{
+    public string Title { get; set; } = "";
+    public string Subtitle { get; set; } = "";
+    public System.Windows.Media.Color Accent { get; set; } = System.Windows.Media.Colors.White;
+    /// <summary>Läge och data som ändras med tiden.</summary>
+    public List<(string Label, string Value)> Rows { get; } = [];
+    /// <summary>Fasta fakta.</summary>
+    public List<(string Label, string Value)> Facts { get; } = [];
+    public string Description { get; set; } = "";
+    /// <summary>Fördjupning: rubrik och text, ofta med formler och uträkningar för just det här objektet.</summary>
+    public List<(string Heading, string Text)> Deep { get; } = [];
+}
+
+/// <summary>Bygger informationstexterna. All fysik räknas fram för det valda objektet.</summary>
+public static class ObjectInfoBuilder
+{
+    private static readonly CultureInfo Sv = new("sv-SE");
+
+    private static string N(double v, int dec = 1) => v.ToString("N" + dec, Sv);
+    private static string Big(double v) => v switch
+    {
+        >= 1e12 => $"{N(v / 1e12, 1)} biljoner",
+        >= 1e9 => $"{N(v / 1e9, 1)} miljarder",
+        >= 1e6 => $"{N(v / 1e6, 1)} miljoner",
+        _ => N(v, 0),
+    };
+    private static string Time(DateTime? t) => t is { } x ? x.ToString("HH:mm", Sv) : "–";
+
+    private static string AltAzText(double alt, double az) =>
+        $"{N(alt, 1)}° · {AstroMath.CompassName(az)} ({N(az, 0)}°)" + (alt < 0 ? "  – under horisonten" : "");
+
+    private static void AddPosition(ObjectInfo info, Vec3 j2000, Vec3 horizon, SkyFrame f)
+    {
+        var (alt, az) = SkyFrame.AltAz(horizon);
+        double appAlt = alt + SkyFrame.RefractionDeg(alt);
+        info.Rows.Add(("Höjd · riktning", AltAzText(appAlt, az)));
+        var (ra, dec) = f.EquatorialOfDate(j2000);
+        info.Rows.Add(("Rektascension", AstroMath.FormatRa(ra)));
+        info.Rows.Add(("Deklination", AstroMath.FormatDms(dec)));
+    }
+
+    private static void AddRiseSet(ObjectInfo info, RiseSetResult rs, string dayText)
+    {
+        if (rs.AlwaysUp)
+            info.Rows.Add(("Upp och ned", $"Cirkumpolär här – går aldrig ned {dayText}. Högst {N(rs.TransitAltDeg, 0)}° kl. {Time(rs.Transit)}"));
+        else if (rs.NeverUp)
+            info.Rows.Add(("Upp och ned", $"Går inte upp här {dayText}"));
+        else
+        {
+            info.Rows.Add(("Går upp", Time(rs.Rise)));
+            info.Rows.Add(("Högst på himlen", $"{Time(rs.Transit)} ({N(rs.TransitAltDeg, 0)}°)"));
+            info.Rows.Add(("Går ned", Time(rs.Set)));
+        }
+    }
+
+    // =====================================================================
+    //  Stjärna
+    // =====================================================================
+
+    public static ObjectInfo ForStar(Star s, SkyFrame f, City city)
+    {
+        var info = new ObjectInfo { Title = s.DisplayName };
+        string con = Constellations.SwedishName(s.Con);
+        var parts = new List<string> { $"Stjärna i {con} ({Constellations.LatinName(s.Con)})" };
+        if (s.Proper.Length > 0 && s.BayerName.Length > 0) parts.Add(s.BayerName);
+        if (s.Hip > 0) parts.Add($"HIP {s.Hip}");
+        info.Subtitle = string.Join(" · ", parts);
+
+        double temp = StarPhysics.TemperatureFromBV(s.BV);
+        info.Accent = StarPhysics.ColorFromTemperature(temp);
+        var (cls, lumCls) = StarPhysics.ParseSpectrum(s.Spect);
+
+        info.Rows.Add(("Skenbar magnitud", N(s.Mag, 2)));
+        AddPosition(info, s.Dir, f.ToHorizon(s.Dir), f);
+        AddRiseSet(info, RiseSet.Compute(f.Local, city.Lat, city.Lon, fr => SkyFrame.AltAz(fr.ToHorizon(s.Dir)).AltDeg, -0.567), "i dag");
+
+        if (s.DistPc > 0)
+            info.Facts.Add(("Avstånd", $"{N(s.DistLy, s.DistLy < 100 ? 1 : 0)} ljusår ({N(s.DistPc, 2)} parsek)"));
+        else
+            info.Facts.Add(("Avstånd", "okänt"));
+        if (s.Spect.Length > 0)
+            info.Facts.Add(("Spektraltyp", s.Spect + (StarPhysics.LumClassShort(lumCls) is { Length: > 0 } ls ? $" – {ls}" : "")));
+        if (!double.IsNaN(temp)) info.Facts.Add(("Yttemperatur", $"≈ {N(Math.Round(temp / 50) * 50, 0)} K"));
+        if (!double.IsNaN(s.Lum) && s.DistPc > 0) info.Facts.Add(("Utstrålning", $"{FormatFactor(s.Lum)} × solens"));
+        double radius = StarPhysics.RadiusSolar(s.Lum, temp);
+        if (!double.IsNaN(radius) && s.DistPc > 0) info.Facts.Add(("Radie (beräknad)", $"{FormatFactor(radius)} × solens"));
+        if (s.DistPc > 0)
+        {
+            double ly = s.DistLy;
+            int year = DateTime.Now.Year;
+            info.Facts.Add(("Ljuset lämnade stjärnan",
+                ly < 2000 ? $"omkring år {year - (int)Math.Round(ly)}" : $"för ungefär {Big(Math.Round(ly / 100) * 100)} år sedan"));
+        }
+
+        info.Description = string.Join(" ", new[] { StarPhysics.ClassDescription(cls), StarPhysics.LumClassDescription(lumCls) }
+            .Where(x => x.Length > 0));
+
+        // --- Fördjupning
+        double times6 = Math.Pow(10, 0.4 * (6 - s.Mag));
+        info.Deep.Add(("Magnitudskalan",
+            "Ljusstyrkan anges i magnituder, en skala från antikens Grekland där 1 var de ljusaste stjärnorna och 6 de svagaste. " +
+            "Skalan är logaritmisk och baklänges: 5 magnituder är exakt 100 gånger i ljusstyrka, så ett steg är ≈ 2,512 gånger.\n\n" +
+            $"{s.DisplayName} har m = {N(s.Mag, 2)} och är alltså 10^(0,4 · (6 − {N(s.Mag, 2)})) ≈ {FormatFactor(times6)} gånger ljusare " +
+            "än de svagaste stjärnorna du kan se med blotta ögat (m ≈ 6)."));
+
+        if (s.DistPc > 0 && !double.IsNaN(s.AbsMag))
+        {
+            double mod = s.Mag - s.AbsMag;
+            info.Deep.Add(("Avstånd och absolut magnitud",
+                "Hur ljus en stjärna ser ut beror både på hur mycket ljus den sänder ut och på avståndet. " +
+                "Den absoluta magnituden M är hur ljus stjärnan skulle se ut på 10 parseks (32,6 ljusårs) avstånd. " +
+                "Sambandet kallas avståndsmodulen:\n\n" +
+                "    m − M = 5 · log₁₀(d / 10 pc)\n\n" +
+                $"För {s.DisplayName}: {N(s.Mag, 2)} − ({N(s.AbsMag, 2)}) = {N(mod, 2)}, vilket ger " +
+                $"d = 10^(({N(mod, 2)} + 5) / 5) ≈ {N(s.DistPc, 1)} pc ≈ {N(s.DistLy, 0)} ljusår.\n\n" +
+                "Avståndet till de närmaste stjärnorna mäts med parallax: när jorden går runt solen ser stjärnan ut att flytta sig " +
+                $"lite fram och tillbaka. Parallaxen p (bågsekunder) ger avståndet d = 1/p parsek. För {s.DisplayName} är " +
+                $"p ≈ {N(1000 / s.DistPc, 2)} millibågsekunder – ungefär som en tjugokrona sedd på {N(0.027 * s.DistPc * 206.265, 0)} km avstånd."));
+        }
+
+        if (!double.IsNaN(temp))
+        {
+            double peakNm = 2.897771955e6 / temp;
+            string band = peakNm < 380 ? "i ultraviolett (osynligt), så stjärnan ser blåvit ut"
+                : peakNm > 750 ? "i infrarött (osynligt), så stjärnan ser orange-röd ut"
+                : "i synligt ljus";
+            info.Deep.Add(("Färg och temperatur",
+                $"Färgindexet B−V = {N(s.BV, 2)} jämför ljusstyrkan i blått och gult filter. Ju blåare, desto lägre B−V och desto hetare yta. " +
+                $"Ur färgindexet blir yttemperaturen ≈ {N(Math.Round(temp / 50) * 50, 0)} K (solen: 5 772 K).\n\n" +
+                "En stjärna strålar ungefär som en svart kropp. Wiens förskjutningslag ger våglängden där strålningen är som starkast:\n\n" +
+                "    λmax = b / T   (b = 2,898 mm·K)\n\n" +
+                $"λmax = 2 898 000 nm·K / {N(temp, 0)} K ≈ {N(peakNm, 0)} nm – {band}."));
+        }
+
+        if (!double.IsNaN(radius) && s.DistPc > 0)
+        {
+            double km = radius * 696_340;
+            double au = km / AstroMath.AuKm;
+            string compare = au > 1.52 ? " Om den låg där solen är skulle den sträcka sig förbi Mars bana!"
+                : au > 1.0 ? " Om den låg där solen är skulle jorden befinna sig inne i stjärnan!"
+                : au > 0.39 ? " Om den låg där solen är skulle Merkurius bana ligga inne i stjärnan."
+                : radius < 0.5 ? " Den är mindre än solen." : "";
+            info.Deep.Add(("Hur stor är stjärnan?",
+                "Stefan–Boltzmanns lag säger att utstrålningen växer med ytan och temperaturen upphöjt till fyra:\n\n" +
+                "    L = 4πR² · σT⁴\n\n" +
+                "Jämför man med solen försvinner konstanterna:\n\n" +
+                "    R / R☉ = √(L / L☉) · (T☉ / T)²\n\n" +
+                $"Med L = {FormatFactor(s.Lum)} L☉ och T = {N(temp, 0)} K blir R ≈ {FormatFactor(radius)} solradier, " +
+                $"alltså ≈ {Big(km)} km.{compare}"));
+        }
+
+        if (lumCls == "V" && !double.IsNaN(s.Lum) && s.Lum > 0 && s.DistPc > 0)
+        {
+            double mass = Math.Pow(s.Lum, 1 / 3.5);
+            double life = 10 * Math.Pow(mass, -2.5);
+            info.Deep.Add(("Hur länge lever den?",
+                "För stjärnor på huvudserien gäller ungefär att utstrålningen växer kraftigt med massan, L ∝ M³·⁵. " +
+                "Bränslet (vätet) växer bara i proportion till massan, så tunga stjärnor gör av med det mycket snabbare:\n\n" +
+                "    livstid ≈ 10 miljarder år · (M / M☉)^(−2,5)\n\n" +
+                $"Med L = {FormatFactor(s.Lum)} L☉ blir massan ≈ {N(mass, 1)} solmassor och livstiden på huvudserien ≈ " +
+                (life >= 1 ? $"{N(life, 1)} miljarder år." : $"{N(life * 1000, 0)} miljoner år.") +
+                (mass > 8 ? " Så tunga stjärnor slutar som supernovor och lämnar efter sig en neutronstjärna eller ett svart hål."
+                    : mass > 0.5 ? " När vätet tar slut sväller den till en röd jätte och slutar som en vit dvärg." : "")));
+        }
+        return info;
+    }
+
+    // =====================================================================
+    //  Solen, Månen och planeterna
+    // =====================================================================
+
+    public static ObjectInfo ForBody(BodyState b, SkyFrame f, City city, IReadOnlyList<BodyState> all)
+    {
+        var bi = b.Info;
+        var info = new ObjectInfo { Title = bi.Name, Subtitle = bi.Type, Accent = bi.Color };
+        var h = Topocentric.Horizon(b, f);
+        var (alt, _) = SkyFrame.AltAz(h);
+
+        if (bi.Kind != BodyKind.Sun) info.Rows.Add(("Skenbar magnitud", N(b.Magnitude, 1)));
+        AddPosition(info, b.Geo.Normalized(), h, f);
+
+        // Upp/ned: solen räknas vid övre kanten (−0,833°), månen vid sin mitt med parallax (+0,125°).
+        double h0 = bi.Kind switch { BodyKind.Sun => -0.833, BodyKind.Moon => 0.125, _ => -0.567 };
+        var rs = RiseSet.Compute(f.Local, city.Lat, city.Lon, fr =>
+        {
+            var st = SolarSystem.ComputeBody(bi, fr.T);
+            return SkyFrame.AltAz(fr.ToHorizon(st.Geo.Normalized())).AltDeg;
+        }, h0);
+        AddRiseSet(info, rs, "i dag");
+
+        double lightS = b.LightTimeSeconds;
+        string lightText = lightS < 60 ? $"{N(lightS, 2)} sekunder"
+            : lightS < 3600 ? $"{(int)(lightS / 60)} min {(int)(lightS % 60)} s"
+            : $"{(int)(lightS / 3600)} h {(int)(lightS % 3600 / 60)} min";
+
+        switch (bi.Kind)
+        {
+            case BodyKind.Sun:
+                info.Rows.Add(("Avstånd", $"{N(b.DistanceAu, 4)} AU ({Big(b.DistanceKm)} km)"));
+                info.Rows.Add(("Ljusets restid", lightText));
+                info.Rows.Add(("Ljusläge", TwilightName(alt)));
+                break;
+            case BodyKind.Moon:
+            {
+                double e = SolarSystem.MoonPhaseAngle(f.T);
+                info.Rows.Insert(0, ("Fas", SolarSystem.MoonPhaseName(e)));
+                info.Rows.Insert(1, ("Belyst del", $"{N(b.Illuminated * 100, 0)} %"));
+                info.Rows.Add(("Ålder", $"{N(e / 360 * 29.530589, 1)} dygn sedan nymåne"));
+                info.Rows.Add(("Avstånd", $"{N(b.DistanceKm, 0)} km"));
+                info.Rows.Add(("Ljusets restid", lightText));
+                info.Rows.Add(("Nästa fullmåne", SolarSystem.NextMoonPhase(f.Utc, 180).ToLocalTime().ToString("d MMMM HH:mm", Sv)));
+                info.Rows.Add(("Nästa nymåne", SolarSystem.NextMoonPhase(f.Utc, 0).ToLocalTime().ToString("d MMMM HH:mm", Sv)));
+                break;
+            }
+            default:
+            {
+                var sun = all.First(x => x.Info.Kind == BodyKind.Sun);
+                double dLon = AstroMath.Norm180(b.EclipticLongitude - sun.EclipticLongitude);
+                info.Rows.Add(("Avstånd från jorden", $"{N(b.DistanceAu, 3)} AU ({Big(b.DistanceKm)} km)"));
+                info.Rows.Add(("Ljusets restid", lightText));
+                info.Rows.Add(("Avstånd från solen", $"{N(b.SunDistanceAu, 3)} AU"));
+                info.Rows.Add(("Vinkel från solen", $"{N(b.ElongationDeg, 0)}° {(dLon >= 0 ? "öster (kvällshimlen)" : "väster (morgonhimlen)")}"));
+                if (bi.Id is "mercury" or "venus" or "mars")
+                    info.Rows.Add(("Belyst del", $"{N(b.Illuminated * 100, 0)} %"));
+                break;
+            }
+        }
+
+        info.Facts.Add(("Diameter", bi.Diameter));
+        info.Facts.Add(("Massa", bi.Mass));
+        info.Facts.Add(("Rotation", bi.Day));
+        info.Facts.Add((bi.Kind == BodyKind.Planet ? "Ett varv runt solen" : bi.Kind == BodyKind.Moon ? "Månad" : "Galaktiskt år", bi.Year));
+        info.Facts.Add(("Temperatur", bi.Temperature));
+        if (bi.Kind != BodyKind.Moon) info.Facts.Add((bi.Kind == BodyKind.Sun ? "Planeter" : "Månar", bi.Moons));
+
+        switch (bi.Kind)
+        {
+            case BodyKind.Sun: AddSunDeep(info, b, f, city, rs); break;
+            case BodyKind.Moon: AddMoonDeep(info, b, f); break;
+            default: AddPlanetDeep(info, b, f, lightText); break;
+        }
+        return info;
+    }
+
+    private static string TwilightName(double sunAlt) => sunAlt switch
+    {
+        >= 0 => "Dag – solen är uppe",
+        >= -6 => "Borgerlig skymning (solen 0–6° under horisonten)",
+        >= -12 => "Nautisk skymning (6–12° under)",
+        >= -18 => "Astronomisk skymning (12–18° under)",
+        _ => "Natt – helt mörkt (solen mer än 18° under)",
+    };
+
+    private static void AddSunDeep(ObjectInfo info, BodyState b, SkyFrame f, City city, RiseSetResult rs)
+    {
+        var (_, dec) = f.EquatorialOfDate(b.Geo.Normalized());
+        info.Description = "Solen är en helt vanlig stjärna – den enda vi ser på nära håll. Den är ungefär 4,6 miljarder år gammal och halvvägs genom sitt liv på huvudserien.";
+        info.Deep.Add(("Varför lyser solen?",
+            "I kärnan är det ≈ 15 miljoner grader och trycket enormt. Där smälter vätekärnor samman till helium (fusion). " +
+            "Fyra vätekärnor väger lite mer än en heliumkärna, och skillnaden blir energi enligt Einsteins E = mc².\n\n" +
+            "Solen strålar ut L = 3,83 · 10²⁶ W. Massan som omvandlas varje sekund blir\n\n" +
+            "    m = L / c² = 3,83 · 10²⁶ / (3,00 · 10⁸)² ≈ 4,3 miljoner ton per sekund.\n\n" +
+            "Ändå räcker vätet i ungefär 5 miljarder år till."));
+        info.Deep.Add(("Ljuset är gammalt",
+            $"Solen ligger {N(b.DistanceAu, 4)} AU bort. Med ljusets hastighet c = 299 792 km/s tar ljuset " +
+            $"{N(b.LightTimeSeconds / 60, 1)} minuter på sig. Du ser alltså solen som den var för drygt 8 minuter sedan. " +
+            "Energin som når ytan har däremot varit på väg i tiotusentals år inifrån kärnan, där fotonerna studsar runt i den täta plasman."));
+        info.Deep.Add(("Årstider",
+            $"Jordaxeln lutar 23,44° mot banplanet. Därför ändras solens deklination under året: i dag är den {AstroMath.FormatDms(dec)}. " +
+            $"Solens högsta höjd över horisonten blir ungefär 90° − latitud + deklination = 90° − {N(city.Lat, 1)}° + ({N(dec, 1)}°) " +
+            $"= {N(90 - city.Lat + dec, 1)}°. " +
+            (rs.Rise is { } r && rs.Set is { } s2 ? $"Dagen i {city.Name} är {(int)(s2 - r).TotalHours} h {(s2 - r).Minutes} min lång. " : "") +
+            "Högt stående sol värmer mer: ljuset faller brantare och sprids över en mindre yta. Det är lutningen – inte avståndet – som ger årstiderna. " +
+            "Jorden är faktiskt närmast solen i början av januari."));
+    }
+
+    private static void AddMoonDeep(ObjectInfo info, BodyState b, SkyFrame f)
+    {
+        info.Description = "Månen bildades troligen när en himlakropp stor som Mars kolliderade med den unga jorden för ≈ 4,5 miljarder år sedan.";
+        info.Deep.Add(("Varför har månen faser?",
+            "Månen lyser inte själv – den reflekterar solljus. Halva månen är alltid belyst, men hur mycket av den belysta halvan vi ser " +
+            "beror på vinkeln Sol–Måne–Jord (fasvinkeln).\n\n" +
+            "    belyst andel = (1 + cos i) / 2\n\n" +
+            $"Just nu är fasvinkeln i = {N(b.PhaseAngleDeg, 0)}°, så (1 + cos {N(b.PhaseAngleDeg, 0)}°) / 2 = {N(b.Illuminated * 100, 0)} % av skivan är belyst. " +
+            "En synodisk månad – från nymåne till nymåne – är 29,53 dygn, längre än ett varv runt jorden (27,32 dygn), " +
+            "eftersom jorden samtidigt har flyttat sig i sin bana runt solen."));
+        double par = Math.Asin(AstroMath.EarthRadiusKm / b.DistanceKm) * AstroMath.Rad;
+        info.Deep.Add(("Parallax – månen är nära",
+            $"Månen är bara {N(b.DistanceKm, 0)} km bort (mellan ≈ 356 500 och 406 700 km under en månad, eftersom banan är elliptisk). " +
+            $"Det är så nära att din plats på jorden spelar roll: sett från dig hamnar månen upp till {N(par, 2)}° lägre än sett från " +
+            "jordens mitt – nästan två måndiametrar. Programmet räknar med det."));
+        info.Deep.Add(("Bunden rotation och tidvatten",
+            "Månen roterar ett varv på samma tid som den går ett varv runt jorden, så vi ser alltid samma sida. " +
+            "Det beror på tidvattenkrafter: jordens dragning har bromsat månens rotation. Månen drar på samma sätt i jordens hav – " +
+            "det ger ebb och flod – och bromsar jordens rotation, så att dygnet blir ≈ 2 millisekunder längre per sekel. " +
+            "Samtidigt glider månen bort från oss med 3,8 cm per år (uppmätt med laser mot speglar som Apollo-astronauterna ställde dit)."));
+    }
+
+    private static void AddPlanetDeep(ObjectInfo info, BodyState b, SkyFrame f, string lightText)
+    {
+        var orbit = b.Info.Orbit!;
+        double a = orbit.SemiMajorAxis(f.T);
+        double e = orbit.E + orbit.DE * f.T;
+        double p = orbit.PeriodYears(f.T);
+        bool inner = a < 1;
+        info.Description = inner
+            ? $"{b.Info.Name} går innanför jordens bana och syns därför aldrig långt från solen – som morgon- eller kvällsstjärna."
+            : $"{b.Info.Name} går utanför jordens bana och kan stå var som helst längs ekliptikan, även mitt i natten.";
+
+        info.Deep.Add(("Keplers tredje lag",
+            "Johannes Kepler upptäckte 1619 att omloppstiden P och banans storlek a hänger ihop. Med P i år och a i AU gäller:\n\n" +
+            "    P² = a³\n\n" +
+            $"För {b.Info.Name} är a = {N(a, 3)} AU, så P = {N(a, 3)}^1,5 = {N(p, 2)} år" +
+            (p < 2 ? $" ({N(p * 365.25, 0)} dygn)." : ".") +
+            " Newton visade senare att lagen följer av gravitationen: P² = 4π²a³ / (G·M☉)."));
+
+        info.Deep.Add(("En elliptisk bana",
+            $"Banans excentricitet är e = {N(e, 4)}. Avståndet till solen varierar därför mellan " +
+            $"a(1 − e) = {N(a * (1 - e), 3)} AU (perihelium) och a(1 + e) = {N(a * (1 + e), 3)} AU (aphelium). " +
+            "Enligt Keplers andra lag går planeten snabbast när den är närmast solen."));
+
+        // Rörelse mot stjärnorna: jämför läget ett dygn senare
+        var later = SolarSystem.ComputeBody(b.Info, f.T + 1 / 36525.0);
+        double dLon = AstroMath.Norm180(later.EclipticLongitude - b.EclipticLongitude);
+        string motion = dLon >= 0
+            ? $"Just nu rör sig {b.Info.Name} österut (direkt rörelse) bland stjärnorna med {N(dLon, 2)}° per dygn."
+            : $"Just nu rör sig {b.Info.Name} BAKLÄNGES (retrograd rörelse) västerut bland stjärnorna med {N(-dLon, 2)}° per dygn!";
+        info.Deep.Add(("Retrograd rörelse",
+            motion + "\n\n" +
+            (inner
+                ? "En inre planet ser ut att vända och gå baklänges när den passerar mellan jorden och solen och kör om oss på innerbanan."
+                : "En yttre planet ser ut att gå baklänges när jorden kör om den på innerbanan, ungefär som en långsammare bil " +
+                  "ser ut att glida bakåt när du kör om den. Det händer runt oppositionen, när planeten står mitt emot solen och syns hela natten.") +
+            " Retrograd rörelse var ett av de stora pusslen för den gamla jordcentrerade världsbilden, och Copernicus heliocentriska modell förklarade den enkelt."));
+
+        info.Deep.Add(("Du ser det förflutna",
+            $"Ljuset från {b.Info.Name} har varit {lightText} på väg. Programmet tar hänsyn till det (ljustidskorrektion): " +
+            "planeten ritas där den var när ljuset lämnade den, inte där den är just nu."));
+
+        if (inner)
+            info.Deep.Add(("Faser som månen",
+                $"Inre planeter visar faser i en kikare. Just nu är fasvinkeln {N(b.PhaseAngleDeg, 0)}° och {N(b.Illuminated * 100, 0)} % av skivan är belyst. " +
+                "Galileo såg 1610 att Venus har alla faser från smal skära till nästan full – ett starkt bevis för att Venus går runt solen och inte runt jorden."));
+    }
+
+    // =====================================================================
+    //  Stjärnbild
+    // =====================================================================
+
+    public static ObjectInfo ForConstellation(Constellation c, SkyFrame f, City city)
+    {
+        var info = new ObjectInfo
+        {
+            Title = c.Swedish,
+            Subtitle = $"{c.Latin} ({c.Abbr})" + (c.Zodiac ? " · i djurkretsen" : ""),
+            Accent = System.Windows.Media.Color.FromRgb(120, 150, 205),
+        };
+        var h = f.ToHorizon(c.Center);
+        var (alt, az) = SkyFrame.AltAz(h);
+        info.Rows.Add(("Mitten står", AltAzText(alt, az)));
+        AddRiseSet(info, RiseSet.Compute(f.Local, city.Lat, city.Lon, fr => SkyFrame.AltAz(fr.ToHorizon(c.Center)).AltDeg, 0), "i dag");
+
+        var stars = StarCatalog.Instance.Stars.Where(s => s.Con == c.Abbr).OrderBy(s => s.Mag).ToList();
+        info.Facts.Add(("Stjärnor (blotta ögat)", stars.Count(s => s.Mag <= 6).ToString(Sv)));
+        if (stars.Count > 0) info.Facts.Add(("Ljusaste stjärna", $"{stars[0].DisplayName} (mag {N(stars[0].Mag, 1)})"));
+
+        info.Description = c.Zodiac
+            ? "Stjärnbilden ligger längs ekliptikan. Solen, månen och planeterna passerar därför genom den."
+            : "En av de 88 stjärnbilder som Internationella astronomiska unionen fastställde 1922. De täcker tillsammans hela himlen.";
+
+        var withDist = stars.Where(s => s.DistPc > 0).Take(6).ToList();
+        if (withDist.Count >= 2)
+        {
+            var lines = string.Join("\n", withDist.Select(s => $"    {s.DisplayName}: {N(s.DistLy, 0)} ljusår"));
+            double min = withDist.Min(s => s.DistLy), max = withDist.Max(s => s.DistLy);
+            info.Deep.Add(("Stjärnorna hör inte ihop",
+                "En stjärnbild är bara ett mönster sett från jorden. Stjärnorna ligger oftast på helt olika avstånd och har inget med varandra att göra:\n\n" +
+                lines + "\n\n" +
+                $"Den avlägsnaste är {N(max / Math.Max(min, 0.1), 0)} gånger längre bort än den närmaste. " +
+                "Från en annan stjärna skulle mönstren se helt annorlunda ut, och om några hundratusen år har stjärnornas egna rörelser ändrat formen även härifrån."));
+        }
+        if (c.Zodiac)
+            info.Deep.Add(("Djurkretsen är astronomi, inte astrologi",
+                "Ekliptikan är solens skenbara väg över himlen under ett år – egentligen jordens banplan. Stjärnbilderna längs den kallas djurkretsen. " +
+                "På grund av precessionen (jordaxeln vrider sig ett varv på ≈ 25 800 år) har solens läge vid vårdagjämningen flyttat från Väduren till Fiskarna " +
+                "sedan antiken. Solen passerar dessutom även Ormbäraren, som inte räknas in i astrologins tolv tecken. Stjärnornas lägen säger ingenting om människors öden."));
+        return info;
+    }
+
+    /// <summary>Faktor som "2,7", "50" eller "13 800".</summary>
+    private static string FormatFactor(double x) => x switch
+    {
+        >= 1000 => N(Math.Round(x / 100) * 100, 0),
+        >= 100 => N(x, 0),
+        >= 10 => N(x, 0),
+        >= 1 => N(x, 1),
+        >= 0.01 => N(x, 2),
+        _ => x.ToString("0.###E+0", Sv),
+    };
+}

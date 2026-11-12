@@ -1,0 +1,35 @@
+<p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
+
+<p align="center"><b>Version 0.1.0</b> · Windows 10/11 · WPF på .NET 10</p>
+
+Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
+Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
+
+## Himlen nu (version 0.1)
+
+- Stjärnhimlen för en svensk ort med drygt 5 000 stjärnor, de 88 stjärnbilderna, Solen, Månen (med fas) och planeterna
+- Dra, zooma, klicka och sök – tidsreglage, uppspelning och valfritt datum
+- Informationspanel med läge, upp- och nedgång, avstånd och fakta, plus fördjupning med fysiken bakom
+- Ekliptikan, koordinatnät, genomskinlig mark, verkligt dagsljus och rött nattläge
+
+## På väg
+
+- **Solsystemet i 3D** med fri kamera, verklig och läsbar skala
+- **Stjärnors liv** – interaktivt HR-diagram från gasmoln till vit dvärg, neutronstjärna eller svart hål
+- **Exoplaneter** – NASA:s katalog, transit- och radialhastighetsmetoden, beboeliga zoner
+- **Fysiklabb** – gravitation och banor, Keplers lagar, svartkroppsstrålning, spektrallinjer och rödförskjutning
+
+## Bygga
+
+Öppna `Astronomy.slnx` i Visual Studio 2022 (17.14 eller senare) och kör. Versionsnumret ändras bara i `Directory.Build.props`.
+Varje push byggs automatiskt av GitHub Actions (arbetsflödet *Bygg*), och exe-filen läggs under *Artifacts*.
+
+## Data
+
+| Data | Källa | Licens |
+|---|---|---|
+| Stjärnor (`src/Astronomy/Data/stars.tsv`) | [HYG-databasen 4.1](https://github.com/astronexus/HYG-Database), David Nash | CC BY-SA 4.0 |
+| Stjärnbildslinjer (`src/Astronomy/Data/constellations.txt`) | [Stellarium](https://github.com/Stellarium/stellarium), modern sky culture | CC BY-SA 4.0 |
+| Planetbanor | E. M. Standish, JPL: *Keplerian Elements for Approximate Positions of the Major Planets* | Offentlig |
+
+Datafilerna byggs om med `tools/build_star_data.py`. Ikonen och loggan ritas av `tools/make_icon.py`.

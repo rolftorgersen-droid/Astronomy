@@ -1,0 +1,14 @@
+# Ändringslogg
+
+Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
+
+## [0.1.0] – 2026-11-12
+
+Första versionen (testversion, inte publicerad).
+
+- **Nytt**: *Himlen nu* – stjärnhimlen för vald svensk ort, just nu eller vid valfri tid. Drygt 5 000 stjärnor ned till magnitud 6, alla 88 stjärnbilder med linjer och svenska namn, Solen, Månen med rätt fas och alla planeter.
+- **Nytt**: dra för att titta runt, rulla för att zooma, klicka för att välja och dubbelklicka för att centrera. Snabbknappar för väderstrecken, zenit och hela himlen.
+- **Nytt**: tidsreglage – stega ±10 min, ±1 h och ±1 dygn, spela upp med valbar hastighet (även baklänges) eller skriv in ett datum. *Nu* tar dig tillbaka.
+- **Nytt**: informationspanel för stjärnor, planeter, Solen, Månen och stjärnbilder: läge, upp- och nedgång, avstånd och fakta – och en *Fördjupning* med fysiken bakom (magnitudskalan, avståndsmodulen, Wiens lag, Stefan–Boltzmann, Keplers lagar, retrograd rörelse, månfaser m.m.) uträknad för just det objektet.
+- **Nytt**: lager som kan slås av och på: stjärnbilder, namn, ekliptikan, höjd/azimut-nät, ekvatoriellt nät, genomskinlig mark, verkligt dagsljus och rött nattläge.
+- **Nytt**: sök efter stjärnor, planeter och stjärnbilder (t.ex. Vega, Mars, Orion).

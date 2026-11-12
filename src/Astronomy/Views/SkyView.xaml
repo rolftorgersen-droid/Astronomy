@@ -1,0 +1,132 @@
+<UserControl x:Class="Astronomy.Views.SkyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Astronomy.Controls">
+    <UserControl.Resources>
+        <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= Tid och plats ================= -->
+        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" MinWidth="330">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="DateText" Text="–" FontSize="19" FontWeight="SemiBold" />
+                        <Border x:Name="LiveBadge" Margin="10,0,0,0" CornerRadius="6" Padding="7,1" VerticalAlignment="Center"
+                                Background="{StaticResource GoodBrush}" ToolTip="Himlen följer klockan i datorn">
+                            <TextBlock Text="JUST NU" FontSize="10.5" FontWeight="Bold" Foreground="#0B1020" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="SubText" Style="{StaticResource Muted}" Margin="0,3,0,0" />
+                </StackPanel>
+
+                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <ComboBox x:Name="CityBox" Width="150" Margin="0,0,12,4" SelectionChanged="CityBox_SelectionChanged"
+                              ToolTip="Ort – bestämmer hur himlen ser ut" MaxDropDownHeight="420" />
+
+                    <Button Style="{StaticResource ToolButton}" Content="−1 dygn" Tag="-1440" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource ToolButton}" Content="−1 h" Tag="-60" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource ToolButton}" Content="−10 min" Tag="-10" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button x:Name="NowButton" Style="{StaticResource PrimaryButton}" Content="Nu" Padding="14,6" Margin="0,0,4,4"
+                            Click="Now_Click" ToolTip="Tillbaka till just nu" />
+                    <Button Style="{StaticResource ToolButton}" Content="+10 min" Tag="10" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource ToolButton}" Content="+1 h" Tag="60" Click="Step_Click" Margin="0,0,4,4" />
+                    <Button Style="{StaticResource ToolButton}" Content="+1 dygn" Tag="1440" Click="Step_Click" Margin="0,0,12,4" />
+
+                    <Button x:Name="PlayButton" Style="{StaticResource ToolButton}" Click="Play_Click" Margin="0,0,4,4" ToolTip="Låt tiden gå med vald hastighet">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="PlayIcon" FontFamily="{StaticResource Icons}" Text="&#xE768;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock x:Name="PlayText" Text="Spela" />
+                        </StackPanel>
+                    </Button>
+                    <ComboBox x:Name="SpeedBox" Width="150" Margin="0,0,12,4" SelectionChanged="SpeedBox_SelectionChanged" ToolTip="Hur fort tiden går" />
+
+                    <TextBox x:Name="DateInput" Width="150" Margin="0,0,0,4" KeyDown="DateInput_KeyDown"
+                             ToolTip="Skriv datum och tid, t.ex. 2026-12-24 20:00, och tryck Enter" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ================= Vad som visas + sök ================= -->
+        <DockPanel Grid.Row="1" Margin="20,10,20,4">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <TextBox x:Name="SearchBox" Width="200" KeyDown="SearchBox_KeyDown" ToolTip="Sök stjärna, planet eller stjärnbild, t.ex. Vega, Mars eller Orion" />
+                <Button Style="{StaticResource ToolButton}" Margin="6,0,0,0" Click="Search_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE721;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="Sök" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <WrapPanel x:Name="Chips">
+                <ToggleButton x:Name="ChipLines" Style="{StaticResource ChipToggle}" Content="Stjärnbilder" Click="Chip_Click" />
+                <ToggleButton x:Name="ChipConNames" Style="{StaticResource ChipToggle}" Content="Stjärnbildernas namn" Click="Chip_Click" />
+                <ToggleButton x:Name="ChipStarNames" Style="{StaticResource ChipToggle}" Content="Stjärnnamn" Click="Chip_Click" />
+                <ToggleButton x:Name="ChipEcliptic" Style="{StaticResource ChipToggle}" Content="Ekliptikan" Click="Chip_Click"
+                              ToolTip="Solens väg över himlen under året – planeterna håller sig nära den" />
+                <ToggleButton x:Name="ChipAltAz" Style="{StaticResource ChipToggle}" Content="Höjd/azimut-nät" Click="Chip_Click" />
+                <ToggleButton x:Name="ChipEq" Style="{StaticResource ChipToggle}" Content="Ekvatoriellt nät" Click="Chip_Click"
+                              ToolTip="Rektascension och deklination – himlens longitud och latitud" />
+                <ToggleButton x:Name="ChipBelow" Style="{StaticResource ChipToggle}" Content="Under horisonten" Click="Chip_Click"
+                              ToolTip="Gör marken genomskinlig, så att du ser var solen och planeterna är just nu" />
+                <ToggleButton x:Name="ChipRealistic" Style="{StaticResource ChipToggle}" Content="Verkligt ljus" Click="Chip_Click"
+                              ToolTip="Dagsljus och skymning döljer svaga stjärnor, som i verkligheten" />
+                <ToggleButton x:Name="ChipNight" Style="{StaticResource ChipToggle}" Content="Nattläge (rött)" Click="Chip_Click"
+                              ToolTip="Rött ljus förstör inte mörkerseendet när du är ute och tittar" />
+            </WrapPanel>
+        </DockPanel>
+
+        <!-- ================= Himlen + informationspanel ================= -->
+        <Grid Grid.Row="2" Margin="20,6,20,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="370" />
+            </Grid.ColumnDefinitions>
+
+            <Border CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
+                <Grid>
+                    <c:SkyCanvas x:Name="Sky" />
+                    <!-- Snabbval av riktning -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10">
+                        <TextBlock Text="Titta mot" IsHitTestVisible="False" Foreground="#C8D2EB" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource ToolButton}" Content="N" Tag="0" Click="Look_Click" ToolTip="Norr" />
+                        <Button Style="{StaticResource ToolButton}" Content="O" Tag="90" Click="Look_Click" ToolTip="Öster" />
+                        <Button Style="{StaticResource ToolButton}" Content="S" Tag="180" Click="Look_Click" ToolTip="Söder" />
+                        <Button Style="{StaticResource ToolButton}" Content="V" Tag="270" Click="Look_Click" ToolTip="Väster" />
+                        <Button Style="{StaticResource ToolButton}" Content="Zenit" Tag="zenith" Click="Look_Click" ToolTip="Rakt upp" />
+                        <Button Style="{StaticResource ToolButton}" Content="Hela himlen" Tag="all" Click="Look_Click" ToolTip="Stort synfält" Margin="0" />
+                    </StackPanel>
+                    <TextBlock x:Name="HintText" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,12,0,0"
+                               Foreground="#A0AECB" FontSize="12" TextWrapping="Wrap" MaxWidth="360"
+                               Text="Dra för att titta runt · rulla för att zooma · klicka på ett objekt · dubbelklicka för att centrera" />
+                </Grid>
+            </Border>
+
+            <ScrollViewer x:Name="SideScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel x:Name="InfoHost" />
+                    </Border>
+
+                    <TextBlock Text="SOLSYSTEMET JUST NU" Style="{StaticResource Label}" Margin="4,20,0,8" />
+                    <Border Style="{StaticResource Card}" Padding="8">
+                        <StackPanel x:Name="BodyList" />
+                    </Border>
+
+                    <TextBlock Text="HIMLEN" Style="{StaticResource Label}" Margin="4,20,0,8" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel x:Name="StatusHost" />
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Astronomy</RootNamespace>
+    <AssemblyName>Astronomy</AssemblyName>
+    <ApplicationIcon>Assets\Astronomy.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Gör att projektet även kan byggas från Linux/macOS (t.ex. i CI). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Astronomy.ico" />
+    <Resource Include="Assets\AppIcon.png" />
+    <Resource Include="Assets\Logo.png" />
+    <!-- Stjärnkatalog och stjärnbildslinjer (se tools/build_star_data.py). -->
+    <EmbeddedResource Include="Data\stars.tsv" LogicalName="Astronomy.Data.stars.tsv" />
+    <EmbeddedResource Include="Data\constellations.txt" LogicalName="Astronomy.Data.constellations.txt" />
+  </ItemGroup>
+
+</Project>

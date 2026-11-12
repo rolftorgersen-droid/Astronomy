@@ -1,0 +1,53 @@
+using System.Text.Json;
+
+namespace Astronomy.Services;
+
+/// <summary>Programinställningar, sparas i %LocalAppData%\Astronomy\settings.json.</summary>
+public sealed class AppSettings
+{
+    private static readonly string FilePath = Path.Combine(AppInfo.DataFolder, "settings.json");
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+
+    public static AppSettings Current { get; } = Load();
+
+    /// <summary>Vald ort.</summary>
+    public string City { get; set; } = "Stockholm";
+
+    // Vad som visas på himlen
+    public bool ShowConstellationLines { get; set; } = true;
+    public bool ShowConstellationNames { get; set; } = true;
+    public bool ShowStarNames { get; set; } = true;
+    public bool ShowAltAzGrid { get; set; }
+    public bool ShowEquatorialGrid { get; set; }
+    public bool ShowEcliptic { get; set; } = true;
+    public bool ShowBelowHorizon { get; set; }
+    /// <summary>Dagsljus och skymning döljer svaga stjärnor, som i verkligheten.</summary>
+    public bool RealisticSky { get; set; } = true;
+    /// <summary>Rött nattläge som bevarar mörkerseendet.</summary>
+    public bool NightMode { get; set; }
+
+    // Senaste blickriktning
+    public double ViewAz { get; set; } = 180;
+    public double ViewAlt { get; set; } = 30;
+    public double ViewFov { get; set; } = 100;
+
+    private static AppSettings Load()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Log.Error("Inställningarna kunde inte läsas – standardvärden används", ex);
+        }
+        return new AppSettings();
+    }
+
+    public void Save()
+    {
+        try { File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json)); }
+        catch (Exception ex) { Infrastructure.Log.Error("Inställningarna kunde inte sparas", ex); }
+    }
+}

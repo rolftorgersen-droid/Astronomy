@@ -1,0 +1,22 @@
+<Project>
+  <!--
+    ===================================================================
+     VERSIONSNUMMER – ändra bara här.
+     Visas i fönstertiteln, i sidomenyn och under "Om Astronomy".
+     Följer Semantic Versioning: MAJOR.MINOR.PATCH
+    ===================================================================
+  -->
+  <PropertyGroup>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>Astronomy</Product>
+    <Company>Rolf Torgersen</Company>
+    <Authors>Rolf Torgersen</Authors>
+    <Copyright>© 2026 Rolf Torgersen</Copyright>
+    <Description>Stjärnhimlen just nu, solsystemet och astrofysik – ett interaktivt läromedel för Windows.</Description>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>
