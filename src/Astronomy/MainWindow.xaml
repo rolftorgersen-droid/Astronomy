@@ -73,14 +73,11 @@
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE909;" /><TextBlock Text="Solsystemet 3D" /></StackPanel>
                     </RadioButton>
 
-                    <TextBlock Text="PÅ VÄG" Style="{StaticResource Label}" Margin="12,22,0,8" />
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsEnabled="False" Opacity="0.55"
-                                 ToolTip="Stjärnors födelse, liv och död i ett interaktivt HR-diagram – kommer i en senare version">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE706;" /><TextBlock Text="Stjärnors liv" />
-                            <Border Style="{StaticResource SoonBadge}"><TextBlock Text="snart" FontSize="10" /></Border>
-                        </StackPanel>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Stars" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE706;" /><TextBlock Text="Stjärnors liv" /></StackPanel>
                     </RadioButton>
+
+                    <TextBlock Text="PÅ VÄG" Style="{StaticResource Label}" Margin="12,22,0,8" />
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsEnabled="False" Opacity="0.55"
                                  ToolTip="Exoplaneter: transit- och radialhastighetsmetoden, beboeliga zoner – kommer i en senare version">
                         <StackPanel Orientation="Horizontal">

@@ -60,6 +60,7 @@ public partial class MainWindow : Window
             {
                 "Sky" => new SkyView(),
                 "Solar" => new SolarSystemView(),
+                "Stars" => new StarsView(),
                 "About" => new AboutView(),
                 _ => throw new ArgumentOutOfRangeException(nameof(key)),
             };

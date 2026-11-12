@@ -2,6 +2,13 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.3.0] – 2026-11-12
+
+- **Nytt**: *Stjärnors liv* – ett Hertzsprung–Russell-diagram med drygt 4 000 av katalogens stjärnor, områden för huvudserien, jättar och vita dvärgar och linjer som visar stjärnornas radie. Klicka på en stjärna för att se vad den är.
+- **Nytt**: simulator där du väljer stjärnans massa (0,1–60 solmassor) och spelar upp hela livet: gasmoln, protostjärna, huvudserien, röd jätte, heliumflash, planetarisk nebulosa och vit dvärg – eller superjätte, supernova, neutronstjärna och svart hål. Vägen ritas i diagrammet.
+- **Nytt**: en bild av stjärnan i varje skede med storleken jämförd med solen, och för varje skede vad som händer i kärnan och fysiken bakom (fusion, E = mc², Stefan–Boltzmann, Chandrasekhar-gränsen, Schwarzschild-radien m.m.).
+- **Nytt**: räknare för Jeansmassan – ställ in temperatur, täthet och massa och se om ett gasmoln kollapsar och bildar stjärnor, och hur lång tid det tar.
+
 ## [0.2.0] – 2026-11-12
 
 - **Nytt**: *Solsystemet 3D* – solen och alla planeter på sina verkliga platser i banorna, med fri kamera: dra för att vrida, högerklicka och dra för att flytta, rulla för att zooma. Klicka på en planet så flyger kameran dit och följer den.
