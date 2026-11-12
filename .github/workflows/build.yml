@@ -47,7 +47,9 @@ jobs:
           -p:DebugType=none
           -o publish
 
+      # Får inte fälla bygget om kontots lagringsutrymme för artefakter är fullt.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           retention-days: 7
           name: Astronomy-${{ steps.ver.outputs.version }}
