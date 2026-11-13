@@ -274,6 +274,7 @@ public partial class StarsView : UserControl
             Style = (Style)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(0, 6, 0, 0),
         });
         InfoRenderer.Render(PickedHost, info, false, _ => { }, panel);
+        RightScroll.ScrollToTop();
     }
 
     /// <summary>Startar simulatorn med en stjärna av given massa, placerad i rätt skede – och spelar upp resten av livet.</summary>

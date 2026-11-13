@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.13.1] – 2026-11-13
+
+- **Förbättrat**: i *Stjärnors liv* visas stjärnan du klickar på i HR-diagrammet nu överst i högerspalten, och spalten rullar upp dit – du behöver inte leta längst ned.
+
 ## [0.13.0] – 2026-11-13
 
 - **Nytt**: *Stjärnkarta att skriva ut* – en karta över hela himlen för din stad och kvällen du väljer, att ta med ut. Skriv ut den eller spara som PDF (välj ”Microsoft Print to PDF”), eller spara som bild.

@@ -79,8 +79,13 @@
             </Grid>
 
             <!-- ================= Stjärnan, skedet och räknare ================= -->
-            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer x:Name="RightScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
+                    <!-- Vald stjärna överst, så att den syns direkt när man klickar i diagrammet -->
+                    <Border x:Name="PickedCard" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed"
+                            BorderBrush="{StaticResource AccentBrush}">
+                        <StackPanel x:Name="PickedHost" />
+                    </Border>
                     <Border CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True" Height="270">
                         <c:StarVisual x:Name="Visual" />
                     </Border>
@@ -88,9 +93,6 @@
                         <StackPanel x:Name="StageHost" />
                     </Border>
 
-                    <Border x:Name="PickedCard" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
-                        <StackPanel x:Name="PickedHost" />
-                    </Border>
 
                     <TextBlock Text="RÄKNARE: NÄR KOLLAPSAR ETT GASMOLN?" Style="{StaticResource Label}" Margin="4,20,0,8" />
                     <Border Style="{StaticResource Card}">
