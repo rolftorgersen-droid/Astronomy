@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.11.0] – 2026-11-13
+
+- **Nytt**: *Quiz* – tio frågor åt gången i sex ämnen (stjärnhimlen, solsystemet, stjärnors liv, exoplaneter, fysiken och kosmologi) eller blandat. Efter varje svar visas en förklaring. Svarsalternativen blandas varje gång, och ditt bästa resultat sparas.
+- **Förbättrat**: sidomenyn är uppdelad i *Utforska* och *Lär dig*, och kan rullas om fönstret är lågt.
+
 ## [0.10.0] – 2026-11-13
 
 - **Nytt**: *Kosmologi* med fyra delar och fördjupning.

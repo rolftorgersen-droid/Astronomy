@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.10.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.11.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -55,6 +55,10 @@ Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna
 - Big Bang-tidslinjen från Plancktiden till i dag, med bakgrundsstrålning och nukleosyntes
 - Hubbles lag med verkliga galaxhopar, universums ålder och ett expanderande rutnät
 - Mörk materia: galaxens rotationskurva med och utan mörk materia, och universums innehåll
+
+## Quiz (version 0.11)
+
+- 60 frågor i sex ämnen med förklaring efter varje svar, blandade alternativ och personligt rekord
 
 ## Fysiklabb (version 0.6)
 

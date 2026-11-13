@@ -28,6 +28,9 @@ public sealed class AppSettings
     /// <summary>Rött nattläge som bevarar mörkerseendet.</summary>
     public bool NightMode { get; set; }
 
+    /// <summary>Bästa resultat per quizämne (antal rätt av 10).</summary>
+    public Dictionary<string, int> QuizBest { get; set; } = [];
+
     // Senaste blickriktning
     public double ViewAz { get; set; } = 180;
     public double ViewAlt { get; set; } = 30;

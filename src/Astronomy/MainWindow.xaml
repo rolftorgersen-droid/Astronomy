@@ -62,7 +62,8 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Navigering -->
+                <!-- Navigering (rullar om fönstret är lågt) -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
                 <StackPanel>
                     <TextBlock Text="UTFORSKA" Style="{StaticResource Label}" Margin="12,0,0,8" />
                     <RadioButton x:Name="NavSky" Style="{StaticResource NavButton}" GroupName="Nav" Tag="Sky" Checked="Nav_Checked" IsChecked="True">
@@ -90,8 +91,13 @@
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE81C;" /><TextBlock Text="Kosmologi" /></StackPanel>
                     </RadioButton>
 
+                    <TextBlock Text="LÄR DIG" Style="{StaticResource Label}" Margin="12,22,0,8" />
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Lab" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE9F9;" /><TextBlock Text="Fysiklabb" /></StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Quiz" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE897;" /><TextBlock Text="Quiz" /></StackPanel>
                     </RadioButton>
 
                     <TextBlock Text="ÖVRIGT" Style="{StaticResource Label}" Margin="12,22,0,8" />
@@ -99,6 +105,7 @@
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE946;" /><TextBlock Text="Om Astronomy" /></StackPanel>
                     </RadioButton>
                 </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 
