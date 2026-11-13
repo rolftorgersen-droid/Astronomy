@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.5.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.6.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -34,9 +34,12 @@ Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna
 - Alla upptäckter i ett diagram (avstånd mot massa eller radie) – urvalseffekter och solsystemet som jämförelse
 - Labb för transitmetoden (ljuskurva med randförmörkning) och radialhastighetsmetoden (dopplerförskjutet spektrum)
 
-## På väg
+## Fysiklabb (version 0.6)
 
-- **Fysiklabb** – gravitation och banor, Keplers lagar, svartkroppsstrålning, spektrallinjer och rödförskjutning
+- Gravitation och Keplers lagar: skjut iväg en kropp runt en stjärna och se ellipser, flykthastighet och lika stora ytor på lika lång tid
+- Svartkroppsstrålning: Plancks kurva, Wiens lag och Stefan–Boltzmann – från människokroppen till O-stjärnor
+- Spektrum och rödförskjutning: grundämnenas spektrallinjer, väteatomens energinivåer, dopplereffekten och Hubbles lag
+- Din vikt i rymden: tyngd, hopphöjd och flykthastighet på planeter, solen, en vit dvärg och en neutronstjärna
 
 ## Bygga
 

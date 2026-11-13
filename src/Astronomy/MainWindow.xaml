@@ -81,13 +81,8 @@
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE774;" /><TextBlock Text="Exoplaneter" /></StackPanel>
                     </RadioButton>
 
-                    <TextBlock Text="PÅ VÄG" Style="{StaticResource Label}" Margin="12,22,0,8" />
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsEnabled="False" Opacity="0.55"
-                                 ToolTip="Interaktiva labb: gravitation, Keplers lagar, svartkroppsstrålning, spektrum – kommer i en senare version">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE9F9;" /><TextBlock Text="Fysiklabb" />
-                            <Border Style="{StaticResource SoonBadge}"><TextBlock Text="snart" FontSize="10" /></Border>
-                        </StackPanel>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Lab" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE9F9;" /><TextBlock Text="Fysiklabb" /></StackPanel>
                     </RadioButton>
 
                     <TextBlock Text="ÖVRIGT" Style="{StaticResource Label}" Margin="12,22,0,8" />

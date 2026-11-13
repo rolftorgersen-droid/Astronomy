@@ -21,5 +21,6 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - `Controls/OrbitCanvas.cs` – Solsystemet i 3D med egen perspektivprojektion och fri kamera.
 - `Controls/HrCanvas.cs`, `StarVisual.cs` och `Astro/StellarEvolution.cs` – Stjärnors liv (HR-diagram och förenklad utvecklingsmodell).
 - `Astro/Exoplanets.cs` + `Controls/ExoSystemCanvas.cs`, `ExoScatter.cs`, `TransitCanvas.cs`, `RvCanvas.cs` – Exoplaneter.
-- `Views/` – sidorna. `InfoRenderer` ritar informationspanelerna. Kommande: Fysiklabb.
+- `Controls/GravityCanvas.cs`, `BlackbodyCanvas.cs`, `SpectrumCanvas.cs` + `Views/LabView` – Fysiklabb.
+- `Views/` – sidorna. `InfoRenderer` ritar informationspanelerna.
 - `Data/` – stjärnor (HYG 4.1), stjärnbildslinjer (Stellarium) och exoplaneter (Open Exoplanet Catalogue), byggs med skripten i `tools/`.

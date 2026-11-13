@@ -2,6 +2,14 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.6.0] – 2026-11-13
+
+- **Nytt**: *Fysiklabb* med fyra interaktiva labb och fördjupning med formler i varje.
+- **Nytt**: *Gravitation och Keplers lagar* – en kropp kretsar fritt runt en stjärna enligt Newtons gravitationslag. Dra med musen för att skjuta iväg den, eller välj cirkel, ellips, komet, flykthastighet eller hyperbel. Färgade ytor visar Keplers andra lag, och panelen visar fart, flykthastighet, excentricitet och kontroll av Keplers tredje lag.
+- **Nytt**: *Svartkroppsstrålning* – Plancks kurva för valfri temperatur från 300 till 50 000 K, med Wiens topp, synligt ljus markerat, färgen och utstrålningen jämförd med solen.
+- **Nytt**: *Spektrum och rödförskjutning* – spektrallinjer för väte, helium, natrium, kalcium, syre och järn i absorption eller emission, förskjutna med valfri rödförskjutning. Hastighet och avstånd enligt Hubbles lag, och väteatomens energinivåer med Balmerövergångarna.
+- **Nytt**: *Din vikt i rymden* – skriv in din massa och se tyngden, hopphöjden och flykthastigheten på planeterna, månen, solen, en vit dvärg och en neutronstjärna.
+
 ## [0.5.0] – 2026-11-13
 
 - **Nytt**: *Exoplaneter* – drygt 5 000 bekräftade planeter runt andra stjärnor. Sök, filtrera (t.ex. planeter i beboelig zon, jordlika eller närmast oss) och sortera.
