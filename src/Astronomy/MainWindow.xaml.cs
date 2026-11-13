@@ -50,6 +50,14 @@ public partial class MainWindow : Window
         if (sender is RadioButton { Tag: string key }) Navigate(key);
     }
 
+    /// <summary>Byter till himlen och visar en viss tid och ett visst objekt (används av Händelser).</summary>
+    public void ShowSkyAt(DateTime utc, Astro.SkySelection? target)
+    {
+        NavSky.IsChecked = true;
+        Navigate("Sky");
+        if (_views.TryGetValue("Sky", out var v) && v is SkyView sky) sky.GoTo(utc, target);
+    }
+
     private void VersionCard_Click(object sender, MouseButtonEventArgs e) => NavAbout.IsChecked = true;
 
     private void Navigate(string key)
@@ -59,6 +67,7 @@ public partial class MainWindow : Window
             view = key switch
             {
                 "Sky" => new SkyView(),
+                "Events" => new EventsView(),
                 "Solar" => new SolarSystemView(),
                 "Stars" => new StarsView(),
                 "Exo" => new ExoplanetsView(),

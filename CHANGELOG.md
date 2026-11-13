@@ -2,6 +2,13 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.8.0] – 2026-11-13
+
+- **Nytt**: *Händelser* – kommande astronomiska händelser för din stad, för de kommande 12 månaderna eller ett valt år: månfaser och supermånar, sol- och månförmörkelser, dagjämningar och solstånd, när jorden är närmast solen, planeternas oppositioner och största elongationer, planeter som möts, månen nära planeter och ljusa stjärnor, och meteorskurarnas maximum.
+- **Nytt**: för solförmörkelser räknas ut om och hur mycket som syns från din stad (andel av solen som täcks och klockslag). För meteorskurar visas radiantens höjd, månskenet och hur många meteorer du kan räkna med.
+- **Nytt**: *Visa på himlen* hoppar till himlen vid rätt tidpunkt och markerar objektet. Varje typ av händelse har en fördjupning.
+- **Förbättrat**: månens läge räknas nu med de största termerna i månteorin ELP-2000 (Meeus kap. 47) – ≈ 50 gånger noggrannare än tidigare.
+
 ## [0.7.0] – 2026-11-13
 
 - **Nytt**: Messierkatalogens 109 nebulosor, stjärnhopar och galaxer på himlen, med symboler som i en stjärnatlas: ellips för galax, ring med kors för klotformig hop, streckad ring för öppen hop och ruta för nebulosa. Stora objekt som Andromedagalaxen och Plejaderna ritas i rätt storlek.

@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.7.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.8.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -12,6 +12,13 @@ Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna
 - Informationspanel med läge, upp- och nedgång, avstånd och fakta, plus fördjupning med fysiken bakom
 - Ekliptikan, koordinatnät, genomskinlig mark, verkligt dagsljus och rött nattläge
 - Messierkatalogens nebulosor, stjärnhopar och galaxer med atlas-symboler, avstånd, verklig storlek och fysik (0.7)
+
+## Händelser (version 0.8)
+
+- Månfaser, supermånar, sol- och månförmörkelser (med hur mycket som syns från din stad), dagjämningar och solstånd, perihelium
+- Planeternas oppositioner och största elongationer, konjunktioner, månen nära planeter och ljusa stjärnor
+- Meteorskurarnas maximum med radiantens höjd och månskenet
+- *Visa på himlen* hoppar till rätt tid och objekt
 
 ## Solsystemet 3D (version 0.2)
 

@@ -47,7 +47,7 @@
             <TextBlock Text="Hur exakt är det?" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
             <Border Style="{StaticResource Card}">
                 <TextBlock Style="{StaticResource Muted}" FontSize="13" LineHeight="19" TextWrapping="Wrap"
-                           Text="Planeterna räknas fram med Keplers lagar och banelement från NASA/JPL (noggrannhet några bågminuter mellan år 1800 och 2050). Månen räknas med de största störningstermerna (≈ 0,3°) och parallax för din plats. Stjärnornas lägen gäller epok J2000 och flyttas till dagens datum med precession. Atmosfärens ljusbrytning (refraktion) lyfter föremål nära horisonten. Det räcker gott för att hitta allt med blotta ögat eller en kikare." />
+                           Text="Planeterna räknas fram med Keplers lagar och banelement från NASA/JPL (noggrannhet några bågminuter mellan år 1800 och 2050). Månen räknas med de största termerna i månteorin ELP-2000 (≈ 0,005°) och parallax för din plats – noga nog för att förutsäga förmörkelser. Stjärnornas lägen gäller epok J2000 och flyttas till dagens datum med precession. Atmosfärens ljusbrytning (refraktion) lyfter föremål nära horisonten. Det räcker gott för att hitta allt med blotta ögat eller en kikare." />
             </Border>
 
             <TextBlock Text="Felsökning" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />

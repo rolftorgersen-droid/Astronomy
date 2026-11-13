@@ -22,5 +22,6 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - `Controls/HrCanvas.cs`, `StarVisual.cs` och `Astro/StellarEvolution.cs` – Stjärnors liv (HR-diagram och förenklad utvecklingsmodell).
 - `Astro/Exoplanets.cs` + `Controls/ExoSystemCanvas.cs`, `ExoScatter.cs`, `TransitCanvas.cs`, `RvCanvas.cs` – Exoplaneter.
 - `Controls/GravityCanvas.cs`, `BlackbodyCanvas.cs`, `SpectrumCanvas.cs` + `Views/LabView` – Fysiklabb.
+- `Astro/AstroEvents.cs` + `Views/EventsView` – Händelser (månfaser, förmörkelser, oppositioner, konjunktioner, meteorskurar). `Astro/DeepSky.cs` – Messierobjekt.
 - `Views/` – sidorna. `InfoRenderer` ritar informationspanelerna.
 - `Data/` – stjärnor (HYG 4.1), stjärnbildslinjer (Stellarium) och exoplaneter (Open Exoplanet Catalogue), byggs med skripten i `tools/`.

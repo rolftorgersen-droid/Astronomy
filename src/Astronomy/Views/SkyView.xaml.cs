@@ -80,6 +80,16 @@ public partial class SkyView : UserControl
         Recompute(force: true);
     }
 
+    /// <summary>Visar himlen vid en viss tid och väljer (och centrerar) ett objekt.</summary>
+    public void GoTo(DateTime utc, SkySelection? target)
+    {
+        _live = false;
+        SetPlaying(false);
+        _simUtc = utc;
+        Recompute(force: true);
+        if (target is not null) SelectAndCenter(target);
+    }
+
     /// <summary>Sparar blickriktning och val (anropas också när programmet stängs).</summary>
     public void SaveState()
     {

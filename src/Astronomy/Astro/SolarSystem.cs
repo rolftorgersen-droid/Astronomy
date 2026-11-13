@@ -187,33 +187,71 @@ public static class SolarSystem
         };
     }
 
+    // Månteorin: de största termerna ur ELP-2000/82 enligt Meeus, Astronomical Algorithms kap. 47.
+    // (D, M, M′, F, longitud i 10⁻⁶ grader, avstånd i meter)
+    private static readonly (int D, int M, int Mp, int F, double L, double R)[] MoonLR =
+    [
+        (0, 0, 1, 0, 6288774, -20905355), (2, 0, -1, 0, 1274027, -3699111), (2, 0, 0, 0, 658314, -2955968),
+        (0, 0, 2, 0, 213618, -569925), (0, 1, 0, 0, -185116, 48888), (0, 0, 0, 2, -114332, -3149),
+        (2, 0, -2, 0, 58793, 246158), (2, -1, -1, 0, 57066, -152138), (2, 0, 1, 0, 53322, -170733),
+        (2, -1, 0, 0, 45758, -204586), (0, 1, -1, 0, -40923, -129620), (1, 0, 0, 0, -34720, 108743),
+        (0, 1, 1, 0, -30383, 104755), (2, 0, 0, -2, 15327, 10321), (0, 0, 1, 2, -12528, 0),
+        (0, 0, 1, -2, 10980, 79661), (4, 0, -1, 0, 10675, -34782), (0, 0, 3, 0, 10034, -23210),
+        (4, 0, -2, 0, 8548, -21636), (2, 1, -1, 0, -7888, 24208), (2, 1, 0, 0, -6766, 30824),
+        (1, 0, -1, 0, -5163, -8379), (1, 1, 0, 0, 4987, -16675), (2, -1, 1, 0, 4036, -12831),
+        (2, 0, 2, 0, 3994, -10445), (4, 0, 0, 0, 3861, -11650), (2, 0, -3, 0, 3665, 14403),
+        (0, 1, -2, 0, -2689, -7003), (2, 0, -1, 2, -2602, 0), (2, -1, -2, 0, 2390, 10056),
+        (1, 0, 1, 0, -2348, 6322), (2, -2, 0, 0, 2236, -9884), (0, 1, 2, 0, -2120, 5751), (0, 2, 0, 0, -2069, 0),
+    ];
+
+    // (D, M, M′, F, latitud i 10⁻⁶ grader)
+    private static readonly (int D, int M, int Mp, int F, double B)[] MoonB =
+    [
+        (0, 0, 0, 1, 5128122), (0, 0, 1, 1, 280602), (0, 0, 1, -1, 277693), (2, 0, 0, -1, 173237),
+        (2, 0, -1, 1, 55413), (2, 0, -1, -1, 46271), (2, 0, 0, 1, 32573), (0, 0, 2, 1, 17198),
+        (2, 0, 1, -1, 9266), (0, 0, 2, -1, 8822), (2, -1, 0, -1, 8216), (2, 0, -2, -1, 4324),
+        (2, 0, 1, 1, 4200), (2, 1, 0, -1, -3359), (2, -1, -1, 1, 2463), (2, -1, 0, 1, 2211),
+        (2, -1, -1, -1, 2065), (0, 1, -1, -1, -1870), (4, 0, -1, -1, 1828), (0, 1, 0, 1, -1794),
+    ];
+
     /// <summary>
-    /// Månens geocentriska läge (km, ekvatoriell J2000) med de största periodiska termerna
-    /// (The Astronomical Almanac, "low precision formulae"). Noggrannhet ≈ 0,3°.
+    /// Månens geocentriska läge (km, ekvatoriell J2000) med de största termerna i Meeus kap. 47.
+    /// Noggrannhet ≈ 10–20 bågsekunder – tillräckligt för att förutsäga förmörkelser.
     /// </summary>
     public static Vec3 MoonGeocentric(double t)
     {
-        double lon = 218.32 + 481267.881 * t
-            + 6.29 * AstroMath.SinD(135.0 + 477198.87 * t)
-            - 1.27 * AstroMath.SinD(259.3 - 413335.36 * t)
-            + 0.66 * AstroMath.SinD(235.7 + 890534.22 * t)
-            + 0.21 * AstroMath.SinD(269.9 + 954397.74 * t)
-            - 0.19 * AstroMath.SinD(357.5 + 35999.05 * t)
-            - 0.11 * AstroMath.SinD(186.5 + 966404.03 * t);
-        double lat = 5.13 * AstroMath.SinD(93.3 + 483202.02 * t)
-            + 0.28 * AstroMath.SinD(228.2 + 960400.89 * t)
-            - 0.28 * AstroMath.SinD(318.3 + 6003.15 * t)
-            - 0.17 * AstroMath.SinD(217.6 - 407332.21 * t);
-        double par = 0.9508
-            + 0.0518 * AstroMath.CosD(135.0 + 477198.87 * t)
-            + 0.0095 * AstroMath.CosD(259.3 - 413335.36 * t)
-            + 0.0078 * AstroMath.CosD(235.7 + 890534.22 * t)
-            + 0.0028 * AstroMath.CosD(269.9 + 954397.74 * t);
-
-        // Formlerna ger longitud mot dagens vårdagjämningspunkt – räkna bort precessionen till J2000.
+        var (lon, lat, dist) = MoonEclipticOfDate(t);
+        // Longituden gäller dagens vårdagjämningspunkt – räkna bort precessionen till J2000.
         lon -= 1.3969713 * t;
-        double distKm = AstroMath.EarthRadiusKm / AstroMath.SinD(par);
-        return AstroMath.EclipticToEquatorial(Vec3.FromSpherical(lon, lat)) * distKm;
+        return AstroMath.EclipticToEquatorial(Vec3.FromSpherical(lon, lat)) * dist;
+    }
+
+    /// <summary>Månens ekliptiska longitud och latitud (grader, datumets ekvinoktium) och avstånd (km).</summary>
+    public static (double Lon, double Lat, double DistKm) MoonEclipticOfDate(double t)
+    {
+        double t2 = t * t;
+        double lp = 218.3164477 + 481267.88123421 * t - 0.0015786 * t2;
+        double d = 297.8501921 + 445267.1114034 * t - 0.0018819 * t2;
+        double m = 357.5291092 + 35999.0502909 * t - 0.0001536 * t2;
+        double mp = 134.9633964 + 477198.8675055 * t + 0.0087414 * t2;
+        double f = 93.2720950 + 483202.0175233 * t - 0.0036539 * t2;
+        double a1 = 119.75 + 131.849 * t, a2 = 53.09 + 479264.290 * t, a3 = 313.45 + 481266.484 * t;
+        double e = 1 - 0.002516 * t - 0.0000074 * t2;
+
+        double sl = 0, sr = 0, sb = 0;
+        foreach (var (td, tm, tmp, tf, l, r) in MoonLR)
+        {
+            double k = Math.Pow(e, Math.Abs(tm));
+            double arg = td * d + tm * m + tmp * mp + tf * f;
+            sl += l * k * AstroMath.SinD(arg);
+            sr += r * k * AstroMath.CosD(arg);
+        }
+        foreach (var (td, tm, tmp, tf, b) in MoonB)
+            sb += b * Math.Pow(e, Math.Abs(tm)) * AstroMath.SinD(td * d + tm * m + tmp * mp + tf * f);
+        sl += 3958 * AstroMath.SinD(a1) + 1962 * AstroMath.SinD(lp - f) + 318 * AstroMath.SinD(a2);
+        sb += -2235 * AstroMath.SinD(lp) + 382 * AstroMath.SinD(a3) + 175 * AstroMath.SinD(a1 - f)
+              + 175 * AstroMath.SinD(a1 + f) + 127 * AstroMath.SinD(lp - mp) - 115 * AstroMath.SinD(lp + mp);
+        return (AstroMath.Norm360(lp + sl / 1e6), sb / 1e6, 385000.56 + sr / 1000);
     }
 
     /// <summary>Månens elongation i ekliptisk longitud öster om solen (0–360°). 0 = nymåne, 180 = fullmåne.</summary>
