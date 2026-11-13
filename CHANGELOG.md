@@ -2,6 +2,15 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.5.0] – 2026-11-13
+
+- **Nytt**: *Exoplaneter* – drygt 5 000 bekräftade planeter runt andra stjärnor. Sök, filtrera (t.ex. planeter i beboelig zon, jordlika eller närmast oss) och sortera.
+- **Nytt**: planetsystemet visas ovanifrån med planeterna i rörelse på sina banor, den beboeliga zonen i grönt och jordens, Merkurius och Jupiters banor som jämförelse.
+- **Nytt**: för varje planet räknas jämviktstemperatur, beboelig zon, täthet (vad den är gjord av), Keplers lag och upptäcktsmetodens signal ut under Fördjupning.
+- **Nytt**: *Alla upptäckter* – varje känd planet i ett diagram (avstånd mot massa eller radie), färgad efter upptäcktsmetod, med solsystemets planeter som jämförelse.
+- **Nytt**: labb för *transitmetoden* – planeten passerar framför stjärnan och ljuskurvan ritas, med randförmörkning. Ändra planetens storlek, stjärntyp och hur banan lutar.
+- **Nytt**: labb för *radialhastighet* – stjärnan gungar runt tyngdpunkten och spektrallinjerna förskjuts mot blått och rött. Se hur stor signal Jupiter, jorden eller 51 Pegasi b ger.
+
 ## [0.4.0] – 2026-11-12
 
 - **Nytt**: zooma i HR-diagrammet – rulla med musen för att zooma kring muspekaren och dra för att flytta. Dubbelklicka eller tryck *Hela diagrammet* för att visa allt. Axlarna får tätare skala när du zoomar in.

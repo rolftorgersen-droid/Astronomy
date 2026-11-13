@@ -22,6 +22,8 @@
     <!-- Stjärnkatalog och stjärnbildslinjer (se tools/build_star_data.py). -->
     <EmbeddedResource Include="Data\stars.tsv" LogicalName="Astronomy.Data.stars.tsv" />
     <EmbeddedResource Include="Data\constellations.txt" LogicalName="Astronomy.Data.constellations.txt" />
+    <!-- Exoplaneter (se tools/build_exoplanet_data.py). -->
+    <EmbeddedResource Include="Data\exoplanets.tsv" LogicalName="Astronomy.Data.exoplanets.tsv" />
   </ItemGroup>
 
 </Project>

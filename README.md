@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.4.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.5.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -27,9 +27,15 @@ Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna
 - Bild av stjärnan i varje skede (storlek jämfört med solen) och fysiken bakom varje steg
 - Räknare för Jeansmassan – när ett gasmoln kollapsar och bildar stjärnor
 
+## Exoplaneter (version 0.5)
+
+- Katalog med drygt 5 000 bekräftade planeter: sök, filtrera (t.ex. i beboelig zon) och sortera
+- Planetsystemet ovanifrån med animerade banor, beboelig zon och solsystemets banor som jämförelse
+- Alla upptäckter i ett diagram (avstånd mot massa eller radie) – urvalseffekter och solsystemet som jämförelse
+- Labb för transitmetoden (ljuskurva med randförmörkning) och radialhastighetsmetoden (dopplerförskjutet spektrum)
+
 ## På väg
 
-- **Exoplaneter** – NASA:s katalog, transit- och radialhastighetsmetoden, beboeliga zoner
 - **Fysiklabb** – gravitation och banor, Keplers lagar, svartkroppsstrålning, spektrallinjer och rödförskjutning
 
 ## Bygga
@@ -43,6 +49,7 @@ Varje push byggs automatiskt av GitHub Actions (arbetsflödet *Bygg*), och exe-f
 |---|---|---|
 | Stjärnor (`src/Astronomy/Data/stars.tsv`) | [HYG-databasen 4.1](https://github.com/astronexus/HYG-Database), David Nash | CC BY-SA 4.0 |
 | Stjärnbildslinjer (`src/Astronomy/Data/constellations.txt`) | [Stellarium](https://github.com/Stellarium/stellarium), modern sky culture | CC BY-SA 4.0 |
+| Exoplaneter (`src/Astronomy/Data/exoplanets.tsv`) | [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/open_exoplanet_catalogue), Hanno Rein m.fl. | MIT |
 | Planetbanor | E. M. Standish, JPL: *Keplerian Elements for Approximate Positions of the Major Planets* | Offentlig |
 
-Datafilerna byggs om med `tools/build_star_data.py`. Ikonen och loggan ritas av `tools/make_icon.py`.
+Datafilerna byggs om med `tools/build_star_data.py` och `tools/build_exoplanet_data.py`. Ikonen och loggan ritas av `tools/make_icon.py`.

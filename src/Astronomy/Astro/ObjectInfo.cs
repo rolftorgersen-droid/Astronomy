@@ -425,6 +425,150 @@ public static class ObjectInfoBuilder
     }
 
     // =====================================================================
+    //  Exoplanet
+    // =====================================================================
+
+    public static ObjectInfo ForExoplanet(Exoplanet p)
+    {
+        var info = new ObjectInfo
+        {
+            Title = p.Name,
+            Subtitle = $"{p.Kind} runt {p.Star}" + (p.Circumbinary ? " (kretsar runt två stjärnor)" : ""),
+            Accent = PlanetColor(p),
+        };
+        if (!double.IsNaN(p.DistPc)) info.Rows.Add(("Avstånd", $"{N(p.DistLy, p.DistLy < 100 ? 1 : 0)} ljusår"));
+        info.Rows.Add(("Upptäckt", $"{p.MethodSwedish}" + (p.Year > 0 ? $", {p.Year}" : "")));
+        if (!double.IsNaN(p.MassJ))
+            info.Rows.Add((p.Method == "RV" ? "Massa (minst)" : "Massa",
+                p.MassEarth < 300 ? $"{N(p.MassEarth, p.MassEarth < 10 ? 2 : 0)} jordmassor" : $"{N(p.MassJ, 2)} Jupitermassor"));
+        if (!double.IsNaN(p.RadiusJ))
+            info.Rows.Add(("Radie", p.RadiusEarth < 6 ? $"{N(p.RadiusEarth, 2)} jordradier" : $"{N(p.RadiusJ, 2)} Jupiterradier"));
+        if (!double.IsNaN(p.PeriodDays))
+            info.Rows.Add(("Ett varv runt stjärnan", p.PeriodDays < 2 ? $"{N(p.PeriodDays * 24, 1)} timmar"
+                : p.PeriodDays < 1000 ? $"{N(p.PeriodDays, 1)} dygn" : $"{N(p.PeriodDays / 365.25, 1)} år"));
+        if (!double.IsNaN(p.A)) info.Rows.Add(("Avstånd till stjärnan", $"{N(p.A, p.A < 0.1 ? 4 : 3)} AU"));
+        if (!double.IsNaN(p.Ecc)) info.Rows.Add(("Excentricitet", N(p.Ecc, 3)));
+        double teq = p.Teq;
+        if (!double.IsNaN(teq)) info.Rows.Add(("Jämviktstemperatur", $"≈ {N(teq, 0)} K ({N(teq - 273.15, 0)} °C)"));
+        var (hzIn, hzOut) = p.HabitableZone;
+        if (!double.IsNaN(hzIn))
+            info.Rows.Add(("Beboelig zon", $"{N(hzIn, 2)}–{N(hzOut, 2)} AU – planeten är {(p.InHabitableZone ? "INNANFÖR zonen" : double.IsNaN(p.A) ? "okänd" : p.A < hzIn ? "för nära (för varm)" : "för långt ut (för kall)")}"));
+
+        info.Facts.Add(("Stjärna", p.Star));
+        if (p.StarSpect.Length > 0) info.Facts.Add(("Spektraltyp", p.StarSpect));
+        if (!double.IsNaN(p.StarTeff)) info.Facts.Add(("Yttemperatur", $"{N(p.StarTeff, 0)} K"));
+        if (!double.IsNaN(p.StarMass)) info.Facts.Add(("Massa", $"{N(p.StarMass, 2)} solmassor"));
+        if (!double.IsNaN(p.StarRadius)) info.Facts.Add(("Radie", $"{N(p.StarRadius, 2)} solradier"));
+        if (!double.IsNaN(p.StarLum)) info.Facts.Add(("Utstrålning", $"{FormatFactor(p.StarLum)} × solens"));
+
+        info.Description = p.Kind switch
+        {
+            "Jordlik stenplanet" => "En planet ungefär lika stor som jorden – troligen av sten och metall.",
+            "Superjord" => "Större än jorden men mindre än Neptunus. Sådana planeter saknas i vårt solsystem men är vanliga runt andra stjärnor.",
+            "Mini-Neptunus" => "Troligen en fast kärna med tjock atmosfär av väte och helium – en vanlig planettyp som inte finns i solsystemet.",
+            "Neptunuslik" => "En isjätte som Uranus och Neptunus.",
+            "Gasjätte" => p.A < 0.1 ? "En het Jupiter – en gasjätte så nära sin stjärna att ett år bara är några dygn. Upptäckten av 51 Pegasi b 1995 visade att planetsystem kan se helt annorlunda ut än vårt." : "En gasjätte som Jupiter och Saturnus.",
+            _ => "",
+        };
+
+        // --- Fördjupning
+        if (!double.IsNaN(teq) && double.IsNaN(p.TeqCatalog) && !double.IsNaN(p.StarRadius) && !double.IsNaN(p.A))
+        {
+            info.Deep.Add(("Hur varm är planeten?",
+                "Jämviktstemperaturen är den temperatur där planeten strålar ut lika mycket värme som den tar emot från stjärnan:\n\n" +
+                "    T = T★ · √(R★ / 2a) · (1 − A)^¼\n\n" +
+                $"Med T★ = {N(p.StarTeff, 0)} K, R★ = {N(p.StarRadius, 2)} R☉, a = {N(p.A, 3)} AU och albedo A = 0,3 (som jorden) blir T ≈ {N(teq, 0)} K. " +
+                "För jorden ger formeln 255 K (−18 °C) – växthuseffekten lyfter medeltemperaturen till +15 °C."));
+        }
+        else if (!double.IsNaN(teq))
+            info.Deep.Add(("Hur varm är planeten?",
+                $"Katalogen anger jämviktstemperaturen ≈ {N(teq, 0)} K ({N(teq - 273.15, 0)} °C) – utan hänsyn till växthuseffekt. För jorden är motsvarande värde 255 K."));
+
+        if (!double.IsNaN(hzIn))
+            info.Deep.Add(("Den beboeliga zonen",
+                "Den beboeliga zonen är avstånden där en jordlik planet kan ha flytande vatten på ytan. Strålningen avtar med kvadraten på avståndet, så zonen skalar med roten ur stjärnans utstrålning:\n\n" +
+                "    d = √(L / S)   (S ≈ 1,1 innerkant, 0,53 ytterkant)\n\n" +
+                $"Stjärnan strålar L = R²·(T/5772)⁴ = {FormatFactor(p.StarLum)} L☉, så zonen ligger mellan {N(hzIn, 2)} och {N(hzOut, 2)} AU. " +
+                "Att ligga i zonen betyder inte att det finns liv – atmosfär, magnetfält och mycket annat spelar in."));
+
+        if (!double.IsNaN(p.PeriodDays) && !double.IsNaN(p.StarMass) && !double.IsNaN(p.A))
+            info.Deep.Add(("Keplers tredje lag runt en annan stjärna",
+                "Med stjärnans massa M (i solmassor) blir Keplers lag\n\n    P² = a³ / M\n\n" +
+                $"Här: a = {N(p.A, 3)} AU och M = {N(p.StarMass, 2)} M☉ ger P = √({N(p.A, 3)}³ / {N(p.StarMass, 2)}) = {N(Math.Sqrt(Math.Pow(p.A, 3) / p.StarMass) * 365.25, 1)} dygn. " +
+                $"Uppmätt: {N(p.PeriodDays, 1)} dygn. Omvänt kan man väga stjärnan om man känner banan."));
+
+        if (!double.IsNaN(p.MassJ) && !double.IsNaN(p.RadiusJ))
+        {
+            double me = p.MassEarth, re = p.RadiusEarth;
+            double rho = 5.51 * me / (re * re * re);
+            string what = rho > 4.5 ? "sten och järn, som jorden" : rho > 2.5 ? "sten blandat med is eller vatten" : rho > 1.0 ? "mycket is eller en tjock atmosfär" : "mest gas – lättare än vatten, som Saturnus (0,69 g/cm³)";
+            info.Deep.Add(("Vad är den gjord av?",
+                "Känner man både massa och radie kan man räkna ut medeltätheten:\n\n    ρ = M / (4/3 · π · R³)\n\n" +
+                $"Med {N(me, 1)} jordmassor och {N(re, 2)} jordradier blir ρ ≈ {N(rho, 2)} g/cm³ (jorden: 5,51). Det tyder på {what}."));
+        }
+
+        switch (p.Method)
+        {
+            case "transit" when !double.IsNaN(p.RadiusJ) && !double.IsNaN(p.StarRadius):
+            {
+                double depth = Math.Pow(p.RadiusJ * 69911 / (p.StarRadius * 696340), 2);
+                info.Deep.Add(("Så hittades den: transitmetoden",
+                    "När planeten passerar framför stjärnan skymmer den en liten del av ljuset. Hur mycket ljuset minskar avslöjar planetens storlek:\n\n" +
+                    "    djup = (R_planet / R★)²\n\n" +
+                    $"Här: ({N(p.RadiusJ * 69911, 0)} km / {N(p.StarRadius * 696340, 0)} km)² = {N(depth * 100, depth < 0.001 ? 4 : 3)} %. " +
+                    "Jorden framför solen ger bara 0,0084 %. Rymdteleskopen Kepler och TESS har hittat tusentals planeter så. Pröva i fliken Transitmetoden."));
+                break;
+            }
+            case "RV" when !double.IsNaN(p.MassJ) && !double.IsNaN(p.PeriodDays) && !double.IsNaN(p.StarMass):
+            {
+                double k = 28.43 * p.MassJ * Math.Pow(p.StarMass, -2.0 / 3) * Math.Pow(p.PeriodDays / 365.25, -1.0 / 3);
+                info.Deep.Add(("Så hittades den: radialhastighet",
+                    "Planeten och stjärnan kretsar kring en gemensam tyngdpunkt, så stjärnan gungar fram och tillbaka. Gungningen syns som en dopplerförskjutning i stjärnans spektrum:\n\n" +
+                    "    K = 28,4 m/s · (M_p / M_J) · (M★ / M☉)^(−2/3) · (P / år)^(−1/3)\n\n" +
+                    $"Här blir K ≈ {N(k, k < 10 ? 2 : 1)} m/s. Jupiter får solen att röra sig 12,5 m/s, jorden bara 0,09 m/s. " +
+                    "Metoden ger minimimassan M·sin i, eftersom vi inte vet hur banan lutar. Pröva i fliken Radialhastighet."));
+                break;
+            }
+            case "imaging":
+                info.Deep.Add(("Så hittades den: direkt avbildning",
+                    "Planeten har fotograferats direkt – mycket svårt, eftersom stjärnan är miljoner till miljarder gånger ljusare. Ljuset från stjärnan blockeras med en koronagraf, " +
+                    "och man fotograferar oftast i infrarött där unga, varma jätteplaneter lyser starkast."));
+                break;
+            case "microlensing":
+                info.Deep.Add(("Så hittades den: gravitationell mikrolinsning",
+                    "När stjärnan passerade framför en avlägsen bakgrundsstjärna böjde dess gravitation ljuset som en lins (allmän relativitetsteori), " +
+                    "så bakgrundsstjärnan blev tillfälligt ljusare. En planet runt linsstjärnan ger en extra kort topp i ljuskurvan. Händelsen inträffar bara en gång."));
+                break;
+            case "timing":
+                info.Deep.Add(("Så hittades den: tidsmätning",
+                    "Planeten avslöjades av små förskjutningar i när regelbundna signaler kommer fram – till exempel pulsar-pulser eller förmörkelser i en dubbelstjärna. " +
+                    "De allra första exoplaneterna (1992) hittades så, runt pulsaren PSR B1257+12."));
+                break;
+        }
+
+        if (!double.IsNaN(p.DistPc))
+        {
+            double km = p.DistPc * 3.0857e13;
+            double voyagerYears = km / 17.0 / 3.156e7;
+            info.Deep.Add(("Hur långt bort är det?",
+                $"Ljuset från {p.Star} har varit {N(p.DistLy, p.DistLy < 100 ? 1 : 0)} år på väg. Rymdsonden Voyager 1, som rör sig 17 km/s, skulle behöva " +
+                $"≈ {Big(Math.Round(voyagerYears / 1000) * 1000)} år för att komma dit."));
+        }
+        return info;
+    }
+
+    /// <summary>Ungefärlig färg för en planettyp (för prickar och rubriker).</summary>
+    public static System.Windows.Media.Color PlanetColor(Exoplanet p) => p.Kind switch
+    {
+        "Jordlik stenplanet" => System.Windows.Media.Color.FromRgb(120, 200, 140),
+        "Superjord" => System.Windows.Media.Color.FromRgb(150, 210, 110),
+        "Mini-Neptunus" => System.Windows.Media.Color.FromRgb(110, 190, 230),
+        "Neptunuslik" => System.Windows.Media.Color.FromRgb(100, 140, 255),
+        "Gasjätte" => System.Windows.Media.Color.FromRgb(240, 200, 140),
+        _ => System.Windows.Media.Color.FromRgb(200, 180, 220),
+    };
+
+    // =====================================================================
     //  Stjärnbild
     // =====================================================================
 

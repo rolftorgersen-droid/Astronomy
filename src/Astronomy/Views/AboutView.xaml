@@ -73,6 +73,7 @@
                     </StackPanel.Resources>
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Stjärnor: " /><Run Text="HYG-databasen 4.1 av David Nash (astronexus), CC BY-SA 4.0. Bygger på Hipparcos, Yale Bright Star och Gliese." /></TextBlock>
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Stjärnbildslinjer: " /><Run Text="Stellarium, modern sky culture, CC BY-SA 4.0." /></TextBlock>
+                    <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Exoplaneter: " /><Run Text="Open Exoplanet Catalogue, Hanno Rein m.fl., MIT-licens." /></TextBlock>
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Planetbanor: " /><Run Text="E. M. Standish, JPL – Keplerian Elements for Approximate Positions of the Major Planets." /></TextBlock>
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Formler: " /><Run Text="J. Meeus, Astronomical Algorithms, och The Astronomical Almanac." /></TextBlock>
                 </StackPanel>
