@@ -24,5 +24,6 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - `Controls/GravityCanvas.cs`, `BlackbodyCanvas.cs`, `SpectrumCanvas.cs` + `Views/LabView` – Fysiklabb.
 - `Astro/AstroEvents.cs` + `Views/EventsView` – Händelser (månfaser, förmörkelser, oppositioner, konjunktioner, meteorskurar). `Astro/DeepSky.cs` – Messierobjekt.
 - `Astro/Sgp4.cs`, `Services/SatelliteService.cs`, `Controls/WorldMapCanvas.cs` + `Views/SatellitesView` – ISS och satelliter (TLE från CelesTrak, cache i %LocalAppData%).
+- `Controls/CosmosCanvases.cs` + `Views/CosmosView` – Kosmologi (skala, tidslinje, expansion, rotationskurva).
 - `Views/` – sidorna. `InfoRenderer` ritar informationspanelerna.
 - `Data/` – stjärnor (HYG 4.1), stjärnbildslinjer (Stellarium) och exoplaneter (Open Exoplanet Catalogue), byggs med skripten i `tools/`.

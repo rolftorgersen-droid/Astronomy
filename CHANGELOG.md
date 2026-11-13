@@ -2,6 +2,14 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.10.0] – 2026-11-13
+
+- **Nytt**: *Kosmologi* med fyra delar och fördjupning.
+- **Nytt**: *Universums skala* – dra i reglaget eller tryck *Res ut* och följ med från jorden, förbi solsystemet, Voyager 1, närmaste stjärnorna och Vintergatan ut till hela det observerbara universum, med hur länge ljuset tar.
+- **Nytt**: *Big Bang och tidslinjen* – universums historia på en logaritmisk tidsaxel, från Plancktiden och inflationen via de första atomkärnorna och bakgrundsstrålningen till de första stjärnorna och i dag. Klicka på ett skede för temperatur och fysik.
+- **Nytt**: *Det expanderande universum* – Hubbles lag med verkliga galaxhopar, ett reglage för Hubblekonstanten som visar universums ålder, och ett expanderande rutnät där alla galaxer flyr från varandra.
+- **Nytt**: *Mörk materia och mörk energi* – en snurrande galax och dess rotationskurva med och utan mörk materia, och universums innehåll enligt Planck-satelliten.
+
 ## [0.9.0] – 2026-11-13
 
 - **Nytt**: *ISS och satelliter* – en världskarta med dag och natt som visar var rymdstationerna ISS och Tiangong är just nu, deras markspår och området där de syns över horisonten.

@@ -1,0 +1,99 @@
+<UserControl x:Class="Astronomy.Views.CosmosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Astronomy.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,24,0">
+                    <TextBlock Text="Kosmologi" FontSize="19" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,3,0,0" Text="Universums storlek, historia och innehåll" />
+                </StackPanel>
+                <WrapPanel VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <RadioButton x:Name="TabScale" GroupName="CosTab" Style="{StaticResource ChipToggle}" Content="Universums skala" IsChecked="True" Checked="Tab_Checked" />
+                    <RadioButton x:Name="TabBigBang" GroupName="CosTab" Style="{StaticResource ChipToggle}" Content="Big Bang och tidslinjen" Checked="Tab_Checked" />
+                    <RadioButton x:Name="TabExpansion" GroupName="CosTab" Style="{StaticResource ChipToggle}" Content="Det expanderande universum" Checked="Tab_Checked" />
+                    <RadioButton x:Name="TabDark" GroupName="CosTab" Style="{StaticResource ChipToggle}" Content="Mörk materia och mörk energi" Checked="Tab_Checked" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="20,14,20,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="390" />
+            </Grid.ColumnDefinitions>
+            <Border CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
+                <Grid>
+                    <c:ScaleCanvas x:Name="Scale" />
+                    <c:TimelineCanvas x:Name="Timeline" Visibility="Collapsed" />
+                    <c:ExpansionCanvas x:Name="Expansion" Visibility="Collapsed" />
+                    <c:RotationCanvas x:Name="Rotation" Visibility="Collapsed" />
+                </Grid>
+            </Border>
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <!-- Skala -->
+                        <StackPanel x:Name="ScalePanel">
+                            <TextBlock Text="Universums skala" Style="{StaticResource H2}" FontSize="17" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Text="Dra i reglaget – varje steg gör bilden tio gånger bredare. Från jorden till hela det observerbara universum är det ungefär 20 tiopotenser." />
+                            <Slider x:Name="ScaleSlider" Minimum="7.1" Maximum="27.2" Value="7.3" Margin="0,12,0,0" ValueChanged="ScaleSlider_ValueChanged" />
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button x:Name="TravelButton" Style="{StaticResource PrimaryButton}" Content="Res ut" Click="Travel_Click" />
+                                <Button Style="{StaticResource ToolButton}" Content="Tillbaka till jorden" Margin="8,0,0,0" Click="Home_Click" />
+                            </StackPanel>
+                            <Border CornerRadius="8" Padding="12,10" Margin="0,12,0,0" Background="{StaticResource Surface2Brush}">
+                                <StackPanel>
+                                    <TextBlock x:Name="ScaleTitle" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="ScaleText" Style="{StaticResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <!-- Big Bang -->
+                        <StackPanel x:Name="BigBangPanel" Visibility="Collapsed">
+                            <TextBlock Text="Big Bang och tidslinjen" Style="{StaticResource H2}" FontSize="17" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Text="Klicka på ett skede i tidslinjen. Tiden är logaritmisk – annars skulle de första minuterna, när det mesta hände, vara osynliga." />
+                            <StackPanel x:Name="EpochHost" Margin="0,12,0,0" />
+                        </StackPanel>
+                        <!-- Expansionen -->
+                        <StackPanel x:Name="ExpansionPanel" Visibility="Collapsed">
+                            <TextBlock Text="Det expanderande universum" Style="{StaticResource H2}" FontSize="17" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Text="Galaxhoparnas avstånd och hastigheter ligger på en rak linje: ju längre bort, desto fortare flyr de. Ändra Hubblekonstanten och se vad den betyder för universums ålder." />
+                            <DockPanel Margin="0,12,0,0">
+                                <TextBlock Text="Hubblekonstanten H₀" Style="{StaticResource Muted}" />
+                                <TextBlock x:Name="H0Text" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                            </DockPanel>
+                            <Slider x:Name="H0Slider" Minimum="40" Maximum="110" Value="70" ValueChanged="H0Slider_ValueChanged" />
+                            <Border CornerRadius="8" Padding="12,10" Margin="0,12,0,0" Background="{StaticResource Surface2Brush}">
+                                <TextBlock x:Name="H0Result" TextWrapping="Wrap" FontSize="13" />
+                            </Border>
+                            <StackPanel x:Name="ExpDeep" />
+                        </StackPanel>
+                        <!-- Mörk materia -->
+                        <StackPanel x:Name="DarkPanel" Visibility="Collapsed">
+                            <TextBlock Text="Mörk materia och mörk energi" Style="{StaticResource H2}" FontSize="17" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Text="Stjärnorna långt ute i en galax går lika fort som de inne vid centrum. Det går inte ihop med den materia vi kan se. Slå av den mörka materien och jämför." />
+                            <CheckBox x:Name="DarkCheck" Content="Med mörk materia" IsChecked="True" Margin="0,12,0,0" Click="DarkCheck_Click" />
+                            <Border CornerRadius="8" Padding="12,10" Margin="0,12,0,0" Background="{StaticResource Surface2Brush}">
+                                <TextBlock x:Name="DarkResult" TextWrapping="Wrap" FontSize="13" />
+                            </Border>
+                            <TextBlock Text="UNIVERSUMS INNEHÅLL" Style="{StaticResource Label}" Margin="0,16,0,6" />
+                            <StackPanel x:Name="PieHost" />
+                            <StackPanel x:Name="DarkDeep" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

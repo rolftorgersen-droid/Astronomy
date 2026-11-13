@@ -86,6 +86,9 @@
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Exo" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE774;" /><TextBlock Text="Exoplaneter" /></StackPanel>
                     </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Cosmos" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE81C;" /><TextBlock Text="Kosmologi" /></StackPanel>
+                    </RadioButton>
 
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Lab" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE9F9;" /><TextBlock Text="Fysiklabb" /></StackPanel>

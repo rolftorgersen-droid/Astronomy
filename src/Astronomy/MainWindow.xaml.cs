@@ -72,6 +72,7 @@ public partial class MainWindow : Window
                 "Solar" => new SolarSystemView(),
                 "Stars" => new StarsView(),
                 "Exo" => new ExoplanetsView(),
+                "Cosmos" => new CosmosView(),
                 "Lab" => new LabView(),
                 "About" => new AboutView(),
                 _ => throw new ArgumentOutOfRangeException(nameof(key)),
