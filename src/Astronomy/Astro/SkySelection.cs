@@ -1,12 +1,13 @@
 namespace Astronomy.Astro;
 
 /// <summary>Det objekt som användaren har valt på himlen.</summary>
-public sealed record SkySelection(Star? Star = null, BodyInfo? Body = null, Constellation? Constellation = null)
+public sealed record SkySelection(Star? Star = null, BodyInfo? Body = null, Constellation? Constellation = null, DeepSkyObject? Dso = null)
 {
-    public string Name => Star?.DisplayName ?? Body?.Name ?? Constellation?.Swedish ?? "";
+    public string Name => Star?.DisplayName ?? Body?.Name ?? Dso?.DisplayName ?? Constellation?.Swedish ?? "";
 
     public bool Same(SkySelection? o) =>
-        o is not null && ReferenceEquals(Star, o.Star) && ReferenceEquals(Body, o.Body) && ReferenceEquals(Constellation, o.Constellation);
+        o is not null && ReferenceEquals(Star, o.Star) && ReferenceEquals(Body, o.Body) && ReferenceEquals(Constellation, o.Constellation)
+        && ReferenceEquals(Dso, o.Dso);
 }
 
 /// <summary>Hjälp för att räkna fram var ett objekt syns för observatören.</summary>
@@ -38,6 +39,7 @@ public static class Topocentric
     {
         if (sel.Star is { } s) return f.ToHorizon(s.Dir);
         if (sel.Constellation is { } c) return f.ToHorizon(c.Center);
+        if (sel.Dso is { } d) return f.ToHorizon(d.Dir);
         if (sel.Body is { } bi)
         {
             var b = bodies.FirstOrDefault(x => ReferenceEquals(x.Info, bi));
@@ -47,5 +49,5 @@ public static class Topocentric
     }
 
     /// <summary>J2000-riktning (för upp/nedgångsberäkning av en stjärna eller stjärnbild).</summary>
-    public static Vec3? J2000Of(SkySelection sel) => sel.Star?.Dir ?? sel.Constellation?.Center;
+    public static Vec3? J2000Of(SkySelection sel) => sel.Star?.Dir ?? sel.Dso?.Dir ?? sel.Constellation?.Center;
 }

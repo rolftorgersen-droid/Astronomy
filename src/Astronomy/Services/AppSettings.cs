@@ -20,6 +20,7 @@ public sealed class AppSettings
     public bool ShowAltAzGrid { get; set; }
     public bool ShowEquatorialGrid { get; set; }
     public bool ShowEcliptic { get; set; } = true;
+    public bool ShowDeepSky { get; set; } = true;
     public bool ShowBelowHorizon { get; set; }
     /// <summary>Dagsljus och skymning döljer svaga stjärnor, som i verkligheten.</summary>
     public bool RealisticSky { get; set; } = true;

@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.6.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.7.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -11,6 +11,7 @@ Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna
 - Dra, zooma, klicka och sök – tidsreglage, uppspelning och valfritt datum
 - Informationspanel med läge, upp- och nedgång, avstånd och fakta, plus fördjupning med fysiken bakom
 - Ekliptikan, koordinatnät, genomskinlig mark, verkligt dagsljus och rött nattläge
+- Messierkatalogens nebulosor, stjärnhopar och galaxer med atlas-symboler, avstånd, verklig storlek och fysik (0.7)
 
 ## Solsystemet 3D (version 0.2)
 
@@ -53,6 +54,7 @@ Varje push byggs automatiskt av GitHub Actions (arbetsflödet *Bygg*), och exe-f
 | Stjärnor (`src/Astronomy/Data/stars.tsv`) | [HYG-databasen 4.1](https://github.com/astronexus/HYG-Database), David Nash | CC BY-SA 4.0 |
 | Stjärnbildslinjer (`src/Astronomy/Data/constellations.txt`) | [Stellarium](https://github.com/Stellarium/stellarium), modern sky culture | CC BY-SA 4.0 |
 | Exoplaneter (`src/Astronomy/Data/exoplanets.tsv`) | [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/open_exoplanet_catalogue), Hanno Rein m.fl. | MIT |
+| Messierobjekt (`src/Astronomy/Data/messier.tsv`) | [HYG-databasens djuprymdskatalog](https://github.com/astronexus/HYG-Database) | CC BY-SA 2.5 |
 | Planetbanor | E. M. Standish, JPL: *Keplerian Elements for Approximate Positions of the Major Planets* | Offentlig |
 
 Datafilerna byggs om med `tools/build_star_data.py` och `tools/build_exoplanet_data.py`. Ikonen och loggan ritas av `tools/make_icon.py`.

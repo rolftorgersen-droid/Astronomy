@@ -57,7 +57,7 @@
         <!-- ================= Vad som visas + sök ================= -->
         <DockPanel Grid.Row="1" Margin="20,10,20,4">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                <TextBox x:Name="SearchBox" Width="200" KeyDown="SearchBox_KeyDown" ToolTip="Sök stjärna, planet eller stjärnbild, t.ex. Vega, Mars eller Orion" />
+                <TextBox x:Name="SearchBox" Width="200" KeyDown="SearchBox_KeyDown" ToolTip="Sök stjärna, planet, stjärnbild eller Messierobjekt, t.ex. Vega, Mars, Orion eller M42" />
                 <Button Style="{StaticResource ToolButton}" Margin="6,0,0,0" Click="Search_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE721;" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -71,6 +71,8 @@
                 <ToggleButton x:Name="ChipStarNames" Style="{StaticResource ChipToggle}" Content="Stjärnnamn" Click="Chip_Click" />
                 <ToggleButton x:Name="ChipEcliptic" Style="{StaticResource ChipToggle}" Content="Ekliptikan" Click="Chip_Click"
                               ToolTip="Solens väg över himlen under året – planeterna håller sig nära den" />
+                <ToggleButton x:Name="ChipDso" Style="{StaticResource ChipToggle}" Content="Messierobjekt" Click="Chip_Click"
+                              ToolTip="Nebulosor, stjärnhopar och galaxer ur Messiers katalog" />
                 <ToggleButton x:Name="ChipAltAz" Style="{StaticResource ChipToggle}" Content="Höjd/azimut-nät" Click="Chip_Click" />
                 <ToggleButton x:Name="ChipEq" Style="{StaticResource ChipToggle}" Content="Ekvatoriellt nät" Click="Chip_Click"
                               ToolTip="Rektascension och deklination – himlens longitud och latitud" />

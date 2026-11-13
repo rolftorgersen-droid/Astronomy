@@ -269,6 +269,23 @@ public sealed class SkyCanvas : FrameworkElement
             _hits.Add((p, Math.Max(r, 3), new SkySelection(Star: st), st.Mag < 2.5 ? 1 : 0));
         }
 
+        // --- Djuprymdsobjekt (Messier)
+        var dsoLabels = new List<(DeepSkyObject D, Point P, double R)>();
+        if (s.ShowDeepSky && (!s.RealisticSky || sunAlt < -8))
+        {
+            foreach (var d in DeepSky.All)
+            {
+                var h = SkyFrame.Refract(_frame.ToHorizon(d.Dir));
+                if (!s.ShowBelowHorizon && h.Z < -0.01) continue;
+                if (!Project(h, out var p) || !OnScreen(p, 60)) continue;
+                double sizeDeg = double.IsNaN(d.SizeArcmin) ? 0 : d.SizeArcmin / 60;
+                double r = Math.Clamp(sizeDeg / 2 * AstroMath.Deg * LocalScale(h), 4.5, 260);
+                DrawDso(dc, d, p, r);
+                dsoLabels.Add((d, p, r));
+                _hits.Add((p, Math.Max(r, 6), new SkySelection(Dso: d), 2));
+            }
+        }
+
         // --- Solen, månen och planeterna
         var sunBody = _bodies.FirstOrDefault(b => b.Info.Kind == BodyKind.Sun);
         var bodyPos = new List<(BodyState B, Vec3 H, Point P, double R)>();
@@ -317,6 +334,14 @@ public sealed class SkyCanvas : FrameworkElement
             if (h.Z < -0.02 && !s.ShowBelowHorizon) continue;
             var c = b.Info.Kind == BodyKind.Planet ? Lerp(b.Info.Color, Colors.White, 0.3) : Rgb(240, 236, 220);
             TryLabel(dc, b.Info.Name, p, r, 13, c, bold: true, force: true);
+        }
+
+        foreach (var (d, p, r) in dsoLabels)
+        {
+            bool named = d.Swedish.Length > 0;
+            if (_fov > 110 && !(named && d.Mag < 5)) continue;
+            if (_fov > 60 && !named && d.Mag > 7) continue;
+            TryLabel(dc, _fov < 60 || !named ? d.DisplayName : d.Swedish, p, r, 11, DsoColor(d.Kind));
         }
 
         if (s.ShowStarNames)
@@ -384,6 +409,44 @@ public sealed class SkyCanvas : FrameworkElement
         var info = Text($"Synfält {_fov:0}°  ·  Blick mot {AstroMath.CompassName(_az)} ({_az:0}°), höjd {_alt:0}°  ·  Stjärnor till mag {lim:0.0}",
             11.5, A(Rgb(200, 210, 235), 0.75));
         dc.DrawText(info, new Point(12, ActualHeight - info.Height - 10));
+    }
+
+    private static Color DsoColor(DsoKind k) => k switch
+    {
+        DsoKind.Galaxy => Rgb(255, 170, 120),
+        DsoKind.GlobularCluster or DsoKind.OpenCluster or DsoKind.Asterism or DsoKind.DoubleStar or DsoKind.StarCloud => Rgb(250, 215, 110),
+        DsoKind.PlanetaryNebula => Rgb(110, 220, 230),
+        _ => Rgb(130, 220, 150),
+    };
+
+    /// <summary>Symboler som i stjärnatlaser: ellips för galax, ring med kors för klotformig hop, streckad ring för öppen hop, ruta för nebulosa.</summary>
+    private void DrawDso(DrawingContext dc, DeepSkyObject d, Point p, double r)
+    {
+        var c = DsoColor(d.Kind);
+        var pen = GetPen(A(c, 0.85), 1.3);
+        switch (d.Kind)
+        {
+            case DsoKind.Galaxy:
+                double ratio = double.IsNaN(d.Size2Arcmin) || double.IsNaN(d.SizeArcmin) || d.SizeArcmin <= 0 ? 0.5 : Math.Clamp(d.Size2Arcmin / d.SizeArcmin, 0.25, 1);
+                dc.DrawEllipse(GetBrush(A(c, 0.12)), pen, p, r, Math.Max(2.5, r * ratio));
+                break;
+            case DsoKind.GlobularCluster:
+                dc.DrawEllipse(GetBrush(A(c, 0.12)), pen, p, r, r);
+                dc.DrawLine(pen, new Point(p.X - r, p.Y), new Point(p.X + r, p.Y));
+                dc.DrawLine(pen, new Point(p.X, p.Y - r), new Point(p.X, p.Y + r));
+                break;
+            case DsoKind.OpenCluster or DsoKind.Asterism or DsoKind.StarCloud or DsoKind.DoubleStar:
+                dc.DrawEllipse(null, GetPen(A(c, 0.85), 1.3, dashed: true), p, r, r);
+                break;
+            case DsoKind.PlanetaryNebula:
+                dc.DrawEllipse(null, pen, p, r, r);
+                dc.DrawEllipse(GetBrush(A(c, 0.9)), null, p, 1.6, 1.6);
+                break;
+            default:
+                dc.DrawRectangle(GetBrush(A(c, 0.1)), pen, new Rect(p.X - r, p.Y - r, 2 * r, 2 * r));
+                if (d.Kind == DsoKind.ClusterNebula) dc.DrawEllipse(null, GetPen(A(Rgb(250, 215, 110), 0.8), 1, dashed: true), p, r * 0.6, r * 0.6);
+                break;
+        }
     }
 
     private static double StarRadius(double mag) => Math.Max(0.75, 0.55 + 0.62 * (6.5 - mag));

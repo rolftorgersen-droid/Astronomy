@@ -569,6 +569,100 @@ public static class ObjectInfoBuilder
     };
 
     // =====================================================================
+    //  Djuprymdsobjekt (Messier)
+    // =====================================================================
+
+    public static ObjectInfo ForDso(DeepSkyObject d, SkyFrame f, City city)
+    {
+        var info = new ObjectInfo
+        {
+            Title = d.DisplayName,
+            Subtitle = $"{d.KindName} i {Constellations.SwedishName(d.Con)}" + (d.Other.Length > 0 && d.Swedish.Length > 0 ? $" · {d.Other}" : ""),
+            Accent = d.Kind switch
+            {
+                DsoKind.Galaxy => System.Windows.Media.Color.FromRgb(255, 170, 120),
+                DsoKind.PlanetaryNebula => System.Windows.Media.Color.FromRgb(110, 220, 230),
+                DsoKind.Nebula or DsoKind.ClusterNebula or DsoKind.SupernovaRemnant => System.Windows.Media.Color.FromRgb(130, 220, 150),
+                _ => System.Windows.Media.Color.FromRgb(250, 215, 110),
+            },
+        };
+        if (!double.IsNaN(d.Mag)) info.Rows.Add(("Ljusstyrka", $"magnitud {N(d.Mag, 1)}" + (d.Mag <= 5.5 ? " – syns med blotta ögat i mörker" : d.Mag <= 9 ? " – kikare räcker" : " – kräver teleskop")));
+        if (!double.IsNaN(d.SizeArcmin))
+            info.Rows.Add(("Skenbar storlek", $"{N(d.SizeArcmin, d.SizeArcmin < 10 ? 1 : 0)}′" + (d.SizeArcmin >= 15 ? $" ({N(d.SizeArcmin / 31, 1)} × fullmånen)" : "")));
+        AddPosition(info, d.Dir, f.ToHorizon(d.Dir), f);
+        AddRiseSet(info, RiseSet.Compute(f.Local, city.Lat, city.Lon, fr => SkyFrame.AltAz(fr.ToHorizon(d.Dir)).AltDeg, 0), "i dag");
+
+        if (d.DistLy > 0)
+        {
+            info.Facts.Add(("Avstånd", d.DistLy >= 1e6 ? $"{N(d.DistLy / 1e6, 1)} miljoner ljusår" : $"{N(d.DistLy, 0)} ljusår"));
+            if (!double.IsNaN(d.SizeArcmin))
+            {
+                double sizeLy = d.DistLy * d.SizeArcmin / 60 * AstroMath.Deg;
+                info.Facts.Add(("Verklig storlek", $"≈ {N(sizeLy, sizeLy < 10 ? 1 : 0)} ljusår tvärs över"));
+            }
+            info.Facts.Add(("Ljuset lämnade det", d.DistLy >= 1e6 ? $"för {N(d.DistLy / 1e6, 1)} miljoner år sedan" : $"för {N(d.DistLy, 0)} år sedan"));
+        }
+        if (d.Other.Length > 0) info.Facts.Add(("Andra kataloger", d.Other));
+
+        string typeText = d.Kind switch
+        {
+            DsoKind.Galaxy => "En galax är ett eget stjärnsystem med hundratals miljarder stjärnor, gas, stoft och mörk materia – precis som vår Vintergata.",
+            DsoKind.GlobularCluster => "En klotformig stjärnhop är ett tätt klot av hundratusentals mycket gamla stjärnor som kretsar runt Vintergatans centrum.",
+            DsoKind.OpenCluster => "En öppen stjärnhop är en grupp unga stjärnor som föddes ur samma gasmoln och ännu inte hunnit spridas ut.",
+            DsoKind.PlanetaryNebula => "En planetarisk nebulosa är det utblåsta gasskalet från en döende stjärna som solen. I mitten lyser en het vit dvärg.",
+            DsoKind.Nebula or DsoKind.ClusterNebula => "En emissionsnebulosa är ett moln av väte som lyses upp av unga, heta stjärnor – en stjärnfabrik.",
+            DsoKind.SupernovaRemnant => "En supernovarest är det expanderande molnet efter en exploderad stjärna.",
+            DsoKind.StarCloud => "Ett tätt område av Vintergatans skiva där vi ser långt in mot galaxens centrum mellan stoftmolnen.",
+            _ => "",
+        };
+        info.Description = string.Join(" ", new[] { d.Note, typeText }.Where(x => x.Length > 0));
+
+        switch (d.Kind)
+        {
+            case DsoKind.Galaxy:
+                info.Deep.Add(("Hur vet vi att det är en galax?",
+                    "Länge trodde man att \"spiralnebulosorna\" låg inne i Vintergatan. 1923 hittade Edwin Hubble pulserande stjärnor, cepheider, i Andromedagalaxen. " +
+                    "Deras pulsperiod avslöjar den verkliga ljusstyrkan (Henrietta Leavitts period–luminositetssamband), och då kunde avståndet räknas ut med avståndsmodulen:\n\n" +
+                    "    m − M = 5 · log₁₀(d / 10 pc)\n\n" +
+                    "Svaret var miljoner ljusår – långt utanför Vintergatan. Universum var plötsligt enormt mycket större." +
+                    (d.DistLy > 0 ? $"\n\nLjuset du ser från {d.Code} lämnade galaxen för {N(d.DistLy / 1e6, 1)} miljoner år sedan." : "")));
+                break;
+            case DsoKind.GlobularCluster:
+                info.Deep.Add(("Bland de äldsta stjärnorna",
+                    "Klotformiga hopar är 10–13 miljarder år gamla. Alla stjärnor i hopen föddes samtidigt, så i ett HR-diagram syns exakt var stjärnorna börjar lämna huvudserien " +
+                    "(\"avvikelsepunkten\"). Bara stjärnor lättare än ≈ 0,8 solmassor finns kvar där – tyngre stjärnor har redan dött. Det ger hopens ålder.\n\n" +
+                    "Harlow Shapley använde 1918 de klotformiga hoparnas fördelning för att visa att solen inte ligger i Vintergatans mitt."));
+                break;
+            case DsoKind.OpenCluster or DsoKind.ClusterNebula:
+                info.Deep.Add(("Syskonstjärnor",
+                    "Stjärnorna i en öppen hop föddes samtidigt ur samma moln och har samma sammansättning. Skillnaden mellan dem är nästan bara massan – " +
+                    "därför är hopar perfekta laboratorier för att testa teorierna om stjärnors liv. Med tiden drar Vintergatans tidvattenkrafter isär hopen; " +
+                    "solen föddes troligen själv i en sådan hop för 4,6 miljarder år sedan."));
+                break;
+            case DsoKind.PlanetaryNebula:
+                info.Deep.Add(("Solens framtid",
+                    "När en stjärna som solen har blivit en röd jätte blåser den bort sina yttre lager. Den blottade kärnan är över 100 000 K och dess UV-ljus " +
+                    "får gasen att lysa i spektrallinjer: grönt från joniserat syre (O III, 501 nm) och rött från väte (Hα, 656 nm). Skalet expanderar med 20–30 km/s " +
+                    "och är borta efter några tiotusentals år. Se Stjärnors liv för hela förloppet."));
+                break;
+            case DsoKind.Nebula:
+                info.Deep.Add(("Varför lyser gasen?",
+                    "Unga O- och B-stjärnor sänder ut så mycket ultraviolett ljus att vätet runt dem joniseras. När elektronerna fångas in igen sänds ljus ut vid bestämda " +
+                    "våglängder – mest Hα vid 656 nm, därför ser nebulosorna röda ut på foton. Med Bohrs modell: elektronen hoppar från nivå 3 till 2. Se Fysiklabb → Spektrum."));
+                break;
+            case DsoKind.SupernovaRemnant:
+                info.Deep.Add(("En exploderad stjärna",
+                    "Krabbnebulosan expanderar med ≈ 1 500 km/s. Mäter man hur fort den växer på bilder och räknar baklänges hamnar man runt år 1054 – just när den \"nya stjärnan\" sågs. " +
+                    "Pulsaren i mitten är en neutronstjärna som snurrar 30 varv per sekund och förser hela nebulosan med energi."));
+                break;
+        }
+        info.Deep.Add(("Messiers katalog",
+            "Charles Messier var en fransk kometjägare. 1774–1781 listade han suddiga objekt som kunde förväxlas med kometer, för att slippa bli lurad. " +
+            "Listan på 110 objekt blev i stället en samling av himlens vackraste mål för kikare och små teleskop. Alla syns från Sverige."));
+        return info;
+    }
+
+    // =====================================================================
     //  Stjärnbild
     // =====================================================================
 

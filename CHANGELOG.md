@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.7.0] – 2026-11-13
+
+- **Nytt**: Messierkatalogens 109 nebulosor, stjärnhopar och galaxer på himlen, med symboler som i en stjärnatlas: ellips för galax, ring med kors för klotformig hop, streckad ring för öppen hop och ruta för nebulosa. Stora objekt som Andromedagalaxen och Plejaderna ritas i rätt storlek.
+- **Nytt**: klicka på ett objekt för typ, ljusstyrka, skenbar och verklig storlek, avstånd och när det går upp och ned – och fördjupning om hur galaxer, stjärnhopar och nebulosor fungerar.
+- **Nytt**: sök på t.ex. *M42*, *M31* eller *Orionnebulosan*. Lagret *Messierobjekt* kan slås av och på.
+
 ## [0.6.0] – 2026-11-13
 
 - **Nytt**: *Fysiklabb* med fyra interaktiva labb och fördjupning med formler i varje.

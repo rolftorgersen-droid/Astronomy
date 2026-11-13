@@ -47,6 +47,7 @@ public partial class SkyView : UserControl
         ChipConNames.IsChecked = s.ShowConstellationNames;
         ChipStarNames.IsChecked = s.ShowStarNames;
         ChipEcliptic.IsChecked = s.ShowEcliptic;
+        ChipDso.IsChecked = s.ShowDeepSky;
         ChipAltAz.IsChecked = s.ShowAltAzGrid;
         ChipEq.IsChecked = s.ShowEquatorialGrid;
         ChipBelow.IsChecked = s.ShowBelowHorizon;
@@ -257,6 +258,7 @@ public partial class SkyView : UserControl
         s.ShowConstellationNames = ChipConNames.IsChecked == true;
         s.ShowStarNames = ChipStarNames.IsChecked == true;
         s.ShowEcliptic = ChipEcliptic.IsChecked == true;
+        s.ShowDeepSky = ChipDso.IsChecked == true;
         s.ShowAltAzGrid = ChipAltAz.IsChecked == true;
         s.ShowEquatorialGrid = ChipEq.IsChecked == true;
         s.ShowBelowHorizon = ChipBelow.IsChecked == true;
@@ -312,6 +314,7 @@ public partial class SkyView : UserControl
         found ??= Constellations.All.FirstOrDefault(c =>
                 c.Swedish.Equals(q, StringComparison.OrdinalIgnoreCase) || c.Latin.Equals(q, StringComparison.OrdinalIgnoreCase) ||
                 c.Abbr.Equals(q, StringComparison.OrdinalIgnoreCase)) is { } con1 ? new SkySelection(Constellation: con1) : null;
+        found ??= DeepSky.Find(q) is { } dso ? new SkySelection(Dso: dso) : null;
         found ??= stars.FirstOrDefault(s =>
                 s.BayerName.Equals(q, StringComparison.OrdinalIgnoreCase) ||
                 (s.Hip > 0 && q.Equals($"HIP {s.Hip}", StringComparison.OrdinalIgnoreCase))) is { } st2 ? new SkySelection(Star: st2) : null;
@@ -322,7 +325,7 @@ public partial class SkyView : UserControl
 
         if (found is null)
         {
-            MessageBox.Show($"Hittade inget som heter \"{q}\".\n\nPröva till exempel Vega, Sirius, Mars, Månen, Orion eller Stora björnen.",
+            MessageBox.Show($"Hittade inget som heter \"{q}\".\n\nPröva till exempel Vega, Sirius, Mars, Månen, Orion, M42 eller Andromedagalaxen.",
                 AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -335,7 +338,7 @@ public partial class SkyView : UserControl
         if (Topocentric.HorizonOf(sel, _frame, _bodies) is { } h)
         {
             Sky.LookAt(SkyFrame.Refract(h));
-            if (sel.Body is null && sel.Constellation is null) Sky.Fov = Math.Min(Sky.Fov, 70);
+            if (sel.Body is null && sel.Constellation is null) Sky.Fov = Math.Min(Sky.Fov, sel.Dso is { SizeArcmin: > 0 } d ? Math.Max(8, d.SizeArcmin / 60 * 8) : 70);
         }
     }
 
@@ -369,6 +372,7 @@ public partial class SkyView : UserControl
             {
                 { Star: { } s } => ObjectInfoBuilder.ForStar(s, _frame, _city),
                 { Body: { } b } => ObjectInfoBuilder.ForBody(_bodies.First(x => ReferenceEquals(x.Info, b)), _frame, _city, _bodies),
+                { Dso: { } d } => ObjectInfoBuilder.ForDso(d, _frame, _city),
                 { Constellation: { } c } => ObjectInfoBuilder.ForConstellation(c, _frame, _city),
                 _ => new ObjectInfo { Title = sel.Name },
             };
