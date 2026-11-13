@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.13.0] – 2026-11-13
+
+- **Nytt**: *Stjärnkarta att skriva ut* – en karta över hela himlen för din stad och kvällen du väljer, att ta med ut. Skriv ut den eller spara som PDF (välj ”Microsoft Print to PDF”), eller spara som bild.
+- **Nytt**: kartan visar stjärnor, stjärnbilder med namn, ekliptikan, planeterna och månen med belysningsgrad, de ljusaste Messierobjekten, väderstreck och en teckenförklaring.
+- **Nytt**: programmet föreslår själv klockslaget då det blivit mörkt nog, och säger till under ljusa sommarnätter. Välj vit karta (sparar bläck) eller mörk, och hur svaga stjärnor som ska med beroende på hur mörkt du har.
+
 ## [0.12.0] – 2026-11-13
 
 - **Nytt**: *kikar- och teleskopvy* på himlen. Välj kikare (8×42 eller 10×50) eller teleskop (114 eller 200 mm) så visas himlen genom okularet: rätt synfält, svagare stjärnor och nebulosor och galaxer som gråa dimfläckar, så som de faktiskt ser ut för ögat.

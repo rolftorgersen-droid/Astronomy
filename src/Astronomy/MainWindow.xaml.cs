@@ -75,6 +75,7 @@ public partial class MainWindow : Window
                 "Cosmos" => new CosmosView(),
                 "Quiz" => new QuizView(),
                 "Lab" => new LabView(),
+                "Chart" => new StarChartView(),
                 "About" => new AboutView(),
                 _ => throw new ArgumentOutOfRangeException(nameof(key)),
             };

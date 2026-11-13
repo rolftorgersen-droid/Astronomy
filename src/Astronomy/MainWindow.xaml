@@ -101,6 +101,9 @@
                     </RadioButton>
 
                     <TextBlock Text="ÖVRIGT" Style="{StaticResource Label}" Margin="12,22,0,8" />
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Chart" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE749;" /><TextBlock Text="Stjärnkarta att skriva ut" /></StackPanel>
+                    </RadioButton>
                     <RadioButton x:Name="NavAbout" Style="{StaticResource NavButton}" GroupName="Nav" Tag="About" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE946;" /><TextBlock Text="Om Astronomy" /></StackPanel>
                     </RadioButton>
