@@ -22,6 +22,14 @@ public sealed class SkyCanvas : FrameworkElement
 
     private double _az = 180, _alt = 30, _fov = 100;
 
+    /// <summary>Kikare eller teleskop som himlen visas genom (null = blotta ögat).</summary>
+    public Instrument? Eyepiece
+    {
+        get => _eyepiece;
+        set { _eyepiece = value; InvalidateVisual(); }
+    }
+    private Instrument? _eyepiece;
+
     /// <summary>Satelliternas lägen (sätts av vyn vid varje uppdatering).</summary>
     public IReadOnlyList<SatLook> Satellites { get; set; } = [];
 
@@ -224,8 +232,16 @@ public sealed class SkyCanvas : FrameworkElement
                 _ => -3.5,
             };
         }
-        double fovLim = _fov <= 60 ? 6.2 : _fov >= 150 ? 5.2 : 5.2 + (150 - _fov) / 90;
-        lim = Math.Min(lim, fovLim);
+        if (_eyepiece is { } inst)
+        {
+            // Ett instrument samlar mer ljus: +5·log₁₀(D / 7 mm) magnituder jämfört med ögats pupill.
+            lim = Math.Min(inst.LimitMag, lim + 5 * Math.Log10(inst.ApertureMm / 7.0));
+        }
+        else
+        {
+            double fovLim = _fov <= 60 ? 6.2 : _fov >= 150 ? 5.2 : 5.2 + (150 - _fov) / 90;
+            lim = Math.Min(lim, fovLim);
+        }
         LimitingMagnitude = lim;
         double zoomF = Math.Clamp(Math.Pow(90 / _fov, 0.3), 0.85, 1.9);
 
@@ -259,7 +275,7 @@ public sealed class SkyCanvas : FrameworkElement
             var h = _starH[i];
             if (!s.ShowBelowHorizon && h.Z < -0.01) continue;
             if (!Project(h, out var p) || !OnScreen(p, 10)) continue;
-            double r = StarRadius(st.Mag) * zoomF;
+            double r = _eyepiece is null ? StarRadius(st.Mag) * zoomF : Math.Max(0.8, 0.6 + 0.45 * (lim + 0.5 - st.Mag));
             double alpha = Math.Clamp((lim - st.Mag) / 1.2 + 0.35, 0.3, 1);
             var col = StarPhysics.ColorFromTemperature(StarPhysics.TemperatureFromBV(st.BV));
             if (st.Mag < 1.5)
@@ -274,7 +290,7 @@ public sealed class SkyCanvas : FrameworkElement
 
         // --- Djuprymdsobjekt (Messier)
         var dsoLabels = new List<(DeepSkyObject D, Point P, double R)>();
-        if (s.ShowDeepSky && (!s.RealisticSky || sunAlt < -8))
+        if ((s.ShowDeepSky || _eyepiece is not null) && (!s.RealisticSky || sunAlt < -8))
         {
             foreach (var d in DeepSky.All)
             {
@@ -283,7 +299,8 @@ public sealed class SkyCanvas : FrameworkElement
                 if (!Project(h, out var p) || !OnScreen(p, 60)) continue;
                 double sizeDeg = double.IsNaN(d.SizeArcmin) ? 0 : d.SizeArcmin / 60;
                 double r = Math.Clamp(sizeDeg / 2 * AstroMath.Deg * LocalScale(h), 4.5, 260);
-                DrawDso(dc, d, p, r);
+                if (_eyepiece is not null) DrawDsoBlob(dc, d, p, r, lim);
+                else DrawDso(dc, d, p, r);
                 dsoLabels.Add((d, p, r));
                 _hits.Add((p, Math.Max(r, 6), new SkySelection(Dso: d), 2));
             }
@@ -433,6 +450,19 @@ public sealed class SkyCanvas : FrameworkElement
             }
         }
 
+        // --- Okularets synfält: mörkt utanför cirkeln
+        if (_eyepiece is { } ep)
+        {
+            double rr = _scale * 2 * Math.Tan(ep.FovDeg / 4 * AstroMath.Deg);
+            var big = bounds;
+            big.Inflate(10, 10);
+            var mask = Geometry.Combine(new RectangleGeometry(big), new EllipseGeometry(new Point(_cx, _cy), rr, rr), GeometryCombineMode.Exclude, null);
+            dc.DrawGeometry(GetBrush(Rgb(2, 2, 4)), null, mask);
+            dc.DrawEllipse(null, GetPen(A(Rgb(80, 90, 110), 0.8), 2), new Point(_cx, _cy), rr, rr);
+            var et = Text($"{ep.Name} · synfält {ep.FovDeg.ToString("0.0#", CultureInfo.GetCultureInfo("sv-SE"))}° · förstoring {ep.Magnification}×", 12, Rgb(200, 210, 235), bold: true);
+            dc.DrawText(et, new Point(_cx - et.Width / 2, Math.Max(8, _cy - rr - et.Height - 8)));
+        }
+
         // --- Svävande namn vid muspekaren
         if (_hover is not null && _hoverPoint is { } hp)
         {
@@ -459,6 +489,28 @@ public sealed class SkyCanvas : FrameworkElement
             if (l is not null) pts.Add(SkyFrame.Refract(l.Horizon));
         }
         DrawCurve(dc, pts, GetPen(A(Rgb(220, 230, 255), 0.45), 1.2, dashed: true), !AppSettings.Current.ShowBelowHorizon);
+    }
+
+    /// <summary>Djuprymdsobjekt som de ser ut i ett okular: svaga, gråaktiga dimfläckar (ögat ser inga färger i mörker).</summary>
+    private void DrawDsoBlob(DrawingContext dc, DeepSkyObject d, Point p, double r, double lim)
+    {
+        if (double.IsNaN(d.Mag) || d.Mag > lim + 1.5) return;
+        // Ytljusstyrkan avgör hur tydlig fläcken blir: samma ljus utspritt på större yta ger svagare sken.
+        double area = Math.Max(1, (double.IsNaN(d.SizeArcmin) ? 3 : d.SizeArcmin) * (double.IsNaN(d.Size2Arcmin) ? (double.IsNaN(d.SizeArcmin) ? 3 : d.SizeArcmin) : d.Size2Arcmin));
+        double surface = d.Mag + 2.5 * Math.Log10(area);
+        double a = Math.Clamp((lim + 6 - surface) / 8, 0.08, 0.75);
+        var col = d.Kind is DsoKind.OpenCluster or DsoKind.DoubleStar or DsoKind.Asterism ? Rgb(220, 225, 240) : Rgb(200, 205, 215);
+        if (d.Kind is DsoKind.OpenCluster or DsoKind.Asterism or DsoKind.DoubleStar or DsoKind.StarCloud) a *= 0.35; // stjärnorna själva syns redan
+        var blob = new RadialGradientBrush(Tint(A(col, a)), Tint(A(col, 0)));
+        blob.Freeze();
+        double ratio = d.Kind == DsoKind.Galaxy && !double.IsNaN(d.Size2Arcmin) && d.SizeArcmin > 0 ? Math.Clamp(d.Size2Arcmin / d.SizeArcmin, 0.25, 1) : 1;
+        dc.DrawEllipse(blob, null, p, r * 1.2, Math.Max(2, r * 1.2 * ratio));
+        if (d.Kind is DsoKind.GlobularCluster or DsoKind.Galaxy or DsoKind.PlanetaryNebula)
+        {
+            var core = new RadialGradientBrush(Tint(A(col, Math.Min(0.9, a * 1.6))), Tint(A(col, 0)));
+            core.Freeze();
+            dc.DrawEllipse(core, null, p, Math.Max(2, r * 0.35), Math.Max(2, r * 0.35 * ratio));
+        }
     }
 
     private static Color DsoColor(DsoKind k) => k switch

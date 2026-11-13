@@ -110,6 +110,8 @@ public sealed class SkyFrame
     /// <summary>Lägger på refraktionen i en horisontvektor (riktningen lyfts mot zenit).</summary>
     public static Vec3 Refract(Vec3 h)
     {
+        // Över ≈ 30° är refraktionen under 2 bågminuter – hoppa över beräkningen (sparar tid med många stjärnor).
+        if (h.Z > 0.5) return h;
         var (alt, az) = AltAz(h);
         double r = RefractionDeg(alt);
         return r == 0 ? h.Normalized() : FromAltAz(alt + r, az);

@@ -206,6 +206,7 @@ public sealed class HrCanvas : FrameworkElement
         double dotScale = Math.Clamp(Math.Pow(zoom, 0.35), 1, 2.2);
         foreach (var s in StarCatalog.Instance.Stars)
         {
+            if (s.Mag > 6.5) break; // katalogen är sorterad efter ljusstyrka – blotta ögats stjärnor räcker här
             if (double.IsNaN(s.Lum) || s.DistPc <= 0 || double.IsNaN(s.BV) || s.Lum <= 0) continue;
             double t = StarPhysics.TemperatureFromBV(s.BV);
             var p = P(t, s.Lum);

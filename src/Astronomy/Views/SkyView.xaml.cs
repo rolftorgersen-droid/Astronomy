@@ -64,6 +64,9 @@ public partial class SkyView : UserControl
             SpeedBox.Items.Add(new ComboBoxItem { Content = text, Tag = sec });
         SpeedBox.SelectedIndex = 3;
 
+        foreach (var inst in Instrument.All) InstrumentBox.Items.Add(inst?.Short ?? "Blotta ögat");
+        InstrumentBox.SelectedIndex = 0;
+
         Sky.ViewAz = s.ViewAz;
         Sky.ViewAlt = s.ViewAlt;
         Sky.Fov = s.ViewFov;
@@ -300,6 +303,61 @@ public partial class SkyView : UserControl
         Sky.RefreshStyle();
     }
 
+    private double _fovBeforeInstrument = 100;
+
+    private void InstrumentBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        var inst = Instrument.All[Math.Max(0, InstrumentBox.SelectedIndex)];
+        if (inst is not null && Sky.Eyepiece is null) _fovBeforeInstrument = Sky.Fov;
+        Sky.Eyepiece = inst;
+        Sky.Fov = inst is null ? _fovBeforeInstrument : inst.FovDeg * 1.25;
+        HintText.Visibility = Visibility.Collapsed;
+        BuildInstrumentCard(inst);
+    }
+
+    private void BuildInstrumentCard(Instrument? inst)
+    {
+        InstrumentCard.Visibility = inst is null ? Visibility.Collapsed : Visibility.Visible;
+        if (inst is null) return;
+        var info = new ObjectInfo { Title = inst.Name, Subtitle = "Så här ser himlen ut genom instrumentet", Accent = Color.FromRgb(200, 210, 235) };
+        info.Rows.Add(("Öppning", $"{inst.ApertureMm} mm"));
+        info.Rows.Add(("Förstoring", $"{inst.Magnification}×"));
+        info.Rows.Add(("Synfält", $"{inst.FovDeg.ToString("0.0#", Sv)}° ({(inst.FovDeg / 0.52).ToString("0.#", Sv)} fullmånar)"));
+        info.Rows.Add(("Ljusinsamling", $"{inst.LightGain.ToString("N0", Sv)} gånger ögat"));
+        info.Rows.Add(("Svagaste stjärnor", $"magnitud ≈ {inst.LimitMag.ToString("0.0", Sv)} (programmets katalog går till 8)"));
+        info.Rows.Add(("Upplösning", $"≈ {inst.DawesArcsec.ToString("0.0", Sv)}″ (ögat ≈ 60″)"));
+        info.Description = inst.FocalMm > 0
+            ? "Pröva Orionnebulosan (M42), Andromedagalaxen (M31), Plejaderna (M45) eller Jupiter. Nebulosor och galaxer ser ut som gråa dimfläckar – ögat ser inte färger i mörker; färgerna på foton kommer från lång exponering."
+            : "En kikare är perfekt för stora objekt: Plejaderna, Andromedagalaxen, Vintergatans stjärnfält och månens kratrar. Förstoringen är liten, så synfältet är stort och bilden ljusstark.";
+        info.Deep.Add(("Förstoring och synfält",
+            "Ett teleskops förstoring är objektivets brännvidd delat med okularets:
+
+" +
+            "    förstoring = f_objektiv / f_okular" + (inst.FocalMm > 0 ? $" = {inst.FocalMm} / {inst.EyepieceMm} = {inst.Magnification}×" : "") + "
+
+" +
+            "Synfältet blir ungefär okularets skenbara synfält delat med förstoringen. Mer förstoring ger alltså mindre synfält – och mörkare bild."));
+        info.Deep.Add(("Öppningen är viktigast",
+            "Hur mycket ljus som samlas beror på öppningens area. Jämfört med ögats pupill (≈ 7 mm i mörker):
+
+" +
+            $"    (D / 7 mm)² = ({inst.ApertureMm} / 7)² ≈ {inst.LightGain.ToString("N0", Sv)}
+
+" +
+            $"Varje faktor 2,512 i ljus ger en magnitud till: 5 · log₁₀({inst.ApertureMm}/7) ≈ {(5 * Math.Log10(inst.ApertureMm / 7.0)).ToString("0.0", Sv)} magnituder svagare än blotta ögat.
+
+" +
+            "Öppningen bestämmer också den finaste detalj som kan ses (ljusets böjning, diffraktion). Dawes gräns:
+
+" +
+            $"    θ ≈ 116″ / D(mm) = {inst.DawesArcsec.ToString("0.00", Sv)}″
+
+" +
+            $"Utgångspupillen är {inst.ExitPupilMm.ToString("0.0", Sv)} mm – ljusknippet som går in i ögat. Är den större än din pupill går ljus förlorat."));
+        InfoRenderer.Render(InstrumentHost, info, false, _ => { });
+    }
+
     private void Look_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string tag }) return;
@@ -374,7 +432,7 @@ public partial class SkyView : UserControl
         if (Topocentric.HorizonOf(sel, _frame, _bodies) is { } h)
         {
             Sky.LookAt(SkyFrame.Refract(h));
-            if (sel.Body is null && sel.Constellation is null) Sky.Fov = Math.Min(Sky.Fov, sel.Dso is { SizeArcmin: > 0 } d ? Math.Max(8, d.SizeArcmin / 60 * 8) : 70);
+            if (Sky.Eyepiece is null && sel.Body is null && sel.Constellation is null) Sky.Fov = Math.Min(Sky.Fov, sel.Dso is { SizeArcmin: > 0 } d ? Math.Max(8, d.SizeArcmin / 60 * 8) : 70);
         }
     }
 

@@ -9,7 +9,7 @@ Källor (båda CC BY-SA 4.0):
 """
 import csv, json, sys
 
-MAG_LIMIT = 6.0
+MAG_LIMIT = 8.0
 hyg_path, sc_path = sys.argv[1], sys.argv[2]
 out_dir = sys.argv[3] if len(sys.argv) > 3 else "src/Astronomy/Data"
 

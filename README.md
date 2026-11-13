@@ -1,16 +1,17 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.11.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.12.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
 
 ## Himlen nu (version 0.1)
 
-- Stjärnhimlen för en svensk ort med drygt 5 000 stjärnor, de 88 stjärnbilderna, Solen, Månen (med fas) och planeterna
+- Stjärnhimlen för en svensk ort med drygt 41 000 stjärnor (ned till magnitud 8), de 88 stjärnbilderna, Solen, Månen (med fas) och planeterna
 - Dra, zooma, klicka och sök – tidsreglage, uppspelning och valfritt datum
 - Informationspanel med läge, upp- och nedgång, avstånd och fakta, plus fördjupning med fysiken bakom
 - Ekliptikan, koordinatnät, genomskinlig mark, verkligt dagsljus och rött nattläge
+- Kikar- och teleskopvy (0.12): se himlen genom kikare eller teleskop, med rätt synfält och svagare stjärnor
 - Messierkatalogens nebulosor, stjärnhopar och galaxer med atlas-symboler, avstånd, verklig storlek och fysik (0.7)
 
 ## Händelser (version 0.8)

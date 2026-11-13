@@ -84,7 +84,7 @@ public static class StarNames
     }
 }
 
-/// <summary>Stjärnkatalogen (≈ 5 000 stjärnor ned till magnitud 6, det man ser med blotta ögat).</summary>
+/// <summary>Stjärnkatalogen: ≈ 41 000 stjärnor ned till magnitud 8 (blotta ögat når 6, en kikare 9–10). Sorterad efter ljusstyrka.</summary>
 public sealed class StarCatalog
 {
     public IReadOnlyList<Star> Stars { get; }
@@ -104,7 +104,7 @@ public sealed class StarCatalog
 
     private static StarCatalog Load()
     {
-        var list = new List<Star>(5200);
+        var list = new List<Star>(42000);
         try
         {
             using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Astronomy.Data.stars.tsv")

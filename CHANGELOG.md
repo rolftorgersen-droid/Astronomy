@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.12.0] – 2026-11-13
+
+- **Nytt**: *kikar- och teleskopvy* på himlen. Välj kikare (8×42 eller 10×50) eller teleskop (114 eller 200 mm) så visas himlen genom okularet: rätt synfält, svagare stjärnor och nebulosor och galaxer som gråa dimfläckar, så som de faktiskt ser ut för ögat.
+- **Nytt**: en panel för instrumentet med förstoring, synfält, ljusinsamling, svagaste stjärnor och upplösning – och fördjupning om varför öppningen är viktigast.
+- **Förbättrat**: stjärnkatalogen har utökats från 5 000 till drygt 41 000 stjärnor (ned till magnitud 8), så att kikare och teleskop har något att visa.
+
 ## [0.11.0] – 2026-11-13
 
 - **Nytt**: *Quiz* – tio frågor åt gången i sex ämnen (stjärnhimlen, solsystemet, stjärnors liv, exoplaneter, fysiken och kosmologi) eller blandat. Efter varje svar visas en förklaring. Svarsalternativen blandas varje gång, och ditt bästa resultat sparas.
