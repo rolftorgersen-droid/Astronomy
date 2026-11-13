@@ -331,29 +331,15 @@ public partial class SkyView : UserControl
             ? "Pröva Orionnebulosan (M42), Andromedagalaxen (M31), Plejaderna (M45) eller Jupiter. Nebulosor och galaxer ser ut som gråa dimfläckar – ögat ser inte färger i mörker; färgerna på foton kommer från lång exponering."
             : "En kikare är perfekt för stora objekt: Plejaderna, Andromedagalaxen, Vintergatans stjärnfält och månens kratrar. Förstoringen är liten, så synfältet är stort och bilden ljusstark.";
         info.Deep.Add(("Förstoring och synfält",
-            "Ett teleskops förstoring är objektivets brännvidd delat med okularets:
-
-" +
-            "    förstoring = f_objektiv / f_okular" + (inst.FocalMm > 0 ? $" = {inst.FocalMm} / {inst.EyepieceMm} = {inst.Magnification}×" : "") + "
-
-" +
+            "Ett teleskops förstoring är objektivets brännvidd delat med okularets:\n\n" +
+            "    förstoring = f_objektiv / f_okular" + (inst.FocalMm > 0 ? $" = {inst.FocalMm} / {inst.EyepieceMm} = {inst.Magnification}×" : "") + "\n\n" +
             "Synfältet blir ungefär okularets skenbara synfält delat med förstoringen. Mer förstoring ger alltså mindre synfält – och mörkare bild."));
         info.Deep.Add(("Öppningen är viktigast",
-            "Hur mycket ljus som samlas beror på öppningens area. Jämfört med ögats pupill (≈ 7 mm i mörker):
-
-" +
-            $"    (D / 7 mm)² = ({inst.ApertureMm} / 7)² ≈ {inst.LightGain.ToString("N0", Sv)}
-
-" +
-            $"Varje faktor 2,512 i ljus ger en magnitud till: 5 · log₁₀({inst.ApertureMm}/7) ≈ {(5 * Math.Log10(inst.ApertureMm / 7.0)).ToString("0.0", Sv)} magnituder svagare än blotta ögat.
-
-" +
-            "Öppningen bestämmer också den finaste detalj som kan ses (ljusets böjning, diffraktion). Dawes gräns:
-
-" +
-            $"    θ ≈ 116″ / D(mm) = {inst.DawesArcsec.ToString("0.00", Sv)}″
-
-" +
+            "Hur mycket ljus som samlas beror på öppningens area. Jämfört med ögats pupill (≈ 7 mm i mörker):\n\n" +
+            $"    (D / 7 mm)² = ({inst.ApertureMm} / 7)² ≈ {inst.LightGain.ToString("N0", Sv)}\n\n" +
+            $"Varje faktor 2,512 i ljus ger en magnitud till: 5 · log₁₀({inst.ApertureMm}/7) ≈ {(5 * Math.Log10(inst.ApertureMm / 7.0)).ToString("0.0", Sv)} magnituder svagare än blotta ögat.\n\n" +
+            "Öppningen bestämmer också den finaste detalj som kan ses (ljusets böjning, diffraktion). Dawes gräns:\n\n" +
+            $"    θ ≈ 116″ / D(mm) = {inst.DawesArcsec.ToString("0.00", Sv)}″\n\n" +
             $"Utgångspupillen är {inst.ExitPupilMm.ToString("0.0", Sv)} mm – ljusknippet som går in i ögat. Är den större än din pupill går ljus förlorat."));
         InfoRenderer.Render(InstrumentHost, info, false, _ => { });
     }
