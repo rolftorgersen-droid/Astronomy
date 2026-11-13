@@ -12,6 +12,9 @@ public static class AppInfo
     /// <summary>Programmets källkod på GitHub.</summary>
     public const string Repository = "https://github.com/rolftorgersen-droid/Astronomy";
 
+    /// <summary>Nedladdningssidan på rolfit.se.</summary>
+    public const string DownloadPage = "https://rolfit.se/program/astronomy/";
+
     /// <summary>Här sparas inställningar, historik och logg: %LocalAppData%\Astronomy.</summary>
     public static string DataFolder
     {

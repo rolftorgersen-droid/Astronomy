@@ -10,6 +10,15 @@ public sealed class AppSettings
 
     public static AppSettings Current { get; } = Load();
 
+    /// <summary>Leta efter nya versioner automatiskt (vid start och var tolfte timme).</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>Egen adress för uppdateringar (tom = rolfit.se med GitHub som reserv).</summary>
+    public string UpdateUrl { get; set; } = "";
+
+    /// <summary>Version som användaren valt att hoppa över.</summary>
+    public string SkippedVersion { get; set; } = "";
+
     /// <summary>Vald ort.</summary>
     public string City { get; set; } = "Stockholm";
 

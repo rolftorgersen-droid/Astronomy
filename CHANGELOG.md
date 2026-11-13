@@ -2,6 +2,13 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.0.0] – 2026-11-13
+
+- **Nytt**: Astronomy är klart för användning – installera från rolfit.se/program/astronomy och få nya versioner automatiskt.
+- **Nytt**: programmet uppdaterar sig självt: när en ny version finns visas en rad överst i fönstret, och *Installera nu* laddar ner och installerar den. Under *Om Astronomy* kan du söka efter uppdateringar själv eller stänga av den automatiska sökningen.
+- **Nytt**: installationsprogram på svenska. Inga administratörsrättigheter behövs, och .NET följer med.
+- **Nytt**: allt i ett program: himlen nu med kikar- och teleskopvy, händelser, ISS och satelliter, solsystemet i 3D, stjärnors liv, exoplaneter, kosmologi, fysiklabb, quiz och stjärnkarta att skriva ut.
+
 ## [0.13.1] – 2026-11-13
 
 - **Förbättrat**: i *Stjärnors liv* visas stjärnan du klickar på i HR-diagrammet nu överst i högerspalten, och spalten rullar upp dit – du behöver inte leta längst ned.

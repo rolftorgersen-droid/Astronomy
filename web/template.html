@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astronomy – ladda ner | RolfIT</title>
+<meta name="description" content="Astronomy för Windows: stjärnhimlen just nu för din stad, solsystemet i 3D, stjärnors liv, exoplaneter, kosmologi och fysiklabb – riktig fysik, aldrig astrologi.">
+<link rel="icon" type="image/png" href="astronomy-icon.png">
+<style>
+  :root {
+    --bg: #0B1020; --surface: #141B31; --surface2: #1B2440; --border: #26304F;
+    --text: #E8ECF8; --muted: #8E99B8; --accent: #22D3EE;
+    --grad: linear-gradient(135deg, #22D3EE 0%, #3B82F6 50%, #8B5CF6 100%);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px 60px; }
+  header { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  header img { width: 88px; height: 88px; border-radius: 22px; }
+  h1 { margin: 0; font-size: clamp(30px, 6vw, 44px); line-height: 1.1; letter-spacing: -0.02em; }
+  h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { color: var(--muted); margin: 6px 0 0; font-size: 17px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-top: 26px; }
+  .download { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .ver { font-size: 22px; font-weight: 600; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 10px;
+    background: var(--grad); color: #FFFFFF; font-weight: 700; font-size: 16px; text-decoration: none; white-space: nowrap;
+  }
+  .btn:hover { opacity: .9; }
+  .btn svg { width: 18px; height: 18px; }
+  .note { color: var(--muted); font-size: 13.5px; margin: 16px 0 0; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 5px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 26px; }
+  .feat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .feat b { display: block; margin-bottom: 4px; }
+  .feat p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  details { border-top: 1px solid var(--border); padding: 12px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  summary small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  details ul { margin-top: 8px; color: var(--muted); font-size: 14.5px; }
+  details ul strong { color: var(--text); }
+  code { background: var(--surface2); padding: 1px 6px; border-radius: 5px; font-size: 13.5px; overflow-wrap: anywhere; }
+  .req { color: var(--muted); font-size: 14.5px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 14.5px; font-weight: 600; text-decoration: none; }
+  .back:hover { border-color: var(--accent); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; text-align: center; }
+  @media (max-width: 560px) {
+    .wrap { padding: 28px 16px 48px; }
+    header img { width: 68px; height: 68px; border-radius: 17px; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../"><span aria-hidden="true">←</span> Alla program</a>
+  <header>
+    <img src="astronomy-icon.png" alt="">
+    <div>
+      <h1>Astro<span>nomy</span></h1>
+      <p class="tag">Stjärnhimlen just nu, solsystemet och astrofysiken bakom – ett interaktivt läromedel med riktig fysik.</p>
+    </div>
+  </header>
+
+  <section class="card download">
+    <div>
+      <div class="ver">Version {{VERSION}}</div>
+      <div class="meta">Publicerad {{DATE}} · {{SIZE}} · Windows 10 och 11 (64-bitars)</div>
+    </div>
+    <a class="btn" href="{{FILE}}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+      Ladda ner
+    </a>
+  </section>
+  <p class="note">Kör filen och följ guiden. Inga administratörsrättigheter behövs, och .NET följer med.
+    Varnar Windows SmartScreen klickar du på <em>Mer information</em> → <em>Kör ändå</em>.
+    Programmet uppdaterar sig självt – klicka på <em>Installera nu</em> när raden visas överst i fönstret.</p>
+
+  <section class="card">
+    <h2>Nytt i version {{VERSION}}</h2>
+    {{NOTES}}
+  </section>
+
+  <div class="grid">
+    <div class="feat"><b>Himlen nu</b><p>Stjärnor, planeter, månen och stjärnbilder över din stad just nu – stega i tiden, zooma och klicka för fakta och fysiken bakom.</p></div>
+    <div class="feat"><b>Kikare och teleskop</b><p>Se himlen genom okularet med rätt synfält, svagare stjärnor och Messierobjekt som de verkligen ser ut.</p></div>
+    <div class="feat"><b>Händelser</b><p>Månfaser, sol- och månförmörkelser, oppositioner, konjunktioner och meteorskurar – uträknade för din ort.</p></div>
+    <div class="feat"><b>ISS och satelliter</b><p>Var rymdstationen är nu och när den syns över din stad, beräknat med SGP4.</p></div>
+    <div class="feat"><b>Solsystemet i 3D</b><p>Planeterna i sina riktiga banor med fri kamera – låt tiden gå och se Keplers lagar i rörelse.</p></div>
+    <div class="feat"><b>Stjärnors liv</b><p>Interaktivt HR-diagram med tusentals verkliga stjärnor. Följ en stjärna från gasmoln till vit dvärg, neutronstjärna eller svart hål.</p></div>
+    <div class="feat"><b>Exoplaneter</b><p>Över 5 000 kända planeter kring andra stjärnor – beboeliga zoner, transiter och radialhastighet.</p></div>
+    <div class="feat"><b>Kosmologi och fysiklabb</b><p>Universums skala och historia, expansionen och mörk materia – plus labb för gravitation, svartkroppsstrålning och spektra.</p></div>
+    <div class="feat"><b>Quiz och stjärnkarta</b><p>Testa dina kunskaper, och skriv ut en stjärnkarta över kvällens himmel för din stad att ta med ut.</p></div>
+  </div>
+
+  <p class="req">Uppdaterar sig själv: nya versioner hittas automatiskt och installeras med ett klick.</p>
+
+  <section class="card">
+    <h2>Tidigare versioner</h2>
+    {{HISTORY}}
+  </section>
+
+  <footer>© {{YEAR}} Rolf Torgersen · <a href="https://rolfit.se/">rolfit.se</a></footer>
+</div>
+</body>
+</html>

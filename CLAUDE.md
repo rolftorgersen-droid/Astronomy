@@ -8,8 +8,10 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - Programmet följer samma upplägg som NetTester: mörkt tema (`Themes/Theme.xaml`), sidomeny, version i `Directory.Build.props`,
   `CHANGELOG.md`, svenskt gränssnitt och bygge med GitHub Actions vid push.
 - Pusha ändringar direkt till `main`. Rolf hämtar dem i Visual Studio och testar.
-- **Ingen publicering till rolfit.se ännu.** Rolf testar först; publicering (installationsprogram, uppdateringar, rolfit.se) läggs
-  till först när han säger till.
+- **Publicering sker automatiskt** (sedan 1.0.0): varje push till `main` med ny version bygger installationsfilen, skapar release
+  `vX.Y.Z` på GitHub och laddar upp den till `rolfit.se/program/astronomy/` (FTP-hemligheterna `ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER`,
+  `ROLFIT_FTP_PASSWORD`). Kortet på `rolfit.se/program/` läggs in/uppdateras från `web/card.json`. Kontrollera efteråt att
+  `https://rolfit.se/program/astronomy/version.json` visar den nya versionen.
 - Höj versionen vid varje ändring (rättning → PATCH, ny funktion → MINOR) och skriv ett avsnitt överst i `CHANGELOG.md`.
 - Säg ärligt att programmet inte har körts – det finns ingen Windows-dator i molnmiljön, så kontrollen är att bygget blir grönt.
 
@@ -27,5 +29,7 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - `Controls/CosmosCanvases.cs` + `Views/CosmosView` – Kosmologi (skala, tidslinje, expansion, rotationskurva).
 - `Astro/QuizBank.cs` + `Views/QuizView` – Quiz (rätt svar står först i banken, alternativen blandas vid visning).
 - `Controls/StarChart.cs` (`ChartRenderer`, A4) + `Views/StarChartView` – Stjärnkarta att skriva ut (PrintDialog → PDF, PNG).
+- `Services/Updater.cs` – uppdateringar (version.json på rolfit.se, reserv GitHub-release); samma lösning som i Rolfs andra program.
+- `installer/Astronomy.iss` (Inno Setup), `web/` (nedladdningssida, version.json, programkort) och `.github/workflows/build.yml`.
 - `Views/` – sidorna. `InfoRenderer` ritar informationspanelerna.
 - `Data/` – stjärnor (HYG 4.1), stjärnbildslinjer (Stellarium) och exoplaneter (Open Exoplanet Catalogue), byggs med skripten i `tools/`.

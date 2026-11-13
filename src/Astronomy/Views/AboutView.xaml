@@ -50,6 +50,21 @@
                            Text="Planeterna räknas fram med Keplers lagar och banelement från NASA/JPL (noggrannhet några bågminuter mellan år 1800 och 2050). Månen räknas med de största termerna i månteorin ELP-2000 (≈ 0,005°) och parallax för din plats – noga nog för att förutsäga förmörkelser. Stjärnornas lägen gäller epok J2000 och flyttas till dagens datum med precession. Atmosfärens ljusbrytning (refraktion) lyfter föremål nära horisonten. Det räcker gott för att hitta allt med blotta ögat eller en kikare." />
             </Border>
 
+            <TextBlock Text="Uppdateringar" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox x:Name="AutoUpdateCheck" Content="Leta efter nya versioner automatiskt (vid start och var tolfte timme)"
+                              Checked="AutoUpdate_Changed" Unchecked="AutoUpdate_Changed" />
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="När en ny version finns visas en rad överst i fönstret. Installera nu laddar ner den från rolfit.se och startar om Astronomy. Inställningar finns kvar." />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button x:Name="CheckNowButton" Content="Sök efter uppdatering nu" Click="CheckNow_Click" />
+                        <Button Content="Öppna nedladdningssidan" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="DownloadPage_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="UpdateStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Felsökning" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>

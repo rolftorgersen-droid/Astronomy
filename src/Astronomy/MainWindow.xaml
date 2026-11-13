@@ -113,6 +113,36 @@
         </Border>
 
         <!-- ================= Innehåll ================= -->
-        <ContentControl x:Name="Host" Grid.Column="1" Focusable="False" />
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Ny version finns -->
+            <Border x:Name="UpdateBar" Visibility="Collapsed" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="18,10">
+                <DockPanel>
+                    <StackPanel x:Name="UpdateButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource PrimaryButton}" Click="UpdateInstall_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE896;" FontSize="12" Margin="0,0,8,0" Foreground="White" VerticalAlignment="Center" />
+                                <TextBlock Text="Installera nu" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Nyheter" Margin="8,0,0,0" Click="UpdateNotes_Click" />
+                        <Button Style="{StaticResource GhostButton}" Content="Senare" Margin="4,0,0,0" Click="UpdateLater_Click" />
+                        <Button Style="{StaticResource GhostButton}" Content="Hoppa över" Click="UpdateSkip_Click" ToolTip="Påminn inte om den här versionen" />
+                    </StackPanel>
+                    <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE896;" FontSize="20" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="UpdateHeading" FontWeight="SemiBold" FontSize="14" />
+                        <TextBlock x:Name="UpdateText" Style="{StaticResource Muted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                        <ProgressBar x:Name="UpdateProgress" Maximum="1" Height="4" Margin="0,6,0,0" Width="420" HorizontalAlignment="Left" Visibility="Collapsed" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <ContentControl x:Name="Host" Grid.Row="1" Focusable="False" />
+        </Grid>
     </Grid>
 </Window>
