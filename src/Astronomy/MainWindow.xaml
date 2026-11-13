@@ -71,6 +71,9 @@
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Events" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE787;" /><TextBlock Text="Händelser" /></StackPanel>
                     </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Sats" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE707;" /><TextBlock Text="ISS och satelliter" /></StackPanel>
+                    </RadioButton>
 
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Solar" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE909;" /><TextBlock Text="Solsystemet 3D" /></StackPanel>

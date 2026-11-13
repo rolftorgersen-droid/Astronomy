@@ -25,6 +25,7 @@
     <!-- Exoplaneter (se tools/build_exoplanet_data.py). -->
     <EmbeddedResource Include="Data\exoplanets.tsv" LogicalName="Astronomy.Data.exoplanets.tsv" />
     <EmbeddedResource Include="Data\messier.tsv" LogicalName="Astronomy.Data.messier.tsv" />
+    <EmbeddedResource Include="Data\land.txt" LogicalName="Astronomy.Data.land.txt" />
   </ItemGroup>
 
 </Project>

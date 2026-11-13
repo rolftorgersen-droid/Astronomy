@@ -2,6 +2,14 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [0.9.0] – 2026-11-13
+
+- **Nytt**: *ISS och satelliter* – en världskarta med dag och natt som visar var rymdstationerna ISS och Tiangong är just nu, deras markspår och området där de syns över horisonten.
+- **Nytt**: kommande överflygningar över din stad de närmaste tio dygnen, med tider, riktning, största höjd, ljusstyrka och om de syns med blotta ögat. Klicka för att se överflygningen på himlen.
+- **Nytt**: satelliter på himlen – ISS, Tiangong och de ljusaste satelliterna, med ISS väg över himlen. Lagret *Satelliter* kan slås av och på, och du kan söka på *ISS*.
+- **Nytt**: fördjupning om varför satelliter inte faller ned, varför de bara syns i skymningen och hur luftmotståndet påverkar banan.
+- Banelementen hämtas från CelesTrak (kräver internet) och sparas, så att programmet fungerar en tid utan anslutning. Lägena räknas med SGP4, samma modell som NORAD använder.
+
 ## [0.8.0] – 2026-11-13
 
 - **Nytt**: *Händelser* – kommande astronomiska händelser för din stad, för de kommande 12 månaderna eller ett valt år: månfaser och supermånar, sol- och månförmörkelser, dagjämningar och solstånd, när jorden är närmast solen, planeternas oppositioner och största elongationer, planeter som möts, månen nära planeter och ljusa stjärnor, och meteorskurarnas maximum.

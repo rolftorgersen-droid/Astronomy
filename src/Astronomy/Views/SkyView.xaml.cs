@@ -48,6 +48,7 @@ public partial class SkyView : UserControl
         ChipStarNames.IsChecked = s.ShowStarNames;
         ChipEcliptic.IsChecked = s.ShowEcliptic;
         ChipDso.IsChecked = s.ShowDeepSky;
+        ChipSat.IsChecked = s.ShowSatellites;
         ChipAltAz.IsChecked = s.ShowAltAzGrid;
         ChipEq.IsChecked = s.ShowEquatorialGrid;
         ChipBelow.IsChecked = s.ShowBelowHorizon;
@@ -73,7 +74,14 @@ public partial class SkyView : UserControl
         _bodies = SolarSystem.Compute(_frame.T);
 
         _timer.Tick += (_, _) => Tick();
-        Loaded += (_, _) => { _lastTick = DateTime.UtcNow; _timer.Start(); Recompute(force: true); };
+        Loaded += (_, _) =>
+        {
+            _lastTick = DateTime.UtcNow;
+            _timer.Start();
+            Recompute(force: true);
+            _ = SatelliteService.Instance.EnsureLoadedAsync();
+        };
+        SatelliteService.Instance.Updated += () => Dispatcher.BeginInvoke(() => Recompute(force: true));
         Unloaded += (_, _) => { _timer.Stop(); SaveState(); };
 
         _loading = false;
@@ -139,6 +147,7 @@ public partial class SkyView : UserControl
             _bodies = SolarSystem.Compute(_frame.T);
             if (_follow && Sky.Selected is { } sel && Topocentric.HorizonOf(sel, _frame, _bodies) is { } h)
                 Sky.LookAt(SkyFrame.Refract(h));
+            Sky.Satellites = AppSettings.Current.ShowSatellites ? ComputeSatellites() : [];
             Sky.Update(_frame, _bodies);
             UpdateHeader();
 
@@ -155,6 +164,18 @@ public partial class SkyView : UserControl
         {
             Log.Error("Himlen kunde inte beräknas", ex);
         }
+    }
+
+    private List<SatLook> ComputeSatellites()
+    {
+        var list = new List<SatLook>();
+        var sats = SatelliteService.Instance.All;
+        if (sats.Count == 0) return list;
+        var sun = SatelliteService.SunDir(_frame);
+        foreach (var sat in sats)
+            if (SatelliteService.Look(sat, _simUtc, _city.Lat, _city.Lon, sun) is { } look && look.AltDeg > -5)
+                list.Add(look);
+        return list;
     }
 
     private void UpdateHeader()
@@ -269,6 +290,7 @@ public partial class SkyView : UserControl
         s.ShowStarNames = ChipStarNames.IsChecked == true;
         s.ShowEcliptic = ChipEcliptic.IsChecked == true;
         s.ShowDeepSky = ChipDso.IsChecked == true;
+        s.ShowSatellites = ChipSat.IsChecked == true;
         s.ShowAltAzGrid = ChipAltAz.IsChecked == true;
         s.ShowEquatorialGrid = ChipEq.IsChecked == true;
         s.ShowBelowHorizon = ChipBelow.IsChecked == true;
@@ -316,7 +338,11 @@ public partial class SkyView : UserControl
         if (q.Length == 0) return;
         SkySelection? found = null;
 
-        if (BodyAliases.TryGetValue(q, out var id))
+        if (q.Equals("ISS", StringComparison.OrdinalIgnoreCase) || q.StartsWith("rymdstation", StringComparison.OrdinalIgnoreCase))
+            found = SatelliteService.Instance.Iss is { } iss ? new SkySelection(Sat: iss) : null;
+        if (q.Equals("Tiangong", StringComparison.OrdinalIgnoreCase))
+            found = SatelliteService.Instance.Tiangong is { } css ? new SkySelection(Sat: css) : null;
+        if (found is null && BodyAliases.TryGetValue(q, out var id))
             found = new SkySelection(Body: SolarSystem.All.First(b => b.Id == id));
 
         var stars = StarCatalog.Instance.Stars;
@@ -383,6 +409,8 @@ public partial class SkyView : UserControl
                 { Star: { } s } => ObjectInfoBuilder.ForStar(s, _frame, _city),
                 { Body: { } b } => ObjectInfoBuilder.ForBody(_bodies.First(x => ReferenceEquals(x.Info, b)), _frame, _city, _bodies),
                 { Dso: { } d } => ObjectInfoBuilder.ForDso(d, _frame, _city),
+                { Sat: { } sat } => SatelliteService.Look(sat, _simUtc, _city.Lat, _city.Lon) is { } look
+                    ? ObjectInfoBuilder.ForSatellite(look, _city) : new ObjectInfo { Title = sat.Tle.Name, Description = "Läget kan inte räknas ut – banelementen är för gamla." },
                 { Constellation: { } c } => ObjectInfoBuilder.ForConstellation(c, _frame, _city),
                 _ => new ObjectInfo { Title = sel.Name },
             };

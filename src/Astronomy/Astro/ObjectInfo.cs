@@ -663,6 +663,69 @@ public static class ObjectInfoBuilder
     }
 
     // =====================================================================
+    //  Satellit
+    // =====================================================================
+
+    public static ObjectInfo ForSatellite(Services.SatLook l, City city)
+    {
+        var tle = l.Sat.Tle;
+        bool iss = tle.Norad == 25544, css = tle.Norad == 48274;
+        var info = new ObjectInfo
+        {
+            Title = iss ? "ISS – Internationella rymdstationen" : css ? "Tiangong – Kinas rymdstation" : tle.Name,
+            Subtitle = $"Satellit · NORAD {tle.Norad}",
+            Accent = System.Windows.Media.Color.FromRgb(200, 220, 255),
+        };
+        double alt = l.AltDeg + SkyFrame.RefractionDeg(l.AltDeg);
+        info.Rows.Add(("Höjd · riktning", AltAzText(alt, l.AzDeg)));
+        info.Rows.Add(("Avstånd till dig", $"{N(l.RangeKm, 0)} km"));
+        info.Rows.Add(("Höjd över jorden", $"{N(l.HeightKm, 0)} km"));
+        info.Rows.Add(("Fart", $"{N(l.SpeedKmS, 2)} km/s ({N(l.SpeedKmS * 3600, 0)} km/h)"));
+        info.Rows.Add(("Belyst av solen", l.Sunlit ? "ja" : "nej – i jordens skugga, syns inte"));
+        if (l.Sunlit && alt > 0) info.Rows.Add(("Ljusstyrka (ungefär)", $"magnitud {N(l.Magnitude, 1)}"));
+        info.Rows.Add(("Rakt under satelliten", $"{N(Math.Abs(l.SubLatDeg), 1)}° {(l.SubLatDeg >= 0 ? "N" : "S")}, {N(Math.Abs(l.SubLonDeg), 1)}° {(l.SubLonDeg >= 0 ? "O" : "V")}"));
+
+        info.Facts.Add(("Varv runt jorden", $"{N(tle.PeriodMinutes, 1)} minuter ({N(tle.RevsPerDay, 2)} varv per dygn)"));
+        info.Facts.Add(("Banans lutning", $"{N(tle.Incl * AstroMath.Rad, 1)}°"));
+        info.Facts.Add(("Banelementens ålder", $"{N((DateTime.UtcNow - tle.EpochUtc).TotalDays, 1)} dygn"));
+        if (iss)
+        {
+            info.Facts.Add(("Storlek", "109 × 73 meter – lika stor som en fotbollsplan"));
+            info.Facts.Add(("Massa", "≈ 420 ton"));
+            info.Facts.Add(("Bemannad sedan", "2 november 2000"));
+        }
+        info.Description = iss
+            ? "Ett samarbete mellan USA, Ryssland, Europa, Japan och Kanada. Ombord bor oftast 6–7 astronauter som forskar i tyngdlöshet. Den syns som en klar, stadig ljuspunkt som rör sig över himlen på några minuter – utan att blinka."
+            : css ? "Kinas rymdstation, permanent bemannad sedan 2022."
+            : "En konstgjord satellit. Den syns när solen lyser på den medan det är mörkt där du står.";
+
+        double rKm = l.HeightKm + Sgp4.EarthRadiusKm;
+        const double gm = 398600.4418; // km³/s²
+        double vCirc = Math.Sqrt(gm / rKm);
+        double aKm = Math.Cbrt(gm * Math.Pow(tle.PeriodMinutes * 60 / (2 * Math.PI), 2));
+        info.Deep.Add(("Varför faller den inte ned?",
+            "Den faller hela tiden – men den rör sig så fort i sidled att jordytan kröker sig bort lika fort som den faller. För en cirkelbana gäller\n\n" +
+            "    v = √(G·M_jorden / r)\n\n" +
+            $"Med r = {N(Sgp4.EarthRadiusKm, 0)} + {N(l.HeightKm, 0)} = {N(rKm, 0)} km blir v = √(398 600 / {N(rKm, 0)}) ≈ {N(vCirc, 2)} km/s – nästan exakt den uppmätta farten.\n\n" +
+            "Keplers tredje lag gäller också satelliter: ur omloppstiden P fås banans storlek\n\n" +
+            "    a = ∛(G·M · (P / 2π)²)\n\n" +
+            $"P = {N(tle.PeriodMinutes, 1)} min ger a ≈ {N(aKm, 0)} km."));
+        info.Deep.Add(("Varför syns den bara i skymningen?",
+            "En satellit lyser inte själv – vi ser solljus som den reflekterar. Den syns bäst när det är mörkt där du står, men solen fortfarande lyser på satelliten högre upp. " +
+            "Det händer några timmar efter solnedgången och före soluppgången. Mitt i natten (på vintern) är den oftast inne i jordens skugga och försvinner plötsligt mitt på himlen.\n\n" +
+            "På sommaren i Sverige, när solen aldrig går långt under horisonten, kan ISS synas flera gånger samma natt."));
+        info.Deep.Add(("Luftmotstånd och banelement",
+            $"På {N(l.HeightKm, 0)} km höjd finns fortfarande lite luft. Den bromsar satelliten så att banan sjunker – ISS förlorar ≈ 2 km per månad och måste lyftas med raketmotorer. " +
+            "Därför uppdateras banelementen (TLE) flera gånger i veckan, och beräkningen blir sämre ju äldre de är. " +
+            "Programmet använder SGP4, samma modell som NORAD tar fram elementen för – den tar hänsyn till jordens avplattning och luftmotståndet."));
+        if (iss)
+            info.Deep.Add(("Bara i södra himlen från Sverige",
+                $"ISS bana lutar {N(tle.Incl * AstroMath.Rad, 1)}° mot ekvatorn, så den flyger aldrig över platser norr om ≈ 52° latitud. Från {city.Name} ({N(city.Lat, 1)}° N) " +
+                "syns den därför alltid i söder, och ju längre norrut, desto lägre."));
+        return info;
+    }
+
+    // =====================================================================
     //  Stjärnbild
     // =====================================================================
 

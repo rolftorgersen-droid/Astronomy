@@ -68,6 +68,7 @@ public partial class MainWindow : Window
             {
                 "Sky" => new SkyView(),
                 "Events" => new EventsView(),
+                "Sats" => new SatellitesView(),
                 "Solar" => new SolarSystemView(),
                 "Stars" => new StarsView(),
                 "Exo" => new ExoplanetsView(),

@@ -1,13 +1,13 @@
 namespace Astronomy.Astro;
 
 /// <summary>Det objekt som användaren har valt på himlen.</summary>
-public sealed record SkySelection(Star? Star = null, BodyInfo? Body = null, Constellation? Constellation = null, DeepSkyObject? Dso = null)
+public sealed record SkySelection(Star? Star = null, BodyInfo? Body = null, Constellation? Constellation = null, DeepSkyObject? Dso = null, Sgp4? Sat = null)
 {
-    public string Name => Star?.DisplayName ?? Body?.Name ?? Dso?.DisplayName ?? Constellation?.Swedish ?? "";
+    public string Name => Star?.DisplayName ?? Body?.Name ?? Dso?.DisplayName ?? Sat?.Tle.Name ?? Constellation?.Swedish ?? "";
 
     public bool Same(SkySelection? o) =>
         o is not null && ReferenceEquals(Star, o.Star) && ReferenceEquals(Body, o.Body) && ReferenceEquals(Constellation, o.Constellation)
-        && ReferenceEquals(Dso, o.Dso);
+        && ReferenceEquals(Dso, o.Dso) && ReferenceEquals(Sat, o.Sat);
 }
 
 /// <summary>Hjälp för att räkna fram var ett objekt syns för observatören.</summary>
@@ -40,6 +40,7 @@ public static class Topocentric
         if (sel.Star is { } s) return f.ToHorizon(s.Dir);
         if (sel.Constellation is { } c) return f.ToHorizon(c.Center);
         if (sel.Dso is { } d) return f.ToHorizon(d.Dir);
+        if (sel.Sat is { } sat) return Services.SatelliteService.Look(sat, f.Utc, f.LatitudeDeg, f.LongitudeDeg)?.Horizon;
         if (sel.Body is { } bi)
         {
             var b = bodies.FirstOrDefault(x => ReferenceEquals(x.Info, bi));

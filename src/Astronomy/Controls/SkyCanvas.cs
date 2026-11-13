@@ -22,6 +22,9 @@ public sealed class SkyCanvas : FrameworkElement
 
     private double _az = 180, _alt = 30, _fov = 100;
 
+    /// <summary>Satelliternas lägen (sätts av vyn vid varje uppdatering).</summary>
+    public IReadOnlyList<SatLook> Satellites { get; set; } = [];
+
     public SkyCanvas()
     {
         ClipToBounds = true;
@@ -325,6 +328,31 @@ public sealed class SkyCanvas : FrameworkElement
             _hits.Add((p, Math.Max(r, 5), new SkySelection(Body: b.Info), 3));
         }
 
+        // --- Satelliter (ritas före marken, så att de under horisonten döljs)
+        var satLabels = new List<(SatLook L, Point P)>();
+        if (s.ShowSatellites)
+        {
+            foreach (var look in Satellites)
+            {
+                if (look.AltDeg < -1 && !s.ShowBelowHorizon) continue;
+                var h = SkyFrame.Refract(look.Horizon);
+                if (!Project(h, out var p) || !OnScreen(p, 20)) continue;
+                bool station = look.Sat == SatelliteService.Instance.Iss || look.Sat == SatelliteService.Instance.Tiangong;
+                var col = look.Sunlit ? (station ? Rgb(255, 255, 255) : Rgb(200, 220, 255)) : Rgb(90, 100, 120);
+                double r = station ? 4 : 2.2;
+                if (station && look.Sunlit)
+                {
+                    var g = new RadialGradientBrush(Tint(A(col, 0.6)), Tint(A(col, 0)));
+                    g.Freeze();
+                    dc.DrawEllipse(g, null, p, 12, 12);
+                }
+                dc.DrawEllipse(GetBrush(col), null, p, r, r);
+                if (station) DrawSatTrack(dc, look.Sat);
+                satLabels.Add((look, p));
+                _hits.Add((p, 8, new SkySelection(Sat: look.Sat), 3));
+            }
+        }
+
         // --- Marken
         DrawGround(dc, bounds, sunAlt, s.ShowBelowHorizon);
 
@@ -334,6 +362,15 @@ public sealed class SkyCanvas : FrameworkElement
             if (h.Z < -0.02 && !s.ShowBelowHorizon) continue;
             var c = b.Info.Kind == BodyKind.Planet ? Lerp(b.Info.Color, Colors.White, 0.3) : Rgb(240, 236, 220);
             TryLabel(dc, b.Info.Name, p, r, 13, c, bold: true, force: true);
+        }
+
+        foreach (var (look, p) in satLabels)
+        {
+            if (look.AltDeg < 0 && !s.ShowBelowHorizon) continue;
+            bool station = look.Sat == SatelliteService.Instance.Iss || look.Sat == SatelliteService.Instance.Tiangong;
+            if (!station && _fov > 80) continue;
+            string name = look.Sat == SatelliteService.Instance.Iss ? "ISS" : look.Sat == SatelliteService.Instance.Tiangong ? "Tiangong" : look.Name;
+            TryLabel(dc, name, p, station ? 5 : 3, station ? 12.5 : 10.5, look.Sunlit ? Rgb(225, 235, 255) : Rgb(120, 130, 150), bold: station, force: station);
         }
 
         foreach (var (d, p, r) in dsoLabels)
@@ -409,6 +446,19 @@ public sealed class SkyCanvas : FrameworkElement
         var info = Text($"Synfält {_fov:0}°  ·  Blick mot {AstroMath.CompassName(_az)} ({_az:0}°), höjd {_alt:0}°  ·  Stjärnor till mag {lim:0.0}",
             11.5, A(Rgb(200, 210, 235), 0.75));
         dc.DrawText(info, new Point(12, ActualHeight - info.Height - 10));
+    }
+
+    /// <summary>Rymdstationens väg över himlen ±5 minuter.</summary>
+    private void DrawSatTrack(DrawingContext dc, Sgp4 sat)
+    {
+        if (_frame is null) return;
+        var pts = new List<Vec3>();
+        for (int sec = -300; sec <= 300; sec += 15)
+        {
+            var l = SatelliteService.Look(sat, _frame.Utc.AddSeconds(sec), _frame.LatitudeDeg, _frame.LongitudeDeg);
+            if (l is not null) pts.Add(SkyFrame.Refract(l.Horizon));
+        }
+        DrawCurve(dc, pts, GetPen(A(Rgb(220, 230, 255), 0.45), 1.2, dashed: true), !AppSettings.Current.ShowBelowHorizon);
     }
 
     private static Color DsoColor(DsoKind k) => k switch

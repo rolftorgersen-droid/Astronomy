@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 0.8.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 0.9.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -19,6 +19,13 @@ Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna
 - Planeternas oppositioner och största elongationer, konjunktioner, månen nära planeter och ljusa stjärnor
 - Meteorskurarnas maximum med radiantens höjd och månskenet
 - *Visa på himlen* hoppar till rätt tid och objekt
+
+## ISS och satelliter (version 0.9)
+
+- Banelement (TLE) hämtas från CelesTrak och räknas med SGP4 – samma modell som NORAD
+- ISS, Tiangong och de ljusaste satelliterna på himlen, med ISS väg över himlen
+- Världskarta med dag och natt, markspår och synlighetsområde
+- Kommande överflygningar över din stad, med vilka som syns med blotta ögat
 
 ## Solsystemet 3D (version 0.2)
 
@@ -62,6 +69,8 @@ Varje push byggs automatiskt av GitHub Actions (arbetsflödet *Bygg*), och exe-f
 | Stjärnbildslinjer (`src/Astronomy/Data/constellations.txt`) | [Stellarium](https://github.com/Stellarium/stellarium), modern sky culture | CC BY-SA 4.0 |
 | Exoplaneter (`src/Astronomy/Data/exoplanets.tsv`) | [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/open_exoplanet_catalogue), Hanno Rein m.fl. | MIT |
 | Messierobjekt (`src/Astronomy/Data/messier.tsv`) | [HYG-databasens djuprymdskatalog](https://github.com/astronexus/HYG-Database) | CC BY-SA 2.5 |
+| Världskarta (`src/Astronomy/Data/land.txt`) | [Natural Earth](https://www.naturalearthdata.com/) 1:110m | Public domain |
+| Satelliter | [CelesTrak](https://celestrak.org/) (hämtas när programmet körs) | – |
 | Planetbanor | E. M. Standish, JPL: *Keplerian Elements for Approximate Positions of the Major Planets* | Offentlig |
 
 Datafilerna byggs om med `tools/build_star_data.py` och `tools/build_exoplanet_data.py`. Ikonen och loggan ritas av `tools/make_icon.py`.
