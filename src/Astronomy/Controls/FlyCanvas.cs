@@ -288,6 +288,9 @@ public sealed class FlyCanvas : FrameworkElement
         }
 
         bool hot = temp > 9000;
+        // Riktig yta: solens granulering i stjärnans färg – större celler ju större stjärnan är.
+        double cellScale = rSolar > 100 ? 0.18 : rSolar > 8 ? 0.4 : hot ? 1.6 : 1.0;
+        if (SphereTextures.DrawStar(dc, p, pr, col, cellScale, seed)) return;
         var disk = new RadialGradientBrush();
         disk.GradientStops.Add(new GradientStop(Lerp(col, Colors.White, hot ? 0.55 : temp > 5000 ? 0.4 : 0.15), 0));
         disk.GradientStops.Add(new GradientStop(col, 0.55));
@@ -368,7 +371,7 @@ public sealed class FlyCanvas : FrameworkElement
         var toSun = (sunPos - pos).Normalized();
         var toCam = (cam - pos).Normalized();
         PlanetRenderer.Draw(dc, b.Info, sp, pr, pos, b.Info.RadiusKm / Journey.KmPerLy,
-            PlanetRenderer.PoleEquatorial(b.Info.Id), toSun, toCam, ProjectWorld);
+            PlanetRenderer.PoleEquatorial(b.Info.Id), toSun, toCam, ProjectWorld, _camR, _camU);
     }
 
     // ---------------------------------------------------------------- Penslar

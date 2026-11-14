@@ -2,6 +2,13 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.8.0] – 2026-11-14
+
+- **Nytt**: planeterna, månen och solen har fått riktiga ytor, sammansatta av rymdsondernas bilder (kartor från Solar System Scope, byggda på NASA:s data). Kartan läggs på ett klot bildpunkt för bildpunkt och belyses från solens håll – i Flyg dit och i Solsystemet 3D.
+- **Nytt**: ljuset följer fysiken: gasjättarna och Venus mörknar mot kanten, medan månen och Merkurius (utan atmosfär) är jämnt ljusa ända ut – Lommel–Seeligers lag. Saturnus ringar har sin verkliga uppdelning och kastar skugga på planeten, och planeten kastar skugga på ringarna.
+- **Nytt**: stjärnor man flyger till har solens granulering i sin egen färg – med jättelika celler för röda superjättar som Betelgeuse.
+- **Förbättrat**: den kända sidan vänds mot dig – Stora röda fläcken på Jupiter, Syrtis Major på Mars och månens framsida.
+
 ## [1.7.0] – 2026-11-14
 
 - **Nytt**: planeterna och månen har fått riktiga ytor när man kommer nära – i Flyg dit och i Solsystemet 3D. Jupiter har sina bälten och zoner med virvlar och Stora röda fläcken, Saturnus mjuka band och blågrå nordpol, Mars rödbrun yta med mörka områden, Valles Marineris och polarisar, Venus sitt ljusa molntäcke, Neptunus djupblå band med mörk fläck och vita moln, Merkurius och månen kratrar – månen med sina hav, Tycho och Copernicus.

@@ -40,7 +40,7 @@ public static class PlanetRenderer
     /// <paramref name="toSun"/> och <paramref name="toCam"/> som enhetsvektorer i samma system.
     /// </summary>
     public static void Draw(DrawingContext dc, BodyInfo b, Point p, double pr, Vec3 center, double radius,
-        Vec3 pole, Vec3 toSun, Vec3 toCam, Projector project)
+        Vec3 pole, Vec3 toSun, Vec3 toCam, Projector project, Vec3 camRight, Vec3 camUp)
     {
         if (pr < 2.5)
         {
@@ -59,6 +59,13 @@ public static class PlanetRenderer
         // --- Ringarna bakom planeten
         bool ringed = b.Id is "saturn" or "uranus";
         if (ringed) DrawRings(dc, b.Id, center, radius, pole, toSun, project, back: true, p);
+
+        // --- Riktig ytkarta på ett klot, när den finns och planeten är tillräckligt stor
+        if (pr >= 4 && SphereTextures.DrawPlanet(dc, b.Id, p, pr, camRight, camUp, toCam, pole, toSun, ringShadow: b.Id == "saturn"))
+        {
+            if (ringed) DrawRings(dc, b.Id, center, radius, pole, toSun, project, back: false, p);
+            return;
+        }
 
         // --- Skivan: yta, randmörkning, natt
         var disk = new EllipseGeometry(new Point(0, 0), pr, pr * polar);
@@ -155,6 +162,26 @@ public static class PlanetRenderer
         (2.03, 2.27, Color.FromRgb(215, 200, 165), 0.62),  // A-ringen
     ];
 
+    private static (double Inner, double Outer, Color C, double A)[]? _saturnFromMap;
+
+    /// <summary>Saturnus ringar uppdelade i smala band med tätheten från ringkartan (faller tillbaka på fyra band).</summary>
+    private static (double Inner, double Outer, Color C, double A)[] SaturnRingBands()
+    {
+        if (_saturnFromMap is not null) return _saturnFromMap;
+        if (!SphereTextures.Has("saturn_ring")) return SaturnRings;
+        const int n = 48;
+        var list = new List<(double, double, Color, double)>();
+        for (int i = 0; i < n; i++)
+        {
+            double f0 = (double)i / n, f1 = (double)(i + 1) / n;
+            double a = SphereTextures.RingAlpha((f0 + f1) / 2);
+            if (a < 0.03) continue;
+            var c = Color.FromRgb((byte)(200 + 32 * a), (byte)(180 + 34 * a), (byte)(140 + 32 * a));
+            list.Add((1.24 + 1.03 * f0, 1.24 + 1.03 * f1, c, Math.Min(0.92, a * 0.95)));
+        }
+        return _saturnFromMap = [.. list];
+    }
+
     private static readonly (double Inner, double Outer, Color C, double A)[] UranusRings =
     [
         (1.64, 1.66, Color.FromRgb(200, 205, 210), 0.25),
@@ -167,7 +194,7 @@ public static class PlanetRenderer
         var a = pole.Cross(Math.Abs(pole.Z) < 0.9 ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0)).Normalized();
         var bb = pole.Cross(a).Normalized();
         if (!project(c, out _, out double centerDepth)) return;
-        var rings = id == "saturn" ? SaturnRings : UranusRings;
+        var rings = id == "saturn" ? SaturnRingBands() : UranusRings;
         const int n = 96;
         foreach (var (inner, outer, col, alpha) in rings)
         {

@@ -328,7 +328,8 @@ public sealed class OrbitCanvas : FrameworkElement
                 dc.DrawEllipse(glow, null, p, rs * 5, rs * 5);
                 var core = new RadialGradientBrush(Color.FromRgb(255, 252, 230), Color.FromRgb(255, 200, 90)) { GradientOrigin = new Point(0.45, 0.4) };
                 core.Freeze();
-                dc.DrawEllipse(core, null, p, rs, rs);
+                if (rs < 6 || !SphereTextures.DrawStar(dc, p, rs, Color.FromRgb(255, 226, 170), 1.0, 1))
+                    dc.DrawEllipse(core, null, p, rs, rs);
                 _hits.Add((p, Math.Max(rs, 8), b));
                 continue;
             }
@@ -370,7 +371,7 @@ public sealed class OrbitCanvas : FrameworkElement
         var pole = AstroMath.EquatorialToEcliptic(PlanetRenderer.PoleEquatorial(b.Id));
         var toSun = (sun - w).Normalized();
         var toCam = (_cam - w).Normalized();
-        PlanetRenderer.Draw(dc, b, p, r, w, SceneRadius(b), pole, toSun, toCam, Project);
+        PlanetRenderer.Draw(dc, b, p, r, w, SceneRadius(b), pole, toSun, toCam, Project, _r, _u);
     }
 
     /// <summary>Saturnus ringar i ringplanet (polen RA 40,59°, Dek 83,54°). Bakre halvan ritas före planeten, främre efter.</summary>

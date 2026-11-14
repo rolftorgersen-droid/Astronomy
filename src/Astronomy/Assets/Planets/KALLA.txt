@@ -1,0 +1,4 @@
+Ytkartorna i den här mappen kommer från Solar System Scope (https://www.solarsystemscope.com/textures/)
+och används enligt Creative Commons Erkännande 4.0 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+De bygger på NASA:s bilder och höjddata. Filerna har döpts om (2k_jupiter.jpg -> jupiter.jpg osv.);
+venus.jpg är Venus molntäcke (2k_venus_atmosphere.jpg). Bilderna är i övrigt oförändrade.

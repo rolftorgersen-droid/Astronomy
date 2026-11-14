@@ -26,6 +26,9 @@
     <EmbeddedResource Include="Data\exoplanets.tsv" LogicalName="Astronomy.Data.exoplanets.tsv" />
     <EmbeddedResource Include="Data\messier.tsv" LogicalName="Astronomy.Data.messier.tsv" />
     <EmbeddedResource Include="Data\land.txt" LogicalName="Astronomy.Data.land.txt" />
+    <!-- Ytkartor för planeterna, månen och solen: Solar System Scope (solarsystemscope.com), CC BY 4.0, byggda på NASA:s bilder. -->
+    <EmbeddedResource Include="Assets\Planets\*.jpg" LogicalName="Astronomy.Planets.%(Filename).jpg" />
+    <EmbeddedResource Include="Assets\Planets\*.png" LogicalName="Astronomy.Planets.%(Filename).png" />
   </ItemGroup>
 
 </Project>
