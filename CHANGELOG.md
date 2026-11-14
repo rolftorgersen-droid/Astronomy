@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.12.0] – 2026-11-14
+
+- **Nytt**: galaxer, stjärnhopar och nebulosor i Flyg dit är byggda i 3D av tusentals stjärnor och gaspartiklar. Spiralgalaxer har en gulaktig kärna, blåa spiralarmar med rosa stjärnbildningsområden och mörka stoftband, och lutar som på himlen. Klotformiga hopar är täta klot av gamla stjärnor, Plejaderna ligger i ett blått stoftmoln, nebulosorna är glödande gasmoln med mörka stoftstråk och heta unga stjärnor, och planetariska nebulosor är gasskal – som ser ut som ringar just för att vi ser genom skalets kant. Flyg runt dem och se dem från alla håll.
+- **Förbättrat**: Saturnus ringar är jämnare och skuggan på dem har en mjuk, rak kant.
+- **Förbättrat**: månarnas namn ritas inte längre ovanpå planeten.
+
 ## [1.11.0] – 2026-11-14
 
 - **Nytt**: Vintergatan på himlen – ett riktigt foto av hela himlen (ESO:s panorama) med Vintergatans band av ljus, mörka stoftmoln och Magellanska molnen, på exakt rätt plats. Den tonar fram i skymningen när solen sjunker under −8° och syns fullt när det är riktigt mörkt, och dämpas nära horisonten. Kan stängas av med *Vintergatan* bland lagren.

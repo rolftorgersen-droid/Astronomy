@@ -37,6 +37,7 @@ public sealed class FlyCanvas : FrameworkElement
     private readonly Dictionary<uint, SolidColorBrush> _brushes = [];
     private readonly Dictionary<uint, Pen> _pens = [];
     private Drawing? _dsoArt;
+    private DsoModel? _dsoModel;
 
     /// <summary>Kvar till målet (ljusår), hur långt från jorden (ljusår) och fart i ljushastigheter.</summary>
     public double RemainingLy { get; private set; }
@@ -91,6 +92,7 @@ public sealed class FlyCanvas : FrameworkElement
         {
             double ratio = dso.SizeArcmin > 0 && !double.IsNaN(dso.Size2Arcmin) ? Math.Clamp(dso.Size2Arcmin / dso.SizeArcmin, 0.12, 1) : 1;
             _dsoArt = SkyCanvas.BuildDsoArt(dso, ratio);
+            try { _dsoModel = new DsoModel(dso); } catch (Exception) { _dsoModel = null; }
         }
         _u = 0;
         _orbitDist = _stopLy;
@@ -317,7 +319,13 @@ public sealed class FlyCanvas : FrameworkElement
         var tp = new Point(cx, cy);
         double angR = Math.Atan(_t.RadiusLy / td);
         double tpr = focal * Math.Tan(Math.Min(angR, 1.4));
-        if (_t.Dso is not null && _dsoArt is not null)
+        if (_t.Dso is not null && _dsoModel is not null)
+        {
+            // 3D-modellen av tusentals stjärnor och gaspartiklar, sedd från kameran.
+            _dsoModel.Draw(dc, new Size(ActualWidth, ActualHeight), target, _t.RadiusLy, cam, f, r, up, focal,
+                Math.Clamp(0.45 + 0.55 * _u, 0.45, 1));
+        }
+        else if (_t.Dso is not null && _dsoArt is not null)
         {
             double size = Math.Max(4, tpr);
             double opacity = Math.Clamp(0.35 + 0.65 * _u, 0.35, 1);

@@ -171,7 +171,7 @@ public static class PlanetRenderer
             lit.GradientStops.Add(new GradientStop(Mix(m.Color, Colors.Black, 0.85), 1));
             lit.Freeze();
             dc.DrawEllipse(lit, null, sp, mr, mr);
-            if (labels)
+            if (labels && (sp - pc).Length > ppr + 4)
             {
                 var ft = new FormattedText(m.Name, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
                     new Typeface("Segoe UI"), 12, Frozen(Color.FromArgb(a, 210, 220, 240)), pixelsPerDip);
@@ -243,7 +243,7 @@ public static class PlanetRenderer
         var bb = pole.Cross(a).Normalized();
         if (!project(c, out _, out double centerDepth)) return;
         var rings = id == "saturn" ? SaturnRingBands() : UranusRings;
-        const int n = 96;
+        const int n = 360;
         foreach (var (inner, outer, col, alpha) in rings)
         {
             var lit = new StreamGeometry { FillRule = FillRule.Nonzero };
@@ -274,7 +274,8 @@ public static class PlanetRenderer
             lit.Freeze();
             shade.Freeze();
             dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 255), col.R, col.G, col.B)), null, lit);
-            dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 90), (byte)(col.R / 6), (byte)(col.G / 6), (byte)(col.B / 6))), null, shade);
+            // Ringarna i planetens skugga: mörka men inte borta (de syns mot stjärnorna bakom).
+            dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 230), (byte)(col.R / 9), (byte)(col.G / 9), (byte)(col.B / 9))), null, shade);
         }
     }
 

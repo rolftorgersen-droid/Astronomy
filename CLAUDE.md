@@ -35,6 +35,7 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - `Infrastructure/Screenshots.cs` + `.github/workflows/screenshots.yml` – `Astronomy.exe --skarmbilder <mapp>` tar bilder av sidorna; arbetsflödet lägger dem på grenen `skarmbilder` för granskning.
 - `Controls/SphereTextures.cs` – riktiga ytkartor (`Assets/Planets`, Solar System Scope CC BY 4.0) lagda på klot per bildpunkt; stjärnytor från solkartan.
 - `Controls/PlanetRenderer.cs` – planeternas och månens ytor, poler, fas, atmosfär och ringar (används av FlyCanvas och OrbitCanvas).
+- `Controls/DsoModel.cs` – Messierobjekt i 3D av partiklar (spiral/elliptisk galax, klotformig/öppen hop, nebulosa, planetarisk, supernovarest) med eget additivt ritverk; används i FlyCanvas.
 - `Astro/Journey.cs` + `Controls/FlyCanvas.cs` + `Views/FlyWindow.cs` – Flyg dit (3D-resa genom stjärnornas verkliga lägen, restider på riktigt, tidsdilatation).
 - `Services/Updater.cs` – uppdateringar (version.json på rolfit.se, reserv GitHub-release); samma lösning som i Rolfs andra program.
 - `installer/Astronomy.iss` (Inno Setup), `web/` (nedladdningssida, version.json, programkort) och `.github/workflows/build.yml`.
