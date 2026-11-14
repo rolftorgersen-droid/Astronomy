@@ -45,6 +45,7 @@ public partial class SkyView : UserControl
 
         ChipLines.IsChecked = s.ShowConstellationLines;
         ChipMilkyWay.IsChecked = s.ShowMilkyWay;
+        ChipSmall.IsChecked = s.ShowSmallBodies;
         MagSlider.Value = s.StarMagLimit;
         MagText.Text = s.StarMagLimit.ToString("0.0", CultureInfo.GetCultureInfo("sv-SE"));
         MwSlider.Value = s.MilkyWayStrength;
@@ -94,8 +95,10 @@ public partial class SkyView : UserControl
             _timer.Start();
             Recompute(force: true);
             _ = SatelliteService.Instance.EnsureLoadedAsync();
+            _ = SmallBodyService.Instance.EnsureLoadedAsync();
         };
         SatelliteService.Instance.Updated += () => Dispatcher.BeginInvoke(() => Recompute(force: true));
+        SmallBodyService.Instance.Updated += () => Dispatcher.BeginInvoke(() => Recompute(force: true));
         Unloaded += (_, _) => { _timer.Stop(); SaveState(); };
 
         _loading = false;
@@ -301,6 +304,7 @@ public partial class SkyView : UserControl
         var s = AppSettings.Current;
         s.ShowConstellationLines = ChipLines.IsChecked == true;
         s.ShowMilkyWay = ChipMilkyWay.IsChecked == true;
+        s.ShowSmallBodies = ChipSmall.IsChecked == true;
         s.ShowConstellationNames = ChipConNames.IsChecked == true;
         s.ShowStarNames = ChipStarNames.IsChecked == true;
         s.ShowEcliptic = ChipEcliptic.IsChecked == true;
@@ -507,6 +511,7 @@ public partial class SkyView : UserControl
                 { Star: { } s } => ObjectInfoBuilder.ForStar(s, _frame, _city),
                 { Body: { } b } => ObjectInfoBuilder.ForBody(_bodies.First(x => ReferenceEquals(x.Info, b)), _frame, _city, _bodies),
                 { Dso: { } d } => ObjectInfoBuilder.ForDso(d, _frame, _city),
+                { Small: { } sb } => ObjectInfoBuilder.ForSmallBody(sb, _frame, _city),
                 { Sat: { } sat } => SatelliteService.Look(sat, _simUtc, _city.Lat, _city.Lon) is { } look
                     ? ObjectInfoBuilder.ForSatellite(look, _city) : new ObjectInfo { Title = sat.Tle.Name, Description = "Läget kan inte räknas ut – banelementen är för gamla." },
                 { Constellation: { } c } => ObjectInfoBuilder.ForConstellation(c, _frame, _city),

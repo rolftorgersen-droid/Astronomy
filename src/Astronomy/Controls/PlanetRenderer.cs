@@ -464,6 +464,29 @@ public static class PlanetRenderer
                 Solid(Color.FromRgb(235, 235, 230), -0.38, -0.25, 0.025, 0.025, 0.85); // Copernicus
                 break;
             }
+            case "pluto":
+                // New Horizons bild: beige yta, det ljusa "hjärtat" av kväveis (Tombaugh Regio) och mörkt rödbrunt längs ekvatorn.
+                Fill(Color.FromRgb(200, 175, 150), -1.2, 1.2);
+                Blob(Color.FromRgb(95, 50, 40), -0.45, 0.25, 0.55, 0.22, 0.85);
+                Blob(Color.FromRgb(245, 238, 225), 0.25, 0.05, 0.32, 0.36, 0.95);
+                Blob(Color.FromRgb(245, 238, 225), 0.45, 0.2, 0.22, 0.25, 0.9);
+                Craters(30, 0.06, Color.FromRgb(150, 125, 105), Colors.White);
+                break;
+            case "ceres":
+                Fill(Color.FromRgb(120, 116, 112), -1.2, 1.2);
+                Craters(110, 0.1, Color.FromRgb(85, 82, 80), Colors.White);
+                Solid(Color.FromRgb(245, 245, 240), 0.1, -0.1, 0.03, 0.03, 0.95);   // saltfläckarna i Occator
+                Solid(Color.FromRgb(235, 235, 230), 0.15, -0.08, 0.015, 0.015, 0.9);
+                break;
+            case "icy":
+                Fill(Color.FromRgb(225, 222, 218), -1.2, 1.2);
+                Blob(Color.FromRgb(200, 170, 150), -0.2, 0.3, 0.6, 0.3, 0.5);
+                Craters(40, 0.08, Color.FromRgb(190, 185, 180), Colors.White);
+                break;
+            case "asteroid":
+                Fill(Color.FromRgb(135, 128, 120), -1.2, 1.2);
+                Craters(90, 0.14, Color.FromRgb(95, 90, 85), Colors.White);
+                break;
             default:
                 Fill(b.Color, -1.2, 1.2);
                 break;

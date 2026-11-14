@@ -78,6 +78,7 @@ public partial class MainWindow : Window
                 "Events" => new EventsView(),
                 "Sats" => new SatellitesView(),
                 "Solar" => new SolarSystemView(),
+                "Small" => new SmallBodiesView(),
                 "Stars" => new StarsView(),
                 "Exo" => new ExoplanetsView(),
                 "Cosmos" => new CosmosView(),

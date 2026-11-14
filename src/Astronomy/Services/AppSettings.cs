@@ -32,6 +32,8 @@ public sealed class AppSettings
     public bool ShowDeepSky { get; set; } = true;
     /// <summary>Vintergatan (ESO:s panorama) som bakgrund när det är mörkt.</summary>
     public bool ShowMilkyWay { get; set; } = true;
+    /// <summary>Kometer, dvärgplaneter och asteroider på himlen.</summary>
+    public bool ShowSmallBodies { get; set; } = true;
     /// <summary>Svagaste stjärnor som ritas (magnitud). Lägre tal = färre och tydligare stjärnor.</summary>
     public double StarMagLimit { get; set; } = 6.0;
     /// <summary>Vintergatans styrka, 0–1.</summary>

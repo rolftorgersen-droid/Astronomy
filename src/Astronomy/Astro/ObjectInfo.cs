@@ -65,6 +65,76 @@ public static class ObjectInfoBuilder
     //  Stjärna
     // =====================================================================
 
+    /// <summary>Dvärgplanet, asteroid eller komet.</summary>
+    public static ObjectInfo ForSmallBody(SmallBody b, SkyFrame f, City city)
+    {
+        var st = b.State(f);
+        string kind = b.Kind switch { SmallKind.Dwarf => "Dvärgplanet", SmallKind.Asteroid => "Asteroid", _ => "Komet" };
+        var info = new ObjectInfo
+        {
+            Title = b.Name,
+            Subtitle = kind + (b.Kind == SmallKind.Comet ? (b.E >= 1 ? " · kommer en gång och försvinner sedan" : b.PeriodYears < 200 ? " · periodisk" : " · långperiodisk") : ""),
+            Accent = b.Kind == SmallKind.Comet ? System.Windows.Media.Color.FromRgb(140, 230, 190) : System.Windows.Media.Color.FromRgb(200, 185, 160),
+        };
+        if (!double.IsNaN(st.Magnitude))
+            info.Rows.Add(("Ljusstyrka", $"magnitud {N(st.Magnitude, 1)} – " + st.Magnitude switch
+            {
+                < 6 => "syns med blotta ögat i mörker",
+                < 9 => "syns i kikare",
+                < 12 => "syns i ett mindre teleskop",
+                < 15 => "kräver ett större teleskop",
+                _ => "för svag för amatörteleskop",
+            }));
+        AddPosition(info, st.Dir, f.ToHorizon(st.Dir), f);
+        AddRiseSet(info, RiseSet.Compute(f.Local, city.Lat, city.Lon, fr => SkyFrame.AltAz(fr.ToHorizon(st.Dir)).AltDeg, -0.567), "i dag");
+        info.Rows.Add(("Avstånd till jorden", $"{N(st.EarthDistance, 2)} AU ({Big(st.EarthDistance * AstroMath.AuKm / 1e6)} miljoner km)"));
+        info.Rows.Add(("Avstånd till solen", $"{N(st.SunDistance, 2)} AU"));
+        double lightMin = st.EarthDistance * AstroMath.AuKm / AstroMath.LightKmS / 60;
+        info.Rows.Add(("Ljusets restid", lightMin < 120 ? $"{N(lightMin, 0)} minuter" : $"{N(lightMin / 60, 1)} timmar"));
+
+        info.Facts.Add(("Perihelium (närmast solen)", $"{N(b.Q, 3)} AU · {JdToText(b.Tp)}"));
+        if (b.E < 1)
+        {
+            info.Facts.Add(("Aphelium (längst bort)", $"{N(b.Aphelion, 2)} AU"));
+            info.Facts.Add(("Ett varv runt solen", b.PeriodYears < 1000 ? $"{N(b.PeriodYears, 1)} år" : $"≈ {Big(Math.Round(b.PeriodYears / 100) * 100)} år"));
+        }
+        info.Facts.Add(("Excentricitet", N(b.E, 4) + (b.E >= 1 ? " (öppen bana – återkommer aldrig)" : b.E > 0.9 ? " (mycket avlång)" : "")));
+        info.Facts.Add(("Lutning mot ekliptikan", $"{N(b.I, 1)}°" + (b.I > 90 ? " (går baklänges runt solen)" : "")));
+        if (!double.IsNaN(b.DiameterKm)) info.Facts.Add(("Diameter", $"{Big(b.DiameterKm)} km"));
+        if (!double.IsNaN(b.H)) info.Facts.Add(("Absolut magnitud H", N(b.H, 1)));
+
+        info.Description = b.Kind == SmallKind.Comet
+            ? "En komet är en smutsig snöboll av is, damm och sten, några kilometer stor, som kommer från solsystemets yttre delar. " +
+              "När den närmar sig solen förångas isen och bildar ett moln (koma) och svansar som alltid pekar bort från solen."
+            : b.About;
+
+        if (b.Kind == SmallKind.Comet)
+            info.Deep.Add(("Varför har kometen svansar?",
+                "Kometkärnan är fryst vatten, kolmonoxid och koldioxid blandat med damm. Innanför ungefär 3 AU från solen börjar isen sublimera – gå direkt från fast form till gas – och drar med sig damm.\n\n" +
+                "Två svansar bildas: dammsvansen trycks bort av solljusets strålningstryck och böjer sig bakåt längs banan, gulvit av reflekterat solljus. " +
+                "Jonsvansen består av joniserad gas som solvinden blåser rakt bort från solen i 400 km/s, och lyser blått av kolmonoxidjoner.\n\n" +
+                "Därför pekar svansen alltid bort från solen – även när kometen är på väg bort, då går den med svansen före.\n\n" +
+                "Kometens ljusstyrka växer mycket snabbare än för en asteroid när den närmar sig solen, eftersom mer is förångas:\n\n" +
+                $"    m = H + 5·log₁₀ Δ + 2,5·n·log₁₀ r = {N(b.H, 1)} + 5·log₁₀ {N(st.EarthDistance, 2)} + {N(2.5 * b.G, 1)}·log₁₀ {N(st.SunDistance, 2)} ≈ {N(st.Magnitude, 1)}\n\n" +
+                "där Δ är avståndet till jorden och r till solen (AU). Kometers ljusstyrka är svår att förutsäga – de kan blossa upp eller falla sönder."));
+        if (b.E < 1)
+            info.Deep.Add(("Keplers tredje lag",
+                "Omloppstiden följer direkt av banans storlek: kvadraten på omloppstiden (år) är lika med kuben på halva storaxeln (AU).\n\n" +
+                $"    a = q / (1 − e) = {N(b.Q, 3)} / (1 − {N(b.E, 4)}) = {N(b.A, 3)} AU\n" +
+                $"    P = a^1,5 = {N(b.A, 3)}^1,5 ≈ {(b.PeriodYears < 1000 ? N(b.PeriodYears, 1) : Big(b.PeriodYears))} år"));
+        return info;
+    }
+
+    private static string JdToText(double jd)
+    {
+        try
+        {
+            var t = new DateTime(2000, 1, 1, 12, 0, 0, DateTimeKind.Utc).AddDays(jd - 2451545.0);
+            return t.ToLocalTime().ToString("d MMMM yyyy", Sv);
+        }
+        catch (ArgumentOutOfRangeException) { return "–"; }
+    }
+
     public static ObjectInfo ForStar(Star s, SkyFrame f, City city)
     {
         var info = new ObjectInfo { Title = s.DisplayName };

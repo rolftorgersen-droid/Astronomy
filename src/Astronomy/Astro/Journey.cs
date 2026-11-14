@@ -17,6 +17,7 @@ public sealed class JourneyTarget
     public Star? Star { get; init; }
     public DeepSkyObject? Dso { get; init; }
     public BodyState? Body { get; init; }
+    public SmallBody? Small { get; init; }
     /// <summary>Stjärnans (eller solens) absoluta magnitud, för hur ljus den blir på vägen.</summary>
     public double AbsMag { get; init; } = double.NaN;
     public double Temperature { get; init; } = double.NaN;
@@ -26,7 +27,7 @@ public sealed class JourneyTarget
     public List<(string Label, string Value)> Facts { get; init; } = [];
 
     public double DistanceKm => DistanceLy * Journey.KmPerLy;
-    public bool Interstellar => Body is null;
+    public bool Interstellar => Body is null && Small is null;
 }
 
 /// <summary>Resor till stjärnor, nebulosor, galaxer och planeter – och hur lång tid de skulle ta på riktigt.</summary>
@@ -68,6 +69,20 @@ public static class Journey
             {
                 Name = d.DisplayName, Dir = d.Dir, DistanceLy = d.DistLy, RadiusLy = Math.Max(radiusLy, 0.05),
                 Dso = d, Description = desc, Facts = facts,
+            };
+        }
+        if (sel.Small is { } sb)
+        {
+            var st = sb.State(new SkyFrame(DateTime.UtcNow, 59.33, 18.07));
+            // Storlek: känd diameter, annars uppskattad från ljusstyrkan (albedo 0,1). För kometer: komans storlek.
+            double rKm = sb.Kind == SmallKind.Comet ? 40_000
+                : !double.IsNaN(sb.DiameterKm) ? sb.DiameterKm / 2
+                : double.IsNaN(sb.H) ? 1 : 1329 / Math.Sqrt(0.1) * Math.Pow(10, -sb.H / 5) / 2;
+            return new JourneyTarget
+            {
+                Name = sb.Name, Dir = st.Dir, DistanceLy = st.EarthDistance * KmPerAu / KmPerLy, RadiusLy = rKm / KmPerLy,
+                Color = sb.Kind == SmallKind.Comet ? Color.FromRgb(160, 240, 200) : Color.FromRgb(160, 150, 140),
+                Small = sb, Description = desc, Facts = facts,
             };
         }
         if (sel.Body is { } bi && bodies.FirstOrDefault(x => ReferenceEquals(x.Info, bi)) is { } b && b.Geo.Length > 0)

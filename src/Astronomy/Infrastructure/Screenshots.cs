@@ -62,11 +62,11 @@ public static class Screenshots
             // --- Övriga sidor
             foreach (var (key, name) in new[]
                      {
-                         ("Events", "10_handelser"), ("Sats", "11_satelliter"), ("Solar", "12_solsystemet"), ("Stars", "13_stjarnors_liv"),
+                         ("Events", "10_handelser"), ("Sats", "11_satelliter"), ("Small", "11b_kometer"), ("Solar", "12_solsystemet"), ("Stars", "13_stjarnors_liv"),
                          ("Exo", "14_exoplaneter"), ("Cosmos", "15_kosmologi"), ("Lab", "16_fysiklabb"), ("Quiz", "17_quiz"),
                          ("Chart", "18_stjarnkarta"), ("About", "19_om"),
                      })
-                await Shot(main, name, () => main.ShowView(key), key is "Sats" or "Events" ? 6000 : 2500);
+                await Shot(main, name, () => main.ShowView(key), key is "Sats" or "Events" or "Small" ? 9000 : 2500);
 
             // --- Solsystemet 3D på nära håll
             foreach (var (body, name) in new[] { (SolarSystem.Saturn, "20_solsystemet_saturnus"), (SolarSystem.Jupiter, "21_solsystemet_jupiter") })
@@ -113,6 +113,24 @@ public static class Screenshots
             if (m42 is not null) await Fly("41_flyg_orionnebulosan", new SkySelection(Dso: m42));
             if (DeepSky.All.FirstOrDefault(d => d.M == 13) is { } m13) await Fly("42_flyg_m13", new SkySelection(Dso: m13));
             if (star("Sirius") is { } sir) await Fly("43_flyg_halvvags_sirius", new SkySelection(Star: sir), u: 0.5);
+
+            // Småkroppar (hämtas från JPL/MPC)
+            await Services.SmallBodyService.Instance.EnsureLoadedAsync();
+            var smalls = Services.SmallBodyService.Instance;
+            LogText.AppendLine(smalls.Status);
+            if (smalls.Dwarfs.FirstOrDefault(b => b.Name == "Pluto") is { } pluto) await Fly("44_flyg_pluto", new SkySelection(Small: pluto));
+            if (smalls.Dwarfs.FirstOrDefault(b => b.Name == "Ceres") is { } ceres) await Fly("45_flyg_ceres", new SkySelection(Small: ceres));
+            var f0 = new SkyFrame(DateTime.UtcNow, 59.33, 18.07);
+            if (smalls.Comets.Select(c => c.State(f0)).Where(s => !double.IsNaN(s.Magnitude)).OrderBy(s => s.Magnitude).FirstOrDefault() is { } bright)
+            {
+                LogText.AppendLine($"Ljusaste kometen: {bright.Body.Name} mag {bright.Magnitude:0.0}, r {bright.SunDistance:0.00}, Δ {bright.EarthDistance:0.00}");
+                await Fly("46_flyg_komet", new SkySelection(Small: bright.Body));
+            }
+            if (smalls.Dwarfs.FirstOrDefault(b => b.Name == "Ceres") is { } c2)
+            {
+                var s2 = c2.State(f0);
+                LogText.AppendLine($"Ceres: mag {s2.Magnitude:0.0}, r {s2.SunDistance:0.000}, Δ {s2.EarthDistance:0.000}, RA/Dek {Math.Atan2(s2.Dir.Y, s2.Dir.X) * 180 / Math.PI / 15:0.000} h / {Math.Asin(s2.Dir.Z) * 180 / Math.PI:0.00}°");
+            }
 
             LogText.AppendLine("Klart.");
         }

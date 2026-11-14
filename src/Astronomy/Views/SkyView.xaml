@@ -77,6 +77,8 @@
                               ToolTip="Solens väg över himlen under året – planeterna håller sig nära den" />
                 <ToggleButton x:Name="ChipDso" Style="{StaticResource ChipToggle}" Content="Messierobjekt" Click="Chip_Click"
                               ToolTip="Nebulosor, stjärnhopar och galaxer ur Messiers katalog" />
+                <ToggleButton x:Name="ChipSmall" Style="{StaticResource ChipToggle}" Content="Kometer och asteroider" Click="Chip_Click"
+                              ToolTip="Kometer, dvärgplaneter och asteroider med banor från JPL och Minor Planet Center (kräver internet första gången)" />
                 <ToggleButton x:Name="ChipSat" Style="{StaticResource ChipToggle}" Content="Satelliter" Click="Chip_Click"
                               ToolTip="ISS, Tiangong och de ljusaste satelliterna (kräver internet för att hämta banelement)" />
                 <ToggleButton x:Name="ChipAltAz" Style="{StaticResource ChipToggle}" Content="Höjd/azimut-nät" Click="Chip_Click" />

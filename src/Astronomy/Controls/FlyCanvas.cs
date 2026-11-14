@@ -322,7 +322,11 @@ public sealed class FlyCanvas : FrameworkElement
         var tp = new Point(cx, cy);
         double angR = Math.Atan(_t.RadiusLy / td);
         double tpr = focal * Math.Tan(Math.Min(angR, 1.4));
-        if (_t.Dso is not null && _dsoModel is not null)
+        if (_t.Small is { } small)
+        {
+            DrawSmallTarget(dc, small, target, tp, tpr, cam);
+        }
+        else if (_t.Dso is not null && _dsoModel is not null)
         {
             // 3D-modellen av tusentals stjärnor och gaspartiklar, sedd från kameran.
             _dsoModel.Draw(dc, new Size(ActualWidth, ActualHeight), target, _t.RadiusLy, cam, f, r, up, focal,
@@ -492,6 +496,59 @@ public sealed class FlyCanvas : FrameworkElement
         PlanetRenderer.DrawMoons(dc, planet.Info, center, 1 / Journey.KmPerLy, PlanetRenderer.PoleEquatorial(planet.Info.Id), sunPos,
             ProjectWorld, _camPos, _camR, _camU, _focal, pc, ppr, behind, Math.Clamp((_u - 0.35) / 0.3, 0, 1), _u > 0.8,
             new Size(ActualWidth, ActualHeight), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+    }
+
+    /// <summary>En komet (kärna, koma och svans bort från solen) eller en dvärgplanet/asteroid (belyst klot).</summary>
+    private void DrawSmallTarget(DrawingContext dc, SmallBody sb, Vec3 pos, Point tp, double tpr, Vec3 cam)
+    {
+        var sun = _bodies.FirstOrDefault(x => x.B.Info.Kind == BodyKind.Sun);
+        var sunPos = sun.B is null ? new Vec3(0, 0, 0) : sun.P;
+        var toSun = (sunPos - pos).Normalized();
+        if (sb.Kind == SmallKind.Comet)
+        {
+            // Svansen: gas och damm som blåses bort från solen, miljontals km lång.
+            double r = Math.Max(0.3, (pos - sunPos).Length * Journey.KmPerLy / Journey.KmPerAu);
+            double tailAu = Math.Clamp(0.15 / r, 0.02, 0.3);
+            var tailEnd = pos - toSun * (tailAu * Journey.KmPerAu / Journey.KmPerLy);
+            if (ProjectWorld(tailEnd, out var te, out _))
+            {
+                var v = te - tp;
+                if (v.Length > 4)
+                {
+                    var n = new Vector(-v.Y, v.X); n.Normalize();
+                    foreach (var (col, spread, alpha) in new[] { (Color.FromRgb(150, 200, 255), 0.10, 0.55), (Color.FromRgb(255, 245, 220), 0.28, 0.35) })
+                    {
+                        var g = new StreamGeometry();
+                        double w0 = Math.Max(3, tpr * 0.5), w1 = Math.Max(w0 * 2, v.Length * spread);
+                        using (var ctx = g.Open())
+                        {
+                            ctx.BeginFigure(tp + n * w0, true, true);
+                            ctx.LineTo(te + n * w1, false, false);
+                            ctx.LineTo(te - n * w1, false, false);
+                            ctx.LineTo(tp - n * w0, false, false);
+                        }
+                        g.Freeze();
+                        var br = new LinearGradientBrush(A(col, alpha), A(col, 0), 0) { MappingMode = BrushMappingMode.Absolute, StartPoint = tp, EndPoint = te };
+                        br.Freeze();
+                        dc.DrawGeometry(br, null, g);
+                    }
+                }
+            }
+            double coma = Math.Max(6, tpr);
+            var cg = new RadialGradientBrush();
+            cg.GradientStops.Add(new GradientStop(Color.FromArgb(230, 230, 255, 240), 0));
+            cg.GradientStops.Add(new GradientStop(Color.FromArgb(120, 140, 235, 195), 0.25));
+            cg.GradientStops.Add(new GradientStop(Color.FromArgb(0, 120, 220, 190), 1));
+            cg.Freeze();
+            dc.DrawEllipse(cg, null, tp, coma * 2.2, coma * 2.2);
+            dc.DrawEllipse(GetBrush(Colors.White), null, tp, 1.8, 1.8);
+            return;
+        }
+        string id = sb.Name switch { "Pluto" => "pluto", "Ceres" => "ceres", "Eris" or "Makemake" or "Haumea" => "icy", _ => "asteroid" };
+        double rKm = _t!.RadiusLy * Journey.KmPerLy;
+        var info = new BodyInfo(id, sb.Name, BodyKind.Planet, null, rKm, "", "", "", "", "", "", "", _t.Color);
+        PlanetRenderer.Draw(dc, info, tp, Math.Max(tpr, 1.5), pos, _t.RadiusLy, new Vec3(0, 0, 1), toSun, (cam - pos).Normalized(),
+            ProjectWorld, _camR, _camU);
     }
 
     /// <summary>En planet eller måne med yta, fas, atmosfär och ringar.</summary>

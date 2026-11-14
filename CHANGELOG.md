@@ -2,6 +2,14 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.14.0] – 2026-11-14
+
+- **Nytt**: *Kometer och dvärgplaneter* – en ny sida med de kometer som är ljusast just nu och solsystemets dvärgplaneter (Ceres, Pluto, Eris, Haumea, Makemake) och kända asteroider som Vesta, Apophis och Bennu. Du ser hur ljusa de är, om de syns med blotta ögat, kikare eller teleskop, och om de står över horisonten.
+- **Nytt**: banorna hämtas från NASA/JPL:s småkroppsdatabas och IAU:s Minor Planet Center och sparas, så att det fungerar utan internet efteråt. Lägena räknas ut med Keplers lagar – även för kometer i öppna paraboliska och hyperboliska banor.
+- **Nytt**: kometerna syns på himlen med koma och en svans som pekar bort från solen, och dvärgplaneter och asteroider som prickar med namn. Kan stängas av med *Kometer och asteroider*.
+- **Nytt**: flyg till Pluto, Ceres och kometer. Pluto har sitt ljusa "hjärta", Ceres sina saltfläckar, och kometen sin koma och svans.
+- **Nytt**: informationen förklarar varför kometer har två svansar, hur deras ljusstyrka beror på avståndet till solen, och Keplers tredje lag med uträkning.
+
 ## [1.13.1] – 2026-11-14
 
 - **Rättat**: Saturnus skugga på ringarna hade en trappstegsformad kant. Nu räknas skuggan ut exakt – där skuggcylindern bakom planeten skär ringplanet – och har en jämn, rak kant.

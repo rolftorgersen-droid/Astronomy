@@ -295,6 +295,7 @@ public sealed class SkyScreenWindow : Window
                 { Star: { } st } => ObjectInfoBuilder.ForStar(st, _frame, _city),
                 { Body: { } b } => ObjectInfoBuilder.ForBody(_bodies.First(x => ReferenceEquals(x.Info, b)), _frame, _city, _bodies),
                 { Dso: { } d } => ObjectInfoBuilder.ForDso(d, _frame, _city),
+                { Small: { } sb } => ObjectInfoBuilder.ForSmallBody(sb, _frame, _city),
                 { Constellation: { } c } => ObjectInfoBuilder.ForConstellation(c, _frame, _city),
                 _ => new ObjectInfo { Title = sel.Name },
             };

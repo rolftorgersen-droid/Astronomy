@@ -77,6 +77,8 @@ public sealed class SkyCanvas : FrameworkElement
     /// <summary>Solens höjd (grader) vid senaste uppdateringen.</summary>
     public double SunAltitude { get; private set; } = -90;
 
+    private List<SmallState> _small = [];
+
     public void Update(SkyFrame frame, IReadOnlyList<BodyState> bodies)
     {
         _frame = frame;
@@ -85,6 +87,9 @@ public sealed class SkyCanvas : FrameworkElement
         if (_starH.Length != stars.Count) _starH = new Vec3[stars.Count];
         for (int i = 0; i < stars.Count; i++)
             _starH[i] = SkyFrame.Refract(frame.ToHorizon(stars[i].Dir));
+        // Kometer, dvärgplaneter och asteroider (banor från JPL och Minor Planet Center)
+        try { _small = AppSettings.Current.ShowSmallBodies ? SmallBodyService.Instance.StatesNow(frame, 13) : []; }
+        catch (Exception) { _small = []; }
         var sun = bodies.FirstOrDefault(b => b.Info.Kind == BodyKind.Sun);
         if (sun is not null) SunAltitude = SkyFrame.AltAz(Topocentric.Horizon(sun, frame)).AltDeg;
         InvalidateVisual();
@@ -341,6 +346,9 @@ public sealed class SkyCanvas : FrameworkElement
             }
         }
 
+        // --- Kometer, dvärgplaneter och asteroider
+        if (s.ShowSmallBodies) DrawSmallBodies(dc, lim, s);
+
         // --- Solen, månen och planeterna
         var sunBody = _bodies.FirstOrDefault(b => b.Info.Kind == BodyKind.Sun);
         var bodyPos = new List<(BodyState B, Vec3 H, Point P, double R)>();
@@ -545,6 +553,68 @@ public sealed class SkyCanvas : FrameworkElement
             var core = new RadialGradientBrush(Tint(A(col, Math.Min(0.9, a * 1.6))), Tint(A(col, 0)));
             core.Freeze();
             dc.DrawEllipse(core, null, p, Math.Max(2, r * 0.35), Math.Max(2, r * 0.35 * ratio));
+        }
+    }
+
+    // =====================================================================
+    //  Kometer, dvärgplaneter och asteroider
+    // =====================================================================
+
+    private void DrawSmallBodies(DrawingContext dc, double lim, AppSettings s)
+    {
+        if (_frame is null) return;
+        foreach (var st in _small)
+        {
+            var b = st.Body;
+            bool selected = _selected?.Small == b;
+            // Svaga kroppar visas bara när man zoomat in (eller har valt dem).
+            double show = lim + (_fov < 15 ? 5 : _fov < 40 ? 2.5 : 0.8);
+            if (!selected && (double.IsNaN(st.Magnitude) || st.Magnitude > show)) continue;
+            var h = SkyFrame.Refract(_frame.ToHorizon(st.Dir));
+            if (!s.ShowBelowHorizon && h.Z < -0.01 && !selected) continue;
+            if (!Project(h, out var p) || !OnScreen(p, 200)) continue;
+            double r = Math.Max(1.6, StarRadius(st.Magnitude) * 0.9);
+            if (b.Kind == SmallKind.Comet)
+            {
+                // Svansen pekar bort från solen: en punkt en bit ut längs linjen sol → komet, sedd från jorden.
+                double len = Math.Clamp(0.02 + (11 - st.Magnitude) * 0.015, 0.01, 0.25) / Math.Max(0.3, st.SunDistance);
+                var tailGeo = st.Geo + st.Helio.Normalized() * len;
+                var th = SkyFrame.Refract(_frame.ToHorizon(tailGeo.Normalized()));
+                if (Project(th, out var tp, -0.99))
+                {
+                    var v = tp - p;
+                    if (v.Length > 3)
+                    {
+                        var tail = new LinearGradientBrush(Tint(A(Rgb(170, 220, 255), 0.55)), Tint(A(Rgb(170, 220, 255), 0)),
+                            new Point(0, 0), new Point(1, 0)) { MappingMode = BrushMappingMode.Absolute, StartPoint = p, EndPoint = tp };
+                        tail.Freeze();
+                        var n = new Vector(-v.Y, v.X); n.Normalize();
+                        double wHead = r * 1.2, wEnd = Math.Max(r * 3, v.Length * 0.18);
+                        var g = new StreamGeometry();
+                        using (var ctx = g.Open())
+                        {
+                            ctx.BeginFigure(p + n * wHead, true, true);
+                            ctx.LineTo(tp + n * wEnd, false, false);
+                            ctx.LineTo(tp - n * wEnd, false, false);
+                            ctx.LineTo(p - n * wHead, false, false);
+                        }
+                        g.Freeze();
+                        dc.DrawGeometry(tail, null, g);
+                    }
+                }
+                var coma = new RadialGradientBrush(Tint(A(Rgb(160, 240, 200), 0.85)), Tint(A(Rgb(120, 220, 190), 0)));
+                coma.Freeze();
+                dc.DrawEllipse(coma, null, p, r * 3, r * 3);
+                dc.DrawEllipse(GetBrush(Rgb(225, 255, 240)), null, p, r * 0.7, r * 0.7);
+            }
+            else
+            {
+                dc.DrawEllipse(GetBrush(A(Rgb(215, 200, 170), 0.95)), null, p, r, r);
+            }
+            _hits.Add((p, Math.Max(r * 2, 6), new SkySelection(Small: b), 2));
+            if (selected || b.Kind == SmallKind.Dwarf || st.Magnitude < lim - 0.5 || _fov < 40)
+                TryLabel(dc, b.Name, p, r * (b.Kind == SmallKind.Comet ? 3 : 1), 11,
+                    b.Kind == SmallKind.Comet ? Rgb(160, 235, 205) : Rgb(215, 200, 170), force: selected);
         }
     }
 
