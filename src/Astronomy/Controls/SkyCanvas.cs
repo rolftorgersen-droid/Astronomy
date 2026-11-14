@@ -611,7 +611,7 @@ public sealed class SkyCanvas : FrameworkElement
     }
 
     /// <summary>Bilden i enhetsmått (radie 1, storaxeln längs x). Sparas per objekt.</summary>
-    private static Drawing BuildDsoArt(DeepSkyObject d, double ratio)
+    internal static Drawing BuildDsoArt(DeepSkyObject d, double ratio)
     {
         var g = new DrawingGroup();
         var rnd = new Random(d.M * 7919);

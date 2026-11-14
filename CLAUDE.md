@@ -30,6 +30,7 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - `Astro/QuizBank.cs` + `Views/QuizView` – Quiz (rätt svar står först i banken, alternativen blandas vid visning).
 - `Controls/StarChart.cs` (`ChartRenderer`, A4) + `Views/StarChartView` – Stjärnkarta att skriva ut (PrintDialog → PDF, PNG).
 - `Views/SkyScreenWindow.cs` (`SkyScreens`), `SkyScreensDialog` + `Services/DesktopScreens.cs` – helskärm och levande skrivbordsbakgrund (WorkerW bakom ikonerna, även Windows 11 24H2).
+- `Astro/Journey.cs` + `Controls/FlyCanvas.cs` + `Views/FlyWindow.cs` – Flyg dit (3D-resa genom stjärnornas verkliga lägen, restider på riktigt, tidsdilatation).
 - `Services/Updater.cs` – uppdateringar (version.json på rolfit.se, reserv GitHub-release); samma lösning som i Rolfs andra program.
 - `installer/Astronomy.iss` (Inno Setup), `web/` (nedladdningssida, version.json, programkort) och `.github/workflows/build.yml`.
 - `Views/` – sidorna. `InfoRenderer` ritar informationspanelerna.

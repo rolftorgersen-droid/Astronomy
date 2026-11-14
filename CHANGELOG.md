@@ -2,6 +2,14 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.6.0] – 2026-11-14
+
+- **Nytt**: *Flyg dit* – res till en stjärna, nebulosa, galax, planet, månen eller solen på några sekunder. Stjärnorna ligger på sina verkliga avstånd, så de närmaste sveper förbi, stjärnbilderna förvrids och målet växer från en prick till en skiva med rätt färg och storlek.
+- **Nytt**: under resan visas hur fort du färdas (ofta miljoner gånger ljusets hastighet), hur långt du kommit och hur lång tid ljuset hade behövt. Bredvid står hur lång tid resan skulle ta på riktigt – med ljuset, ett framtida ljussegel, Parker Solar Probe, Voyager 1, jetplan, bil och till fots – och när ljuset vi ser i kväll lämnade målet.
+- **Nytt**: för resor till stjärnor och galaxer förklaras tidsdilatationen: med 99 % av ljusets hastighet går tiden ombord sju gånger långsammare än på jorden.
+- **Nytt**: väl framme visas fakta om målet, och du kan flyga hem till jorden igen. Knappen *Flyg dit* finns i informationspanelen på Himlen nu och i helskärm.
+- **Förbättrat**: i helskärm heter knapparna nu *Följ hela tiden* och *Centrera en gång*, med Följ först.
+
 ## [1.5.1] – 2026-11-14
 
 - **Rättat**: objektet man följer i helskärm hamnade till vänster om mitten, eftersom informationspanelen täcker högra delen av skärmen. Nu ligger himlens mitt mitt i den fria ytan bredvid panelen, så objektet står centrerat hela tiden. När panelen stängs flyttas mitten tillbaka.

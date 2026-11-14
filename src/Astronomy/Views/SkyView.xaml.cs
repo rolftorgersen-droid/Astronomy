@@ -520,6 +520,12 @@ public partial class SkyView : UserControl
         var follow = new ToggleButton { Content = "Följ när tiden går", Style = (Style)FindResource("ChipToggle"), IsChecked = _follow, Margin = new Thickness(0, 0, 6, 6) };
         follow.Click += (_, _) => { _follow = follow.IsChecked == true; if (_follow) SelectAndCenter(sel); };
         buttons.Children.Add(follow);
+        if (Journey.Create(sel, _bodies, info) is { } trip)
+        {
+            var fly = new Button { Content = "Flyg dit", Style = (Style)FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 6, 6), ToolTip = "Res till objektet – och se hur lång tid det skulle ta på riktigt" };
+            fly.Click += (_, _) => FlyWindow.Open(trip, _bodies, Window.GetWindow(this));
+            buttons.Children.Add(fly);
+        }
         var clear = new Button { Content = "Avmarkera", Style = (Style)FindResource("GhostButton"), Margin = new Thickness(0, 0, 0, 6) };
         clear.Click += (_, _) => { _follow = false; Sky.Selected = null; };
         buttons.Children.Add(clear);

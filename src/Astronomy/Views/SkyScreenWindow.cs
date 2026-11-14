@@ -286,17 +286,23 @@ public sealed class SkyScreenWindow : Window
         }
 
         var buttons = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
-        var center = new Button { Content = "Centrera", Style = (Style)Application.Current.FindResource("ToolButton"), Margin = new Thickness(0, 0, 6, 6) };
-        center.Click += (_, _) => { CenterOnSelection(); _sky.Focus(); };
-        buttons.Children.Add(center);
         _followChip = new System.Windows.Controls.Primitives.ToggleButton
         {
-            Content = "Följ", Style = (Style)Application.Current.FindResource("ChipToggle"), IsChecked = _follow,
+            Content = "Följ hela tiden", Style = (Style)Application.Current.FindResource("ChipToggle"), IsChecked = _follow,
             Margin = new Thickness(0, 0, 6, 6),
             ToolTip = "Håll objektet i mitten medan himlen vrider sig. Dra i himlen för att släppa.",
         };
         _followChip.Click += (_, _) => { SetFollow(_followChip.IsChecked == true); _sky.Focus(); };
         buttons.Children.Add(_followChip);
+        var center = new Button { Content = "Centrera en gång", Style = (Style)Application.Current.FindResource("ToolButton"), Margin = new Thickness(0, 0, 6, 6) };
+        center.Click += (_, _) => { CenterOnSelection(); _sky.Focus(); };
+        buttons.Children.Add(center);
+        if (Journey.Create(sel, _bodies, info) is { } trip)
+        {
+            var fly = new Button { Content = "Flyg dit", Style = (Style)Application.Current.FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 6, 6) };
+            fly.Click += (_, _) => FlyWindow.Open(trip, _bodies, this);
+            buttons.Children.Add(fly);
+        }
         var close = new Button { Content = "Stäng (Esc)", Style = (Style)Application.Current.FindResource("GhostButton"), Margin = new Thickness(0, 0, 0, 6) };
         close.Click += (_, _) => { _sky.Selected = null; _sky.Focus(); };
         buttons.Children.Add(close);
