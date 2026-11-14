@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 using Astronomy.Astro;
+using Astronomy.Services;
 
 namespace Astronomy.Controls;
 
@@ -254,9 +255,11 @@ public sealed class FlyCanvas : FrameworkElement
 
         // --- Vintergatan i bakgrunden. Panoramat är taget härifrån, så det tonar bort när vi lämnar solens grannskap.
         double mwFade = Math.Clamp(1 - (cam.Length - 2000) / 25000, 0, 1);
-        if (mwFade > 0.01) DrawMilkyWay(dc, bounds, f, r, up, focal, cx, cy, mwFade);
+        mwFade *= Math.Clamp(AppSettings.Current.MilkyWayStrength, 0, 1) / 0.8;
+        if (mwFade > 0.01 && AppSettings.Current.ShowMilkyWay) DrawMilkyWay(dc, bounds, f, r, up, focal, cx, cy, mwFade);
 
-        // --- Stjärnorna
+        // --- Stjärnorna (lika många som användaren valt på himlen, plus lite till eftersom vi är i rymden utan luft)
+        double flyLim = Math.Min(6.8, AppSettings.Current.StarMagLimit + 0.6);
         var stars = StarCatalog.Instance.Stars;
         for (int i = 0; i < _x.Length; i++)
         {
@@ -271,13 +274,13 @@ public sealed class FlyCanvas : FrameworkElement
                 mag = _abs[i] + 5 * Math.Log10(d / LyPerPc) - 5;
             }
             double z = vx * f.X + vy * f.Y + vz * f.Z;
-            if (z <= 1e-12 || mag > 6.8) { _prevOk[i] = false; continue; }
+            if (z <= 1e-12 || mag > flyLim) { _prevOk[i] = false; continue; }
             double sx = cx + focal * (vx * r.X + vy * r.Y + vz * r.Z) / z;
             double sy = cy - focal * (vx * up.X + vy * up.Y + vz * up.Z) / z;
             if (sx < -50 || sy < -50 || sx > bounds.Width + 50 || sy > bounds.Height + 50) { _prevOk[i] = false; continue; }
 
             double rad = Math.Clamp(0.55 + 0.5 * (6.8 - mag), 0.6, 7);
-            double alpha = Math.Clamp((6.8 - mag) / 2 + 0.3, 0.3, 1);
+            double alpha = Math.Clamp((flyLim - mag) / 2 + 0.3, 0.3, 1);
             var col = _col[i];
             // Fartstrimmor: stjärnan dras ut längs sin väg över skärmen.
             if (fast && _prevOk[i])

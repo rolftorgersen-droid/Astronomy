@@ -198,6 +198,26 @@ public sealed class SkyScreenWindow : Window
             AppSettings.Current.Save();
             _sky.Focus();
         };
+        var magText = new TextBlock
+        {
+            Text = $"Stjärnor till mag {AppSettings.Current.StarMagLimit.ToString("0.0", Sv)}", Foreground = new SolidColorBrush(Color.FromRgb(200, 210, 235)),
+            FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0),
+        };
+        var mag = new Slider
+        {
+            Minimum = 2, Maximum = 8, Value = AppSettings.Current.StarMagLimit, Width = 110, TickFrequency = 0.5, IsSnapToTickEnabled = true,
+            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0), Focusable = false,
+            ToolTip = "Lägre tal ger färre men tydligare stjärnor",
+        };
+        mag.ValueChanged += (_, e) =>
+        {
+            AppSettings.Current.StarMagLimit = e.NewValue;
+            magText.Text = $"Stjärnor till mag {e.NewValue.ToString("0.0", Sv)}";
+            _sky.InvalidateVisual();
+            AppSettings.Current.Save();
+        };
+        bar.Children.Add(magText);
+        bar.Children.Add(mag);
         bar.Children.Add(dark);
         var twinkle = new System.Windows.Controls.Primitives.ToggleButton
         {

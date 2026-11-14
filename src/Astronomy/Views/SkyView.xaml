@@ -88,6 +88,18 @@
                               ToolTip="Dagsljus och skymning döljer svaga stjärnor, som i verkligheten" />
                 <ToggleButton x:Name="ChipNight" Style="{StaticResource ChipToggle}" Content="Nattläge (rött)" Click="Chip_Click"
                               ToolTip="Rött ljus förstör inte mörkerseendet när du är ute och tittar" />
+                <StackPanel Orientation="Horizontal" Margin="6,0,10,6" VerticalAlignment="Center"
+                            ToolTip="Hur svaga stjärnor som visas. Lägre tal ger färre men tydligare stjärnor – som från en stad. 6 är gränsen för blotta ögat under en mörk himmel.">
+                    <TextBlock Text="Stjärnor till mag" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Slider x:Name="MagSlider" Width="110" Minimum="2" Maximum="8" SmallChange="0.5" LargeChange="1" TickFrequency="0.5"
+                            IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="MagSlider_ValueChanged" />
+                    <TextBlock x:Name="MagText" Width="28" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6" VerticalAlignment="Center" ToolTip="Hur starkt Vintergatan syns">
+                    <TextBlock Text="Vintergatan" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Slider x:Name="MwSlider" Width="90" Minimum="0" Maximum="1" SmallChange="0.1" LargeChange="0.2"
+                            VerticalAlignment="Center" ValueChanged="MwSlider_ValueChanged" />
+                </StackPanel>
             </WrapPanel>
         </DockPanel>
 

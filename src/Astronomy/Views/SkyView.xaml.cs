@@ -45,6 +45,9 @@ public partial class SkyView : UserControl
 
         ChipLines.IsChecked = s.ShowConstellationLines;
         ChipMilkyWay.IsChecked = s.ShowMilkyWay;
+        MagSlider.Value = s.StarMagLimit;
+        MagText.Text = s.StarMagLimit.ToString("0.0", CultureInfo.GetCultureInfo("sv-SE"));
+        MwSlider.Value = s.MilkyWayStrength;
         ChipConNames.IsChecked = s.ShowConstellationNames;
         ChipStarNames.IsChecked = s.ShowStarNames;
         ChipEcliptic.IsChecked = s.ShowEcliptic;
@@ -378,6 +381,22 @@ public partial class SkyView : UserControl
 
     private void UpdateWallpaperButton() =>
         WallpaperButtonText.Text = SkyScreens.WallpaperActive ? "Bakgrunden är på" : "Skrivbordsbakgrund";
+
+    private void MagSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (MagText is null) return;
+        AppSettings.Current.StarMagLimit = e.NewValue;
+        MagText.Text = e.NewValue.ToString("0.0", CultureInfo.GetCultureInfo("sv-SE"));
+        Sky?.InvalidateVisual();
+        AppSettings.Current.Save();
+    }
+
+    private void MwSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        AppSettings.Current.MilkyWayStrength = e.NewValue;
+        Sky?.InvalidateVisual();
+        AppSettings.Current.Save();
+    }
 
     private void Look_Click(object sender, RoutedEventArgs e)
     {

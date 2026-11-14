@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.13.0] – 2026-11-14
+
+- **Nytt**: välj själv hur svaga stjärnor som ska synas – reglaget *Stjärnor till mag* på Himlen nu och i helskärm. Ett lägre tal ger färre men tydligare stjärnor, ungefär som himlen från en stad; 6 är gränsen för blotta ögat under en mörk himmel. Valet gäller också i Flyg dit.
+- **Nytt**: reglaget *Vintergatan* styr hur starkt Vintergatan syns, från inte alls till fullt.
+- **Förbättrat**: standardläget visar stjärnor till magnitud 6 och en något svagare Vintergatan, så att himlen blir mindre grötig.
+
 ## [1.12.2] – 2026-11-14
 
 - **Förbättrat**: galaxerna i Flyg dit visar sina svaga yttre delar och spiralarmar tydligare, utan att kärnan blir en vit fläck – samma ljusskala (asinh) som astronomer använder för galaxbilder.

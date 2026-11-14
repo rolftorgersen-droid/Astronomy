@@ -261,12 +261,13 @@ public sealed class SkyCanvas : FrameworkElement
         {
             double fovLim = _fov <= 60 ? 6.2 : _fov >= 150 ? 5.2 : 5.2 + (150 - _fov) / 90;
             lim = Math.Min(lim, fovLim + _extraMag);
+            lim = Math.Min(lim, s.StarMagLimit);   // användarens eget val
         }
         LimitingMagnitude = lim;
         double zoomF = Math.Clamp(Math.Pow(90 / _fov, 0.3), 0.85, 1.9);
 
         // --- Vintergatan
-        if (s.ShowMilkyWay && _eyepiece is null) DrawMilkyWay(dc, bounds, sunAlt, s);
+        if (s.ShowMilkyWay && s.MilkyWayStrength > 0.01 && _eyepiece is null) DrawMilkyWay(dc, bounds, sunAlt, s);
 
         // --- Rutnät och ekliptika
         if (s.ShowAltAzGrid) DrawAltAzGrid(dc);
@@ -567,7 +568,7 @@ public sealed class SkyCanvas : FrameworkElement
         int w = (int)Math.Ceiling(bounds.Width / step), h = (int)Math.Ceiling(bounds.Height / step);
         bool below = s.ShowBelowHorizon;
         // Ritas bara om när vyn, tiden (per halvminut) eller ljuset ändrats.
-        string key = $"{_az:F3}|{_alt:F3}|{_fov:F3}|{w}|{h}|{_frame.Utc.Ticks / 300_000_000}|{darkness:F2}|{Night}|{below}|{_rightInset}";
+        string key = $"{_az:F3}|{_alt:F3}|{_fov:F3}|{w}|{h}|{_frame.Utc.Ticks / 300_000_000}|{darkness:F2}|{Night}|{below}|{_rightInset}|{s.MilkyWayStrength:F2}";
         if (key != _mwKey || _mwBmp is null)
         {
             var m = _frame.ToHorizonMatrix.Transposed; // horisont → J2000
@@ -583,7 +584,7 @@ public sealed class SkyCanvas : FrameworkElement
                 // Luften dämpar ljuset nära horisonten.
                 double light = hv.Z <= 0 ? 0.35 : Math.Pow(Math.Min(1, hv.Z * 2.5 + 0.08), 0.6);
                 return (m.Apply(hv), light);
-            }, 0.95 * darkness, Night, _mwBmp);
+            }, 1.15 * darkness * Math.Clamp(s.MilkyWayStrength, 0, 1), Night, _mwBmp);
             _mwKey = key;
         }
         if (_mwBmp is not null) dc.DrawImage(_mwBmp, new Rect(0, 0, w * step, h * step));
