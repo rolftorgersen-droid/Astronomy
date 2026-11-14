@@ -27,6 +27,7 @@ public static class SphereTextures
         "jupiter" => 0.37,  // Stora röda fläcken
         "mars" => 0.70,     // Syrtis Major och de mörka områdena
         "moon" => 0.5,      // framsidan
+        "earth" => 0.53,    // Europa och Afrika
         _ => 0.5,
     };
 
@@ -146,6 +147,15 @@ public static class SphereTextures
                     }
                 }
                 light = Math.Clamp(light, 0, 1.25);
+                if (id == "earth")
+                {
+                    // Atmosfären: haven och kontinenterna blir blåare och ljusare ut mot kanten, där vi ser genom mer luft.
+                    double haze = Math.Pow(1 - z, 2.2) * 0.75;
+                    double day = Math.Clamp(mu0 * 1.4 + 0.15, 0, 1);
+                    b = b * (1 - haze) + 255 * haze * day;
+                    g = g * (1 - haze) + 185 * haze * day;
+                    rr = rr * (1 - haze) + 110 * haze * day;
+                }
                 // Kantutjämning
                 double a = Math.Clamp((1 - Math.Sqrt(r2)) * half, 0, 1);
                 int k = (j * n + i) * 4;

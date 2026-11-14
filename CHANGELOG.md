@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.17.4] – 2026-11-14
+
+- **Rättat**: jorden ser ut som jorden – riktig karta med hav och kontinenter, ljus och skugga och en tunn blå atmosfär, i Kosmologi, Solsystemet 3D och Flyg dit. Solen i Kosmologi har också fått sin riktiga yta.
+
 ## [1.17.3] – 2026-11-14
 
 - **Rättat**: ingen mörk skarv i den beboeliga zonen där bandet går från bakom till framför stjärnan.

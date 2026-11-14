@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using Astronomy.Astro;
 
 namespace Astronomy.Controls;
 
@@ -120,14 +121,29 @@ public sealed class ScaleCanvas : CosmosCanvasBase
             switch (lm.Name)
             {
                 case "Jorden":
-                    var eg = new RadialGradientBrush(Color.FromRgb(120, 180, 255), Color.FromRgb(30, 80, 170)) { GradientOrigin = new Point(0.35, 0.35) };
-                    eg.Freeze();
-                    dc.DrawEllipse(eg, null, c, r, r);
+                    // Riktig jordkarta på ett klot: polen lutar mot oss så att Europa syns, solen från vänster.
+                    double tiltE = 25 * AstroMath.Deg;
+                    var poleE = new Vec3(0, Math.Cos(tiltE), Math.Sin(tiltE));
+                    var sunE = new Vec3(-0.75, 0.25, 0.6).Normalized();
+                    if (SphereTextures.DrawPlanet(dc, "earth", c, r, new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1), poleE, sunE, false))
+                    {
+                        if (r > 6) PlanetRenderer.EarthGlow(dc, c, r);
+                    }
+                    else
+                    {
+                        var eg = new RadialGradientBrush(Color.FromRgb(120, 180, 255), Color.FromRgb(30, 80, 170)) { GradientOrigin = new Point(0.35, 0.35) };
+                        eg.Freeze();
+                        dc.DrawEllipse(eg, null, c, r, r);
+                    }
                     break;
                 case "Solen":
-                    var sg = new RadialGradientBrush(Color.FromRgb(255, 250, 220), Color.FromRgb(255, 190, 70));
-                    sg.Freeze();
-                    dc.DrawEllipse(sg, null, new Point(c.X + (_log < 9.6 ? b.Width * 0.3 : 0), c.Y), r, r);
+                    var sunC = new Point(c.X + (_log < 9.6 ? b.Width * 0.3 : 0), c.Y);
+                    if (!SphereTextures.DrawStar(dc, sunC, r, Color.FromRgb(255, 226, 170), 1.0, 1, sunColors: true))
+                    {
+                        var sg = new RadialGradientBrush(Color.FromRgb(255, 250, 220), Color.FromRgb(255, 190, 70));
+                        sg.Freeze();
+                        dc.DrawEllipse(sg, null, sunC, r, r);
+                    }
                     break;
                 case "Vintergatan":
                     var mw = new RadialGradientBrush(A(Color.FromRgb(255, 240, 200), 0.55 * fade), A(Color.FromRgb(140, 160, 230), 0));

@@ -63,6 +63,7 @@ public static class PlanetRenderer
         // --- Riktig ytkarta på ett klot, när den finns och planeten är tillräckligt stor
         if (pr >= 4 && SphereTextures.DrawPlanet(dc, b.Id, p, pr, camRight, camUp, toCam, pole, toSun, ringShadow: b.Id == "saturn"))
         {
+            if (b.Id == "earth" && pr > 6) EarthGlow(dc, p, pr);
             if (ringed) DrawRings(dc, b.Id, center, radius, pole, toSun, project, back: false, p);
             return;
         }
@@ -130,6 +131,17 @@ public static class PlanetRenderer
 
         // --- Ringarna framför planeten
         if (ringed) DrawRings(dc, b.Id, center, radius, pole, toSun, project, back: false, p);
+    }
+
+    /// <summary>Jordens tunna blå atmosfär som ett sken precis utanför kanten.</summary>
+    public static void EarthGlow(DrawingContext dc, Point p, double pr)
+    {
+        var halo = new RadialGradientBrush { RadiusX = 0.5, RadiusY = 0.5 };
+        halo.GradientStops.Add(new GradientStop(Color.FromArgb(0, 120, 180, 255), 0.90));
+        halo.GradientStops.Add(new GradientStop(Color.FromArgb(110, 120, 180, 255), 0.925));
+        halo.GradientStops.Add(new GradientStop(Color.FromArgb(0, 120, 180, 255), 1));
+        halo.Freeze();
+        dc.DrawEllipse(halo, null, p, pr * 1.08, pr * 1.08);
     }
 
     /// <summary>
