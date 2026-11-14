@@ -86,7 +86,7 @@ public static class ObjectInfoBuilder
         else
             info.Facts.Add(("Avstånd", "okänt"));
         if (s.Spect.Length > 0)
-            info.Facts.Add(("Spektraltyp", s.Spect + (StarPhysiclumClassShort(lumCls) is { Length: > 0 } ls ? $" – {ls}" : "")));
+            info.Facts.Add(("Spektraltyp", s.Spect + (StarPhysics.LumClassShort(lumCls) is { Length: > 0 } ls ? $" – {ls}" : "")));
         if (!double.IsNaN(temp)) info.Facts.Add(("Yttemperatur", $"≈ {N(Math.Round(temp / 50) * 50, 0)} K"));
         if (!double.IsNaN(lum) && s.DistPc > 0) info.Facts.Add(("Utstrålning", $"{FormatFactor(lum)} × solens"));
         double radius = StarPhysics.RadiusSolar(lum, temp);
@@ -99,7 +99,7 @@ public static class ObjectInfoBuilder
                 ly < 2000 ? $"omkring år {year - (int)Math.Round(ly)}" : $"för ungefär {Big(Math.Round(ly / 100) * 100)} år sedan"));
         }
 
-        info.Description = string.Join(" ", new[] { StarPhysics.ClassDescription(cls), StarPhysiclumClassDescription(lumCls) }
+        info.Description = string.Join(" ", new[] { StarPhysics.ClassDescription(cls), StarPhysics.LumClassDescription(lumCls) }
             .Where(x => x.Length > 0));
 
         // --- Fördjupning
