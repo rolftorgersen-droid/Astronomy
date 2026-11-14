@@ -263,6 +263,7 @@ public sealed class SkyScreenWindow : Window
         if (sel is null || _frame is null)
         {
             _infoCard.Visibility = Visibility.Collapsed;
+            _sky.RightInset = 0;
             return;
         }
 
@@ -306,6 +307,8 @@ public sealed class SkyScreenWindow : Window
         InfoRenderer.Render(_infoHost, info, _deepExpanded, v => _deepExpanded = v, buttons);
         _shownSelection = sel;
         _infoCard.Visibility = Visibility.Visible;
+        // Mitten av himlen är mitten av den fria ytan bredvid panelen – där hamnar det objekt man följer.
+        _sky.RightInset = _infoCard.Width + _infoCard.Margin.Right;
         scroll.UpdateLayout();
         scroll.ScrollToVerticalOffset(offset);
     }

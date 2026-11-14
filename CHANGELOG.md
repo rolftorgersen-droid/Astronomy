@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.5.1] – 2026-11-14
+
+- **Rättat**: objektet man följer i helskärm hamnade till vänster om mitten, eftersom informationspanelen täcker högra delen av skärmen. Nu ligger himlens mitt mitt i den fria ytan bredvid panelen, så objektet står centrerat hela tiden. När panelen stängs flyttas mitten tillbaka.
+
 ## [1.5.0] – 2026-11-14
 
 - **Nytt**: *Följ* i helskärm. Markera ett objekt och tryck *Följ* i panelen, så hålls det i mitten medan himlen vrider sig – särskilt snyggt när tiden går snabbare. Dra i himlen eller tryck Esc för att släppa; zooma går bra utan att följningen avbryts.

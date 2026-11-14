@@ -54,6 +54,10 @@ public sealed class SkyCanvas : FrameworkElement
 
     public event Action<SkySelection?>? SelectionChanged;
     public event Action? ViewChanged;
+
+    /// <summary>Bredd (bildpunkter) som täcks av en panel till höger; synfältets mitt flyttas till den fria ytan.</summary>
+    public double RightInset { get => _rightInset; set { _rightInset = Math.Max(0, value); InvalidateVisual(); } }
+    private double _rightInset;
     /// <summary>Användaren drog i himlen med musen (inte zoom eller LookAt).</summary>
     public event Action? Panned;
 
@@ -118,7 +122,7 @@ public sealed class SkyCanvas : FrameworkElement
         _r = new Vec3(0, 0, 1).Cross(_f).Normalized();
         _u = _f.Cross(_r);
         double w = Math.Max(1, ActualWidth);
-        _cx = ActualWidth / 2;
+        _cx = Math.Max(1, ActualWidth - _rightInset) / 2;
         _cy = ActualHeight / 2;
         _scale = (w / 2) / (2 * Math.Tan(_fov * AstroMath.Deg / 4));
     }
