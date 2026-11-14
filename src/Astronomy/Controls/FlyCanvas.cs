@@ -554,7 +554,9 @@ public sealed class FlyCanvas : FrameworkElement
             ProjectWorld(star + e1 * (hzOut * auLy), out var po, out _);
             ProjectWorld(star + e1 * (hzIn * auLy), out var pi, out _);
             double w = Math.Max(2, Math.Abs((po - sp).Length - (pi - sp).Length));
-            dc.DrawGeometry(null, GetPen(A(Color.FromRgb(52, 211, 153), 0.18 * fade), w), mid);
+            var hzPen = new Pen(new SolidColorBrush(A(Color.FromRgb(52, 211, 153), 0.16 * fade)), w) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Round };
+            hzPen.Freeze();
+            dc.DrawGeometry(null, hzPen, mid);
         }
 
         foreach (var p in _t.ExoPlanets)

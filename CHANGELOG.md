@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.17.1] – 2026-11-14
+
+- **Rättat**: den beboeliga zonen i exoplanetsystemen hade runda klumpar i kanterna där bandet delas framför och bakom stjärnan.
+
 ## [1.17.0] – 2026-11-14
 
 - **Nytt**: flyg till exoplanetsystem. Välj en planet på *Exoplaneter* och tryck *Flyg till …* – väl framme kretsar planeterna runt sin stjärna (en sekund är ett dygn), med den beboeliga zonen i grönt. TRAPPIST-1 med sina sju jordstora planeter, Kepler-90 med åtta och tusentals andra.
