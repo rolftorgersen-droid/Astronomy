@@ -321,8 +321,8 @@ public sealed class DsoModel
         // asinh-skala (som astronomer använder för galaxbilder): de svaga utkanterna syns utan att kärnan blir en vit fläck.
         double refv = Math.Max(1e-9, ref99 / 3);
         const double soft = 10;
-        double norm = 1 / Math.Log(soft + Math.Sqrt(soft * soft + 1));
-        double Map(double x) { double y = x / refv * soft; return Math.Clamp(Math.Log(y + Math.Sqrt(y * y + 1)) * norm, 0, 1); }
+        double asNorm = 1 / Math.Log(soft + Math.Sqrt(soft * soft + 1));
+        double Map(double x) { double y = x / refv * soft; return Math.Clamp(Math.Log(y + Math.Sqrt(y * y + 1)) * asNorm, 0, 1); }
         double expo = 1 / refv;
 
         _bmp = _bmp is not null && _bmp.PixelWidth == w && _bmp.PixelHeight == h ? _bmp : new WriteableBitmap(w, h, 96, 96, PixelFormats.Pbgra32, null);
