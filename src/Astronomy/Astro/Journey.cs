@@ -20,6 +20,8 @@ public sealed class JourneyTarget
     /// <summary>Stjärnans (eller solens) absoluta magnitud, för hur ljus den blir på vägen.</summary>
     public double AbsMag { get; init; } = double.NaN;
     public double Temperature { get; init; } = double.NaN;
+    /// <summary>Stjärnans radie i solradier (NaN för annat än stjärnor).</summary>
+    public double RadiusSolar { get; init; } = double.NaN;
     public string Description { get; init; } = "";
     public List<(string Label, string Value)> Facts { get; init; } = [];
 
@@ -52,7 +54,7 @@ public static class Journey
             return new JourneyTarget
             {
                 Name = s.DisplayName, Dir = s.Dir, DistanceLy = s.DistLy, RadiusLy = rSolar * 695_700 / KmPerLy,
-                Color = StarPhysics.ColorFromTemperature(temp), Star = s, AbsMag = absMag, Temperature = temp,
+                Color = StarPhysics.ColorFromTemperature(temp), Star = s, AbsMag = absMag, Temperature = temp, RadiusSolar = rSolar,
                 Description = desc, Facts = facts,
             };
         }
@@ -74,6 +76,7 @@ public static class Journey
             {
                 Name = bi.Name, Dir = b.Geo.Normalized(), DistanceLy = b.DistanceKm / KmPerLy, RadiusLy = bi.RadiusKm / KmPerLy,
                 Color = bi.Color, Body = b, AbsMag = sun ? 4.83 : double.NaN, Temperature = sun ? 5772 : double.NaN,
+                RadiusSolar = sun ? 1 : double.NaN,
                 Description = desc, Facts = facts,
             };
         }
@@ -159,6 +162,57 @@ public static class Journey
                $"    γ = 1 / √(1 − v²/c²) = 1 / √(1 − 0,99²) ≈ {gamma.ToString("0.0", Sv)}\n" +
                $"    tid ombord = tid på jorden / γ = {Years(earthYears)} / {gamma.ToString("0.0", Sv)} ≈ {Years(shipYears)}";
     }
+
+    /// <summary>Vilken sorts stjärna det är, efter yttemperatur och storlek.</summary>
+    public static string StarType(double tempK, double rSolar)
+    {
+        if (double.IsNaN(rSolar) || double.IsNaN(tempK)) return "stjärna";
+        if (rSolar < 0.05) return "vit dvärg";
+        if (rSolar > 100 && tempK < 4500) return "röd superjätte";
+        if (rSolar > 30 && tempK > 9000) return "blå superjätte";
+        if (rSolar > 30) return "superjätte";
+        if (rSolar > 8 && tempK < 5500) return tempK < 4000 ? "röd jätte" : "orange jätte";
+        if (rSolar > 4) return tempK > 9000 ? "blåvit jättestjärna" : "jättestjärna";
+        return tempK switch
+        {
+            > 10000 => "het blåvit stjärna",
+            > 7500 => "vit stjärna",
+            > 6000 => "gulvit stjärna",
+            > 5200 => "gul dvärg – som solen",
+            > 3900 => "orange dvärg",
+            _ => "röd dvärg",
+        };
+    }
+
+    /// <summary>Hur stor stjärnan är jämfört med solen och planetbanorna.</summary>
+    public static string SizeComparison(JourneyTarget t)
+    {
+        double r = t.RadiusSolar;
+        if (double.IsNaN(r)) return "";
+        string name = t.Name;
+        string kind = StarType(t.Temperature, r);
+        string head = $"{name} är en {kind} med yttemperaturen {(Math.Round(t.Temperature / 100) * 100).ToString("N0", Sv)} K (solen: 5 800 K). ";
+        if (Math.Abs(r - 1) < 0.05) return head + "Radien är densamma som solens, 696 000 km.";
+        double au = r * 695_700 / KmPerAu;
+        string size = r >= 1.5
+            ? $"Radien är ungefär {Fmt(r)} gånger solens – {Fmt(r * r * r)} solar skulle få plats inuti."
+            : $"Radien är {Fmt(r)} gånger solens.";
+        (string Planet, double Au)[] orbits = [("Merkurius", 0.39), ("Venus", 0.72), ("jordens", 1.0), ("Mars", 1.52), ("asteroidbältet", 2.7), ("Jupiters", 5.2), ("Saturnus", 9.5)];
+        var passed = orbits.LastOrDefault(o => au > o.Au);
+        string orbit = passed.Planet is null ? ""
+            : passed.Planet == "asteroidbältet"
+                ? " Om den låg där solen är skulle ytan nå ut i asteroidbältet."
+                : $" Om den låg där solen är skulle ytan nå ut förbi {passed.Planet}{(passed.Planet.EndsWith('s') ? "" : "s")} bana.";
+        return head + size + orbit;
+    }
+
+    private static string Fmt(double v) => v switch
+    {
+        < 10 => v.ToString("0.#", Sv),
+        < 1e6 => Round(v).ToString("N0", Sv),
+        < 1e9 => $"{(v / 1e6).ToString("0.#", Sv)} miljoner",
+        _ => $"{(v / 1e9).ToString("0.#", Sv)} miljarder",
+    };
 
     /// <summary>Ljuset vi ser i kväll – när lämnade det objektet?</summary>
     public static string LightFact(JourneyTarget t)

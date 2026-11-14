@@ -256,33 +256,80 @@ public sealed class FlyCanvas : FrameworkElement
         else
         {
             double mag = (double.IsNaN(_t.AbsMag) ? 0 : _t.AbsMag) + 5 * Math.Log10(td / LyPerPc) - 5;
-            DrawStarDisk(dc, tp, tpr, _t.Temperature, mag);
+            DrawStarDisk(dc, tp, tpr, _t.Temperature, mag, _t.RadiusSolar, _t.Star?.Hip ?? 7);
+            if (_u > 0.97) DrawSunScale(dc, tp, tpr, _t.RadiusSolar);
         }
     }
 
-    /// <summary>En stjärna sedd på nära håll: en skiva med randmörkning och ett sken runt omkring.</summary>
-    private void DrawStarDisk(DrawingContext dc, Point p, double pr, double temp, double mag)
+    /// <summary>
+    /// En stjärna sedd på nära håll, med sin egen färg och yta: heta stjärnor blåvita, solen gul,
+    /// röda jättar djupt orangeröda med några få jättelika konvektionsceller. Kanten är mörkare och rödare
+    /// (randmörkning – där ser vi bara de yttre, svalare lagren).
+    /// </summary>
+    private void DrawStarDisk(DrawingContext dc, Point p, double pr, double temp, double mag, double rSolar = double.NaN, int seed = 1)
     {
-        var col = StarPhysics.ColorFromTemperature(double.IsNaN(temp) ? 6000 : temp);
+        if (double.IsNaN(temp)) temp = 6000;
+        var col = StarPhysics.ColorFromTemperature(temp, 0.08);       // ytans egen färg
+        var light = StarPhysics.ColorFromTemperature(temp, 0.35);     // skenet runt omkring
+        var cool = StarPhysics.ColorFromTemperature(temp * 0.8, 0.0); // kanten är svalare
         double point = Math.Clamp(0.55 + 0.5 * (6.8 - mag), 1.2, 9);
-        double glow = Math.Max(point * 4, pr * 2.6) + Math.Clamp(-mag, 0, 30) * 6;
+        double glow = Math.Max(point * 4, pr * 2.4) + Math.Clamp(-mag, 0, 30) * 5;
         var gb = new RadialGradientBrush();
-        gb.GradientStops.Add(new GradientStop(A(col, 0.75), 0));
-        gb.GradientStops.Add(new GradientStop(A(col, 0.25), 0.25));
-        gb.GradientStops.Add(new GradientStop(A(col, 0), 1));
+        gb.GradientStops.Add(new GradientStop(A(light, 0.7), 0));
+        gb.GradientStops.Add(new GradientStop(A(light, 0.22), 0.3));
+        gb.GradientStops.Add(new GradientStop(A(light, 0), 1));
         gb.Freeze();
         dc.DrawEllipse(gb, null, p, glow, glow);
-        if (pr > 2)
+        if (pr <= 2)
         {
-            // Randmörkning: skivan är ljusast i mitten, eftersom vi ser djupare och varmare lager där.
-            var disk = new RadialGradientBrush();
-            disk.GradientStops.Add(new GradientStop(Colors.White, 0));
-            disk.GradientStops.Add(new GradientStop(Lerp(Colors.White, col, 0.6), 0.6));
-            disk.GradientStops.Add(new GradientStop(Lerp(col, Colors.Black, 0.25), 1));
-            disk.Freeze();
-            dc.DrawEllipse(disk, null, p, pr, pr);
+            dc.DrawEllipse(GetBrush(light), null, p, point, point);
+            return;
         }
-        else dc.DrawEllipse(GetBrush(Lerp(Colors.White, col, 0.4)), null, p, point, point);
+
+        bool hot = temp > 9000;
+        var disk = new RadialGradientBrush();
+        disk.GradientStops.Add(new GradientStop(Lerp(col, Colors.White, hot ? 0.55 : temp > 5000 ? 0.4 : 0.15), 0));
+        disk.GradientStops.Add(new GradientStop(col, 0.55));
+        disk.GradientStops.Add(new GradientStop(Lerp(cool, Colors.Black, hot ? 0.15 : 0.45), 1));
+        disk.Freeze();
+        dc.DrawEllipse(disk, null, p, pr, pr);
+
+        // Ytan: konvektionsceller. Ju större och svalare stjärna, desto färre och större celler.
+        if (pr > 25 && !hot)
+        {
+            int cells; double size, contrast;
+            if (rSolar > 100) { cells = 14; size = 0.42; contrast = 0.32; }      // superjätte: några få jätteceller
+            else if (rSolar > 8) { cells = 30; size = 0.25; contrast = 0.22; }   // jätte
+            else { cells = (int)Math.Clamp(pr * 1.2, 60, 400); size = Math.Max(0.02, 3.5 / pr); contrast = 0.12; } // solen: fin granulering
+            var rnd = new Random(seed);
+            dc.PushClip(new EllipseGeometry(p, pr, pr));
+            for (int i = 0; i < cells; i++)
+            {
+                double t = rnd.NextDouble() * 2 * Math.PI, rr = Math.Sqrt(rnd.NextDouble()) * 0.95;
+                double cs = size * (0.6 + rnd.NextDouble() * 0.8) * pr;
+                bool bright = rnd.NextDouble() < 0.5;
+                var c = bright ? Lerp(col, Colors.White, 0.35) : Lerp(cool, Colors.Black, 0.35);
+                var cb = new RadialGradientBrush(A(c, contrast * (1 - 0.5 * rr)), A(c, 0));
+                cb.Freeze();
+                dc.DrawEllipse(cb, null, new Point(p.X + rr * pr * Math.Cos(t), p.Y + rr * pr * Math.Sin(t)), cs, cs);
+            }
+            dc.Pop();
+        }
+    }
+
+    /// <summary>Solen i samma skala bredvid målet, så att storleken går att jämföra.</summary>
+    private void DrawSunScale(DrawingContext dc, Point p, double pr, double rSolar)
+    {
+        if (double.IsNaN(rSolar) || rSolar <= 0 || Math.Abs(rSolar - 1) < 0.05 || pr < 20) return;
+        double sr = pr / rSolar;
+        var at = new Point(p.X + pr + Math.Max(40, sr * 2.5), p.Y + pr * 0.6);
+        if (sr > pr * 3) return; // pyttestjärnor: jämförelsen ryms inte
+        var sun = StarPhysics.ColorFromTemperature(5772, 0.1);
+        dc.DrawEllipse(GetBrush(sun), GetPen(A(Colors.White, 0.6), 1), at, Math.Max(1.5, sr), Math.Max(1.5, sr));
+        var ft = new FormattedText(sr < 1.5 ? "Solen i samma skala (pricken)" : "Solen i samma skala",
+            System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface("Segoe UI"), 13, GetBrush(Color.FromRgb(220, 228, 245)), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(ft, new Point(at.X - ft.Width / 2, at.Y + Math.Max(1.5, sr) + 6));
     }
 
     /// <summary>En planet eller måne: belyst från solens håll.</summary>

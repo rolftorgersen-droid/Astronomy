@@ -17,7 +17,10 @@ public static partial class StarPhysics
     }
 
     /// <summary>Ungefärlig färg för en svartkropp med temperaturen T (K), som ögat uppfattar den.</summary>
-    public static Color ColorFromTemperature(double t)
+    public static Color ColorFromTemperature(double t) => ColorFromTemperature(t, 0.45);
+
+    /// <summary>Svartkroppsfärg blandad med en andel vitt (0 = full färg, som en stjärnyta på nära håll).</summary>
+    public static Color ColorFromTemperature(double t, double white)
     {
         if (double.IsNaN(t)) return Colors.White;
         double k = Math.Clamp(t, 1000, 40000) / 100.0;
@@ -35,7 +38,7 @@ public static partial class StarPhysics
             b = 255;
         }
         // Stjärnor ser blekare ut än svartkroppsfärgen – blanda med vitt så att färgen blir lagom.
-        static byte Mix(double c) => (byte)Math.Clamp(c * 0.55 + 255 * 0.45, 0, 255);
+        byte Mix(double c) => (byte)Math.Clamp(c * (1 - white) + 255 * white, 0, 255);
         return Color.FromRgb(Mix(r), Mix(g), Mix(b));
     }
 

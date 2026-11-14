@@ -88,7 +88,8 @@ public sealed class FlyWindow : Window
         host.Children.Add(new TextBlock { Text = $"Resa till {_target.Name}", FontSize = 22, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         host.Children.Add(new TextBlock
         {
-            Text = $"Avstånd från jorden: {Journey.Distance(_target.DistanceLy)}", Style = Res("Muted"), Margin = new Thickness(0, 4, 0, 0),
+            Text = (_target.Star is not null ? char.ToUpper(Journey.StarType(_target.Temperature, _target.RadiusSolar)[0]) + Journey.StarType(_target.Temperature, _target.RadiusSolar)[1..] + " · " : "")
+                   + $"Avstånd från jorden: {Journey.Distance(_target.DistanceLy)}", Style = Res("Muted"), Margin = new Thickness(0, 4, 0, 0),
             TextWrapping = TextWrapping.Wrap,
         });
 
@@ -122,6 +123,9 @@ public sealed class FlyWindow : Window
 
         // Visas när vi är framme
         _arrival.Children.Add(new TextBlock { Text = "FRAMME", Style = Res("Label"), Margin = new Thickness(0, 18, 0, 6) });
+        var size = Journey.SizeComparison(_target);
+        if (size.Length > 0)
+            _arrival.Children.Add(new TextBlock { Text = size, TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10) });
         if (_target.Description.Length > 0)
             _arrival.Children.Add(new TextBlock { Text = _target.Description, TextWrapping = TextWrapping.Wrap, FontSize = 13, LineHeight = 19 });
         if (_target.Facts.Count > 0)

@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.6.1] – 2026-11-14
+
+- **Rättat**: stjärnorna man flög till såg nästan likadana ut – blekt gulvita. Nu har ytan stjärnans egen färg efter temperaturen: Betelgeuse är djupt orangeröd, Rigel och Spica blåvita och solen gul.
+- **Nytt**: stjärnans yta har konvektionsceller som passar stjärnan: röda superjättar som Betelgeuse har några få jättelika celler, jättar färre och större än solen, som har fin granulering. Kanten är mörkare och rödare, eftersom vi där bara ser de svalare yttre lagren.
+- **Nytt**: väl framme visas solen i samma skala bredvid stjärnan, och panelen berättar vilken sorts stjärna det är (röd superjätte, gul dvärg …), hur många solar som skulle rymmas i den och hur långt ut ytan skulle nå om den låg där solen är – Betelgeuse förbi Mars eller längre.
+
 ## [1.6.0] – 2026-11-14
 
 - **Nytt**: *Flyg dit* – res till en stjärna, nebulosa, galax, planet, månen eller solen på några sekunder. Stjärnorna ligger på sina verkliga avstånd, så de närmaste sveper förbi, stjärnbilderna förvrids och målet växer från en prick till en skiva med rätt färg och storlek.
