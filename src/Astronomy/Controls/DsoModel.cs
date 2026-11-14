@@ -99,8 +99,8 @@ public sealed class DsoModel
         int arms = m is 51 or 81 or 101 or 74 or 83 ? 2 : 2;
         double pitch = 19 * AstroMath.Deg, k = 1 / Math.Tan(pitch);
         // Ljus central utbuktning av gamla stjärnor
-        for (int i = 0; i < 4500; i++)
-            Add(l, Gauss(r) * 0.11, Gauss(r) * 0.11, Gauss(r) * 0.07, old, 1.6, 0.025);
+        for (int i = 0; i < 3000; i++)
+            Add(l, Gauss(r) * 0.1, Gauss(r) * 0.1, Gauss(r) * 0.07, old, 0.7, 0.025);
         // Skivan: exponentiellt avtagande, stjärnorna samlade i spiralarmar
         for (int i = 0; i < 16000; i++)
         {
@@ -110,7 +110,7 @@ public sealed class DsoModel
             bool inArm = r.NextDouble() < 0.5;
             double a = inArm ? theta + Gauss(r) * (0.16 + 0.12 * rr) : r.NextDouble() * 2 * Math.PI;
             var c = inArm ? (r.NextDouble() < 0.6 ? young : old) : old;
-            Add(l, rr * Math.Cos(a), rr * Math.Sin(a), Gauss(r) * 0.018, c, inArm ? 1.0 : 0.6, 0.02);
+            Add(l, rr * Math.Cos(a), rr * Math.Sin(a), Gauss(r) * 0.018, c, inArm ? 1.2 : 0.8, 0.025);
         }
         // Stjärnbildningsområden längs armarna
         for (int i = 0; i < 260; i++)
@@ -318,7 +318,12 @@ public sealed class DsoModel
         if (lum.Count == 0) return;
         lum.Sort();
         double ref99 = lum[Math.Min(lum.Count - 1, (int)(lum.Count * 0.995))];
-        double expo = 2.2 / Math.Max(1e-9, ref99 / 3);
+        // asinh-skala (som astronomer använder för galaxbilder): de svaga utkanterna syns utan att kärnan blir en vit fläck.
+        double refv = Math.Max(1e-9, ref99 / 3);
+        const double soft = 10;
+        double norm = 1 / Math.Log(soft + Math.Sqrt(soft * soft + 1));
+        double Map(double x) { double y = x / refv * soft; return Math.Clamp(Math.Log(y + Math.Sqrt(y * y + 1)) * norm, 0, 1); }
+        double expo = 1 / refv;
 
         _bmp = _bmp is not null && _bmp.PixelWidth == w && _bmp.PixelHeight == h ? _bmp : new WriteableBitmap(w, h, 96, 96, PixelFormats.Pbgra32, null);
         var buf = new byte[w * h * 4];
@@ -328,7 +333,7 @@ public sealed class DsoModel
             {
                 int o = y * w + x;
                 double t = Math.Exp(-_dust[o] * expo * 0.35);   // stoftet skymmer ljuset bakom
-                double R = 1 - Math.Exp(-_acc[o * 3] * expo * t), G = 1 - Math.Exp(-_acc[o * 3 + 1] * expo * t), B = 1 - Math.Exp(-_acc[o * 3 + 2] * expo * t);
+                double R = Map(_acc[o * 3] * t), G = Map(_acc[o * 3 + 1] * t), B = Map(_acc[o * 3 + 2] * t);
                 double a = Math.Max(R, Math.Max(G, B));
                 // Stoftet syns också som mörka band mot det som finns bakom objektet.
                 double dark = 1 - t;

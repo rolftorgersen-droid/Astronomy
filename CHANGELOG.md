@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.12.2] – 2026-11-14
+
+- **Förbättrat**: galaxerna i Flyg dit visar sina svaga yttre delar och spiralarmar tydligare, utan att kärnan blir en vit fläck – samma ljusskala (asinh) som astronomer använder för galaxbilder.
+
 ## [1.12.1] – 2026-11-14
 
 - **Förbättrat**: solen har sin gulorange yta när man flyger dit och i Solsystemet 3D (den såg grå ut).
