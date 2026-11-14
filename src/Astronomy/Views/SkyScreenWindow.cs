@@ -28,6 +28,10 @@ public sealed class SkyScreenWindow : Window
     private readonly TextBlock _clock = new();
     private readonly TextBlock _hint = new();
     private readonly DispatcherTimer _timer;
+    private readonly System.Diagnostics.Stopwatch _clockWatch = new();
+    private DateTime _startUtc = DateTime.UtcNow;
+    private double _rate = 1;
+    private readonly List<System.Windows.Controls.Primitives.ToggleButton> _speedChips = [];
     private readonly ScreenInfo _screen;
     private readonly Border _infoCard = new();
     private readonly StackPanel _infoHost = new();
@@ -61,6 +65,14 @@ public sealed class SkyScreenWindow : Window
         _sky.ViewAlt = alt;
         _sky.Fov = fov;
         _sky.AlwaysNight = AppSettings.Current.ScreenAlwaysNight;
+        _sky.Twinkle = !wallpaper && AppSettings.Current.ScreenTwinkle;
+        // Helskärmen startar på tiden från Himlen nu och går sedan vidare av sig själv.
+        if (!wallpaper && SkyScreens.AppClock?.Invoke() is { } start)
+        {
+            _startUtc = start.Utc;
+            _rate = start.Rate;
+        }
+        _clockWatch.Start();
         // En stor skärm har plats för fler stjärnor: upp till en knapp magnitud till på en 4K-skärm.
         _sky.ExtraMagnitude = Math.Clamp(Math.Log2(screen.Bounds.Width / 1280.0) * 0.6, 0, 0.9);
         if (wallpaper) _sky.IsHitTestVisible = false;
@@ -96,8 +108,8 @@ public sealed class SkyScreenWindow : Window
         Content = grid;
 
         // Bakgrunden ritas om var 20:e sekund (himlen vrider sig 0,08° på den tiden) för att spara ström.
-        // Helskärm följer tiden på Himlen nu (även när tiden spelas upp snabbare) och uppdateras fyra gånger i sekunden.
-        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = wallpaper ? TimeSpan.FromSeconds(20) : TimeSpan.FromMilliseconds(250) };
+        // Helskärmen uppdateras tio gånger i sekunden, så att tiden och tindrandet rör sig mjukt.
+        _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = wallpaper ? TimeSpan.FromSeconds(20) : TimeSpan.FromMilliseconds(100) };
         _timer.Tick += (_, _) => Recompute();
 
         SourceInitialized += (_, _) =>
@@ -142,6 +154,29 @@ public sealed class SkyScreenWindow : Window
 
     // ---------------------------------------------------------------- Verktygsrad
 
+    private DateTime CurrentUtc()
+    {
+        try { return _startUtc.AddSeconds(_clockWatch.Elapsed.TotalSeconds * _rate); }
+        catch (ArgumentOutOfRangeException) { return DateTime.UtcNow; }
+    }
+
+    private static readonly (string Name, double Rate)[] Speeds =
+        [("Realtid", 1), ("1 min/s", 60), ("10 min/s", 600), ("1 h/s", 3600)];
+
+    private static string SpeedName(double rate) =>
+        Speeds.FirstOrDefault(s => s.Rate == rate).Name ?? $"×{rate.ToString("0", Sv)}";
+
+    /// <summary>Byter hastighet utan att himlen hoppar: räknar från tiden som visas nu.</summary>
+    private void SetRate(double rate, DateTime? from = null)
+    {
+        _startUtc = from ?? CurrentUtc();
+        _rate = rate;
+        _clockWatch.Restart();
+        for (int i = 0; i < Speeds.Length; i++) _speedChips[i].IsChecked = Speeds[i].Rate == rate;
+        Recompute();
+        _sky.Focus();
+    }
+
     private UIElement BuildToolbar()
     {
         var bar = new StackPanel
@@ -163,6 +198,40 @@ public sealed class SkyScreenWindow : Window
             _sky.Focus();
         };
         bar.Children.Add(dark);
+        var twinkle = new System.Windows.Controls.Primitives.ToggleButton
+        {
+            Content = "Tindrande stjärnor", Style = (Style)Application.Current.FindResource("ChipToggle"),
+            IsChecked = _sky.Twinkle, Margin = new Thickness(0, 0, 18, 0),
+            ToolTip = "Luftens turbulens får stjärnorna att fladdra – mest nära horisonten, där vi ser genom mest luft.",
+        };
+        twinkle.Click += (_, _) =>
+        {
+            _sky.Twinkle = twinkle.IsChecked == true;
+            AppSettings.Current.ScreenTwinkle = _sky.Twinkle;
+            AppSettings.Current.Save();
+            _sky.Focus();
+        };
+        bar.Children.Add(twinkle);
+
+        foreach (var (name, rate) in Speeds)
+        {
+            var chip = new System.Windows.Controls.Primitives.ToggleButton
+            {
+                Content = name, Style = (Style)Application.Current.FindResource("ChipToggle"),
+                IsChecked = rate == _rate, Margin = new Thickness(0, 0, 4, 0),
+                ToolTip = rate == 1 ? "Himlen vrider sig i verklig takt (ett varv per dygn)" : $"Tiden går {name}",
+            };
+            chip.Click += (_, _) => SetRate(rate);
+            _speedChips.Add(chip);
+            bar.Children.Add(chip);
+        }
+        var now = new Button
+        {
+            Content = "Nu", Style = (Style)Application.Current.FindResource("ToolButton"), Margin = new Thickness(4, 0, 18, 0),
+            ToolTip = "Tillbaka till klockan i datorn",
+        };
+        now.Click += (_, _) => SetRate(1, DateTime.UtcNow);
+        bar.Children.Add(now);
         var exit = new Button { Content = "Avsluta helskärm", Style = (Style)Application.Current.FindResource("ToolButton") };
         exit.Click += (_, _) => SkyScreens.CloseFullscreen();
         bar.Children.Add(exit);
@@ -242,12 +311,16 @@ public sealed class SkyScreenWindow : Window
         try
         {
             var city = Cities.Find(AppSettings.Current.City);
-            var utc = IsWallpaper ? DateTime.UtcNow : SkyScreens.AppTime?.Invoke() ?? DateTime.UtcNow;
+            var utc = IsWallpaper ? DateTime.UtcNow : CurrentUtc();
+            _sky.TwinkleTime = _clockWatch.Elapsed.TotalSeconds;
             var frame = new SkyFrame(utc, city.Lat, city.Lon);
             var bodies = SolarSystem.Compute(frame.T);
             _city = city; _frame = frame; _bodies = bodies;
             _sky.Update(frame, bodies);
-            _clock.Text = $"{city.Name} · {frame.Local.ToString("dddd d MMMM HH:mm", Sv)}";
+            string speed = _rate == 1 ? "" : " · " + SpeedName(_rate);
+            _clock.Text = IsWallpaper
+                ? $"{city.Name} · {frame.Local.ToString("dddd d MMMM HH:mm", Sv)}"
+                : $"{city.Name} · {frame.Local.ToString("dddd d MMMM yyyy HH:mm:ss", Sv)}{speed}";
             // Läget (höjd, riktning …) ändras med tiden – panelen byggs om var 15:e sekund.
             if (!IsWallpaper && _sky.Selected is not null && (DateTime.UtcNow - _infoBuilt).TotalSeconds >= 15) BuildInfo();
         }
@@ -266,8 +339,8 @@ public static class SkyScreens
 
     public static bool WallpaperActive => Wallpapers.Count > 0;
 
-    /// <summary>Tiden på Himlen nu, som helskärmen följer (null = klockan).</summary>
-    public static Func<DateTime>? AppTime { get; set; }
+    /// <summary>Tiden och tidens hastighet på Himlen nu; helskärmen startar där (null = klockan).</summary>
+    public static Func<(DateTime Utc, double Rate)>? AppClock { get; set; }
     public static event Action? Changed;
 
     /// <summary>Synriktning för varje skärm.</summary>

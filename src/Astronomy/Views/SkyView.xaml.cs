@@ -73,7 +73,8 @@ public partial class SkyView : UserControl
         Sky.SelectionChanged += _ => { HintText.Visibility = Visibility.Collapsed; BuildInfo(); };
         Sky.ViewChanged += () => HintText.Visibility = Visibility.Collapsed;
         SkyScreens.Changed += UpdateWallpaperButton;
-        SkyScreens.AppTime = () => _simUtc;
+        // Stillastående tid går vidare i realtid i helskärm; uppspelad tid behåller sin hastighet.
+        SkyScreens.AppClock = () => (_live ? DateTime.UtcNow : _simUtc, !_live && _playing ? _speed : 1);
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.F11) { ShowFullscreenHere(); e.Handled = true; }

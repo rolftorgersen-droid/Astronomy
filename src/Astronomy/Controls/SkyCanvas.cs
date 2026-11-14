@@ -31,6 +31,10 @@ public sealed class SkyCanvas : FrameworkElement
     public double ExtraMagnitude { get => _extraMag; set { _extraMag = Math.Clamp(value, 0, 1.5); InvalidateVisual(); } }
     private double _extraMag;
 
+    /// <summary>Stjärnorna tindrar (scintillation). Tiden i sekunder sätts med <see cref="TwinkleTime"/>.</summary>
+    public bool Twinkle { get; set; }
+    public double TwinkleTime { get; set; }
+
     public Instrument? Eyepiece
     {
         get => _eyepiece;
@@ -286,6 +290,17 @@ public sealed class SkyCanvas : FrameworkElement
             if (!Project(h, out var p) || !OnScreen(p, 10)) continue;
             double r = _eyepiece is null ? StarRadius(st.Mag) * zoomF : Math.Max(0.8, 0.6 + 0.45 * (lim + 0.5 - st.Mag));
             double alpha = Math.Clamp((lim - st.Mag) / 1.2 + 0.35, 0.3, 1);
+            if (Twinkle && _eyepiece is null && st.Mag < 5)
+            {
+                // Scintillation: luftens turbulens får stjärnljuset att fladdra, mest nära horisonten.
+                double low = 1 - Math.Clamp(h.Z, 0, 1);
+                double amp = 0.10 + 0.50 * low * low;
+                uint hash = (uint)i * 2654435761u;
+                double ph = (hash & 0xFFFF) / 65536.0 * 2 * Math.PI;
+                double fr = 1.2 + ((hash >> 16) & 0xFF) / 255.0 * 2.5;
+                double tw = 0.5 + 0.5 * Math.Sin(ph + TwinkleTime * fr) * Math.Sin(1.7 * ph + TwinkleTime * fr * 0.61);
+                alpha = Math.Round(alpha * (1 - amp * tw) * 24) / 24;
+            }
             var col = StarPhysics.ColorFromTemperature(StarPhysics.TemperatureFromBV(st.BV));
             if (st.Mag < 1.5)
             {

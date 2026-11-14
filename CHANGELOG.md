@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.3.0] – 2026-11-14
+
+- **Rättat**: tiden stod still i helskärm om tiden på Himlen nu var stoppad. Nu går helskärmen alltid vidare av sig själv, med en klocka som visar sekunderna.
+- **Nytt**: välj hur fort tiden ska gå i helskärm – realtid, 1 minut, 10 minuter eller 1 timme per sekund – och se himlen vrida sig kring Polstjärnan. *Nu* tar dig tillbaka till klockan.
+- **Nytt**: tindrande stjärnor i helskärm. Luftens turbulens får stjärnljuset att fladdra, mest nära horisonten där ljuset går genom mest luft – precis som en klar kväll ute.
+
 ## [1.2.1] – 2026-11-14
 
 - **Rättat**: helskärm och skrivbordsbakgrund visade inga stjärnor på dagen, bara stjärnbildslinjerna, eftersom *Verkligt ljus* släckte stjärnorna när solen var uppe. Nu är himlen mörk och stjärnklar även på dagen – med knappen *Stjärnor även på dagen* kan du välja det verkliga dagsljuset i stället.
