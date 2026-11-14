@@ -333,9 +333,7 @@ public sealed class OrbitCanvas : FrameworkElement
                 continue;
             }
             double rp = Math.Max(b == SolarSystem.Moon ? 1.5 : 2.2, r);
-            if (b == SolarSystem.Saturn) DrawSaturnRings(dc, w, SceneRadius(b), depth, back: true);
-            DrawPlanet(dc, b, w, p, rp, sunScene);
-            if (b == SolarSystem.Saturn) DrawSaturnRings(dc, w, SceneRadius(b), depth, back: false);
+            DrawPlanet(dc, b, w, p, rp, sunScene); // ritar även Saturnus ringar
             if (b == _selected)
             {
                 var selPen = new Pen(Frozen(Color.FromRgb(34, 211, 238)), 1.6);
@@ -368,46 +366,11 @@ public sealed class OrbitCanvas : FrameworkElement
 
     private void DrawPlanet(DrawingContext dc, BodyInfo b, Vec3 w, Point p, double r, Vec3 sun)
     {
-        // Fas: vinkeln Sol–planet–kamera avgör hur mycket av den belysta sidan vi ser.
+        // Ekliptiska koordinater här: polen räknas om från ekvatoriella.
+        var pole = AstroMath.EquatorialToEcliptic(PlanetRenderer.PoleEquatorial(b.Id));
         var toSun = (sun - w).Normalized();
         var toCam = (_cam - w).Normalized();
-        double phase = Math.Acos(Math.Clamp(toSun.Dot(toCam), -1, 1)) * AstroMath.Rad;
-
-        // Riktningen mot solen på skärmen
-        double angle = 0;
-        var step = w + toSun * Math.Max(1e-6, SceneRadius(b) * 2);
-        if (Project(step, out var q, out _)) angle = Math.Atan2(q.Y - p.Y, q.X - p.X) * AstroMath.Rad;
-
-        var dark = Color.FromRgb((byte)(b.Color.R * 0.12), (byte)(b.Color.G * 0.12), (byte)(b.Color.B * 0.14));
-        dc.DrawEllipse(Frozen(dark), null, p, r, r);
-
-        double rx = r * Math.Abs(Math.Cos(phase * AstroMath.Deg));
-        var g = new StreamGeometry();
-        using (var ctx = g.Open())
-        {
-            ctx.BeginFigure(new Point(0, -r), true, true);
-            ctx.ArcTo(new Point(0, r), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false);
-            ctx.ArcTo(new Point(0, -r), new Size(Math.Max(0.01, rx), r), 0, false,
-                phase < 90 ? SweepDirection.Clockwise : SweepDirection.Counterclockwise, false, false);
-        }
-        var tg = new TransformGroup();
-        tg.Children.Add(new RotateTransform(angle));
-        tg.Children.Add(new TranslateTransform(p.X, p.Y));
-        g.Transform = tg;
-        g.Freeze();
-
-        var lit = new RadialGradientBrush(Color.FromRgb(
-                (byte)Math.Min(255, b.Color.R + 30), (byte)Math.Min(255, b.Color.G + 30), (byte)Math.Min(255, b.Color.B + 30)), b.Color)
-        { Center = new Point(0.5, 0.5), GradientOrigin = new Point(0.5, 0.5) };
-        lit.Freeze();
-        dc.DrawGeometry(lit, null, g);
-
-        if (r > 6)
-        {
-            var atm = new Pen(Frozen(A(b.Color, 0.35)), 1);
-            atm.Freeze();
-            dc.DrawEllipse(null, atm, p, r + 0.5, r + 0.5);
-        }
+        PlanetRenderer.Draw(dc, b, p, r, w, SceneRadius(b), pole, toSun, toCam, Project);
     }
 
     /// <summary>Saturnus ringar i ringplanet (polen RA 40,59°, Dek 83,54°). Bakre halvan ritas före planeten, främre efter.</summary>

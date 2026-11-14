@@ -170,6 +170,7 @@ public sealed class FlyCanvas : FrameworkElement
         double focal = bounds.Width / 2 / Math.Tan(FovDeg / 2 * AstroMath.Deg);
         double cx = bounds.Width / 2, cy = bounds.Height / 2;
         bool fast = SpeedC > 0;
+        _camPos = cam; _camF = f; _camR = r; _camU = up; _focal = focal; _cxs = cx; _cys = cy;
 
         // --- Stjärnorna
         var stars = StarCatalog.Instance.Stars;
@@ -347,27 +348,27 @@ public sealed class FlyCanvas : FrameworkElement
         dc.DrawText(ft, new Point(box.X + (boxW - ft.Width) / 2, box.Bottom - ft.Height - 10));
     }
 
-    /// <summary>En planet eller måne: belyst från solens håll.</summary>
+    // Kameran för den senaste ritningen (för planeternas egen projektion av poler, ringar och solriktning).
+    private Vec3 _camPos, _camF, _camR, _camU;
+    private double _focal, _cxs, _cys;
+
+    private bool ProjectWorld(Vec3 w, out Point p, out double depth)
+    {
+        var v = w - _camPos;
+        depth = v.Dot(_camF);
+        if (depth <= 1e-18) { p = default; return false; }
+        p = new Point(_cxs + _focal * v.Dot(_camR) / depth, _cys - _focal * v.Dot(_camU) / depth);
+        return true;
+    }
+
+    /// <summary>En planet eller måne med yta, fas, atmosfär och ringar.</summary>
     private void DrawBodyDisk(DrawingContext dc, BodyState b, Point sp, double pr, Vec3 cam, Vec3 pos, Vec3 f, Vec3 r, Vec3 up)
     {
-        var col = b.Info.Color;
-        // Solens riktning sett från kroppen, utlagd på skärmen.
         var sunPos = (b.Geo - b.Helio) * (Journey.KmPerAu / Journey.KmPerLy); // Helio = kroppen − solen
         var toSun = (sunPos - pos).Normalized();
-        double sxv = toSun.Dot(r), syv = -toSun.Dot(up);
-        double len = Math.Sqrt(sxv * sxv + syv * syv);
-        var brush = new RadialGradientBrush
-        {
-            GradientOrigin = len > 1e-6 ? new Point(0.5 + 0.38 * sxv / len, 0.5 + 0.38 * syv / len) : new Point(0.5, 0.5),
-            Center = new Point(0.5, 0.5), RadiusX = 0.75, RadiusY = 0.75,
-        };
-        brush.GradientStops.Add(new GradientStop(Lerp(col, Colors.White, 0.25), 0));
-        brush.GradientStops.Add(new GradientStop(col, 0.45));
-        brush.GradientStops.Add(new GradientStop(Lerp(col, Colors.Black, 0.85), 1));
-        brush.Freeze();
-        dc.DrawEllipse(brush, null, sp, pr, pr);
-        if (b.Info.Id == "saturn" && pr > 4)
-            dc.DrawEllipse(null, GetPen(A(Color.FromRgb(225, 205, 160), 0.7), Math.Max(1, pr * 0.18)), sp, pr * 2.1, pr * 0.55);
+        var toCam = (cam - pos).Normalized();
+        PlanetRenderer.Draw(dc, b.Info, sp, pr, pos, b.Info.RadiusKm / Journey.KmPerLy,
+            PlanetRenderer.PoleEquatorial(b.Info.Id), toSun, toCam, ProjectWorld);
     }
 
     // ---------------------------------------------------------------- Penslar

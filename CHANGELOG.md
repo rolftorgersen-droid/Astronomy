@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.7.0] – 2026-11-14
+
+- **Nytt**: planeterna och månen har fått riktiga ytor när man kommer nära – i Flyg dit och i Solsystemet 3D. Jupiter har sina bälten och zoner med virvlar och Stora röda fläcken, Saturnus mjuka band och blågrå nordpol, Mars rödbrun yta med mörka områden, Valles Marineris och polarisar, Venus sitt ljusa molntäcke, Neptunus djupblå band med mörk fläck och vita moln, Merkurius och månen kratrar – månen med sina hav, Tycho och Copernicus.
+- **Nytt**: planeterna lutar som i verkligheten efter sina nordpoler, Jupiter och Saturnus är tillplattade och Uranus ligger på sidan. Fasen ger en skarp gräns mellan dag och natt, kanten är mörkare och planeter med atmosfär har ett tunt sken runt sig.
+- **Förbättrat**: Saturnus ringar är uppdelade i C-, B- och A-ringen med Cassinis delning, och planetens skugga faller på ringarna. Uranus har fått sina tunna ringar.
+
 ## [1.6.3] – 2026-11-14
 
 - **Rättat**: solen i samma skala syntes inte bredvid stora stjärnor – den lilla pricken drunknade i stjärnans sken. Nu står den i en egen mörk ruta bredvid stjärnan, med en ring runt pricken när solen är för liten för att synas annars.
