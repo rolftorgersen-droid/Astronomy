@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.17.3] – 2026-11-14
+
+- **Rättat**: ingen mörk skarv i den beboeliga zonen där bandet går från bakom till framför stjärnan.
+
 ## [1.17.2] – 2026-11-14
 
 - **Rättat**: den beboeliga zonen ritas nu som ett jämnt band utan glapp vid sidorna av stjärnan.

@@ -567,15 +567,24 @@ public sealed class FlyCanvas : FrameworkElement
                     }
                     outer.Clear(); inner.Clear();
                 }
-                for (int i = 0; i <= n; i++)
+                bool Side(int i)
                 {
                     double t = 2 * Math.PI * i / n;
                     var dir = e1 * Math.Cos(t) + e2 * Math.Sin(t);
-                    bool okM = ProjectWorld(star + dir * ((hzIn + hzOut) / 2 * auLy), out _, out double dm);
+                    return ProjectWorld(star + dir * ((hzIn + hzOut) / 2 * auLy), out _, out double dm) && (dm > starDepth) == behind;
+                }
+                bool prev = Side(-1), cur = Side(0);
+                for (int i = 0; i <= n; i++)
+                {
+                    bool next = Side(i + 1);
+                    double t = 2 * Math.PI * i / n;
+                    var dir = e1 * Math.Cos(t) + e2 * Math.Sin(t);
+                    // Ta med ett steg utanför varje del så att framsidan och baksidan överlappar lite och inte lämnar en mörk skarv.
+                    bool take = cur || prev || next;
                     bool okO = ProjectWorld(star + dir * (hzOut * auLy), out var po, out _);
                     bool okI = ProjectWorld(star + dir * (hzIn * auLy), out var pi, out _);
-                    if (!okM || !okO || !okI || (dm > starDepth) != behind) { Flush(); continue; }
-                    outer.Add(po); inner.Add(pi);
+                    if (!take || !okO || !okI) Flush(); else { outer.Add(po); inner.Add(pi); }
+                    prev = cur; cur = next;
                 }
                 Flush();
             }
