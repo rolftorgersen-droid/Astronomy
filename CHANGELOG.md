@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.18.0] – 2026-11-14
+
+- **Nytt**: Jupiters fyra stora månar – Io, Europa, Ganymedes och Callisto – står på sina verkliga platser. Zooma in på Jupiter på himlen (eller välj kikare/teleskop) så ser du dem i rad bredvid planeten, precis som i ett riktigt teleskop i kväll. Samma lägen används i Solsystemet 3D och i Flyg dit.
+- **Rättat**: himlen går nu att zooma in till 0,3° synfält. Tidigare stannade zoomen vid 4°, så teleskopvyerna visade för stort synfält.
+
 ## [1.17.4] – 2026-11-14
 
 - **Rättat**: jorden ser ut som jorden – riktig karta med hav och kontinenter, ljus och skugga och en tunn blå atmosfär, i Kosmologi, Solsystemet 3D och Flyg dit. Solen i Kosmologi har också fått sin riktiga yta.

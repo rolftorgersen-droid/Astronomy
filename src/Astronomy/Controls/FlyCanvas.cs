@@ -505,7 +505,8 @@ public sealed class FlyCanvas : FrameworkElement
         var sunPos = (planet.Geo - planet.Helio) * (Journey.KmPerAu / Journey.KmPerLy);
         PlanetRenderer.DrawMoons(dc, planet.Info, center, 1 / Journey.KmPerLy, PlanetRenderer.PoleEquatorial(planet.Info.Id), sunPos,
             ProjectWorld, _camPos, _camR, _camU, _focal, pc, ppr, behind, Math.Clamp((_u - 0.35) / 0.3, 0, 1), _u > 0.8,
-            new Size(ActualWidth, ActualHeight), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            new Size(ActualWidth, ActualHeight), VisualTreeHelper.GetDpi(this).PixelsPerDip,
+            SkyFrame.JulianDay(DateTime.UtcNow) + 69.2 / 86400, new Vec3(0, 0, 0));
     }
 
     /// <summary>

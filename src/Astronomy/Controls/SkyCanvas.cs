@@ -63,7 +63,7 @@ public sealed class SkyCanvas : FrameworkElement
 
     public double ViewAz { get => _az; set { _az = AstroMath.Norm360(value); InvalidateVisual(); } }
     public double ViewAlt { get => _alt; set { _alt = Math.Clamp(value, -89.5, 89.5); InvalidateVisual(); } }
-    public double Fov { get => _fov; set { _fov = Math.Clamp(value, 4, 180); InvalidateVisual(); } }
+    public double Fov { get => _fov; set { _fov = Math.Clamp(value, 0.3, 180); InvalidateVisual(); } }
 
     private SkySelection? _selected;
     public SkySelection? Selected
@@ -382,6 +382,7 @@ public sealed class SkyCanvas : FrameworkElement
                     dc.DrawEllipse(GetBrush(b.Info.Color), null, p, r, r);
                     if (b.Info.Id == "saturn" && r >= 2.5)
                         dc.DrawEllipse(null, GetPen(A(b.Info.Color, 0.8), Math.Max(1, r * 0.25)), p, r * 2.1, r * 0.75);
+                    if (b.Info.Id == "jupiter") DrawGalilean(dc, b, h, p, pr, r);
                     break;
             }
             bodyPos.Add((b, h, p, r));
@@ -861,6 +862,34 @@ public sealed class SkyCanvas : FrameworkElement
     }
 
     /// <summary>Månen med rätt fas: den belysta sidan vänds mot solen.</summary>
+    /// <summary>
+    /// Jupiters fyra stora månar på sina verkliga platser, när man har zoomat in så mycket att de går att skilja från
+    /// planeten – precis som de syns i en kikare eller ett litet teleskop. En måne bakom Jupiter ritas inte.
+    /// </summary>
+    private void DrawGalilean(DrawingContext dc, BodyState jup, Vec3 h, Point p, double diskR, double drawnR)
+    {
+        if (_frame is null) return;
+        var pole = PlanetRenderer.PoleEquatorial("jupiter");
+        var offs = Moons.Galilean(_frame.JdTt, jup.Geo * -1, pole);
+        var j0 = _frame.ToHorizon(jup.Geo.Normalized());
+        // Io är närmast: syns den inte skild från planeten är det ingen idé att rita någon av dem.
+        double rjPx = 71_492 / jup.DistanceKm * LocalScale(h);
+        if (rjPx * 5.9 < drawnR + 3) return;
+        bool labels = rjPx * 26 > 90;
+        for (int i = 0; i < 4; i++)
+        {
+            var geo = jup.Geo + offs[i] * (1 / AstroMath.AuKm);
+            var hm = (h + _frame.ToHorizon(geo.Normalized()) - j0).Normalized();
+            if (!Project(hm, out var mp)) continue;
+            bool behind = offs[i].Dot(jup.Geo) > 0;   // längre bort än Jupiter
+            if (behind && (mp - p).Length < Math.Max(diskR, 1)) continue;
+            double mr = Math.Max(1.4, Math.Min(3, rjPx * 0.035));
+            dc.DrawEllipse(GetBrush(A(Rgb(235, 225, 200), 0.35)), null, mp, mr * 2.2, mr * 2.2);
+            dc.DrawEllipse(GetBrush(Rgb(240, 232, 210)), null, mp, mr, mr);
+            if (labels) TryLabel(dc, Moons.GalileanNames[i], mp, mr, 10.5, Rgb(190, 200, 220));
+        }
+    }
+
     private void DrawMoon(DrawingContext dc, BodyState moon, Vec3 h, Point p, double r, BodyState? sun)
     {
         dc.DrawEllipse(GetBrush(Rgb(52, 54, 60)), null, p, r, r);

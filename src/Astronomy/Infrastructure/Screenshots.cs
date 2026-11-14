@@ -59,6 +59,11 @@ public static class Screenshots
                 if (SkyCanvasOf(main) is { } c) c.Fov = 8;
             });
 
+            await Shot(main, "05b_himlen_jupiter", () =>
+            {
+                main.ShowSkyAt(Local(2027, 1, 15, 23), new SkySelection(Body: SolarSystem.Jupiter));
+                if (SkyCanvasOf(main) is { } c) c.Fov = 1.0;
+            });
             await Shot(main, "06_tur_stjarnas_liv", () => main.StartTour(Tours.All[0]));
             await Shot(main, "07_tour_ui", () => main.ShowView("Tours"));
 

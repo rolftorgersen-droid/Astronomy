@@ -377,9 +377,9 @@ public sealed class OrbitCanvas : FrameworkElement
         var view = new Size(ActualWidth, ActualHeight);
         double dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         double op = Math.Clamp((r - 12) / 18, 0, 1);
-        if (moons) PlanetRenderer.DrawMoons(dc, b, w, perKm, pole, sun, Project, _cam, _r, _u, _focal, p, r, true, op, r > 25, view, dip);
+        if (moons) PlanetRenderer.DrawMoons(dc, b, w, perKm, pole, sun, Project, _cam, _r, _u, _focal, p, r, true, op, r > 25, view, dip, 2451545.0 + _t * 36525, ScenePos(_pos[SolarSystem.Earth]));
         PlanetRenderer.Draw(dc, b, p, r, w, SceneRadius(b), pole, toSun, toCam, Project, _r, _u);
-        if (moons) PlanetRenderer.DrawMoons(dc, b, w, perKm, pole, sun, Project, _cam, _r, _u, _focal, p, r, false, op, r > 25, view, dip);
+        if (moons) PlanetRenderer.DrawMoons(dc, b, w, perKm, pole, sun, Project, _cam, _r, _u, _focal, p, r, false, op, r > 25, view, dip, 2451545.0 + _t * 36525, ScenePos(_pos[SolarSystem.Earth]));
     }
 
     /// <summary>Saturnus ringar i ringplanet (polen RA 40,59°, Dek 83,54°). Bakre halvan ritas före planeten, främre efter.</summary>

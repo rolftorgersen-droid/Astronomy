@@ -150,9 +150,11 @@ public static class PlanetRenderer
     /// </summary>
     public static void DrawMoons(DrawingContext dc, BodyInfo planet, Vec3 center, double worldPerKm, Vec3 pole, Vec3 sunPos,
         Projector project, Vec3 camPos, Vec3 camRight, Vec3 camUp, double focal, Point pc, double ppr, bool behind,
-        double opacity, bool labels, Size view, double pixelsPerDip)
+        double opacity, bool labels, Size view, double pixelsPerDip, double jdTt, Vec3 earthPos)
     {
         var list = Moons.Of(planet.Id);
+        // Jupiters fyra stora månar på sina verkliga platser; övriga månar ungefärligt utifrån omloppstiden.
+        var galilean = planet.Id == "jupiter" ? Moons.Galilean(jdTt, earthPos - center, pole) : null;
         if (list.Count == 0 || opacity <= 0) return;
         var e1 = pole.Cross(Math.Abs(pole.Z) < 0.9 ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0)).Normalized();
         var e2 = pole.Cross(e1);
@@ -163,6 +165,8 @@ public static class PlanetRenderer
             double offset = (m.Name.GetHashCode(StringComparison.Ordinal) & 0xFFFF) / 65536.0 * 2 * Math.PI;
             double th = 2 * Math.PI * days / m.PeriodDays + offset;
             var pos = center + (e1 * Math.Cos(th) + e2 * Math.Sin(th)) * (m.DistanceKm * worldPerKm);
+            int gi = galilean is null ? -1 : Array.IndexOf(Moons.GalileanNames, m.Name);
+            if (gi >= 0) pos = center + galilean![gi] * worldPerKm;
             if (!project(pos, out var sp, out double depth)) continue;
             if ((depth > centerDepth) != behind) continue;
             if (sp.X < -40 || sp.Y < -40 || sp.X > view.Width + 40 || sp.Y > view.Height + 40) continue;

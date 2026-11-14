@@ -27,6 +27,53 @@ public static class Moons
         _ => (0, ""),
     };
 
+    /// <summary>Namnen på Jupiters fyra galileiska månar, i samma ordning som <see cref="Galilean"/>.</summary>
+    public static readonly string[] GalileanNames = ["Io", "Europa", "Ganymedes", "Callisto"];
+
+    /// <summary>
+    /// Var Jupiters fyra stora månar befinner sig just nu (Meeus, Astronomical Algorithms kap. 44, den enklare metoden,
+    /// noggrann till några hundradels jupiterradier). Svaret är varje månes läge relativt Jupiters mitt i km, i samma
+    /// koordinatsystem som <paramref name="jupiterToEarth"/> och <paramref name="pole"/>. Vinkeln u räknas från
+    /// riktningen mot jorden (u = 0: månen står mitt framför Jupiter sett härifrån) och växer i banans riktning.
+    /// </summary>
+    public static Vec3[] Galilean(double jdTt, Vec3 jupiterToEarth, Vec3 pole)
+    {
+        const double Rj = 71_492; // km
+        double D(double x) => x * AstroMath.Deg;
+        double d = jdTt - 2451545.0;
+        double V = 172.74 + 0.00111588 * d;
+        double M = 357.529 + 0.9856003 * d;
+        double N = 20.020 + 0.0830853 * d + 0.329 * Math.Sin(D(V));
+        double J = 66.115 + 0.9025179 * d - 0.329 * Math.Sin(D(V));
+        double A = 1.915 * Math.Sin(D(M)) + 0.020 * Math.Sin(D(2 * M));
+        double B = 5.555 * Math.Sin(D(N)) + 0.168 * Math.Sin(D(2 * N));
+        double K = J + A - B;
+        double R = 1.00014 - 0.01671 * Math.Cos(D(M)) - 0.00014 * Math.Cos(D(2 * M));
+        double r = 5.20872 - 0.25208 * Math.Cos(D(N)) - 0.00611 * Math.Cos(D(2 * N));
+        double delta = Math.Sqrt(r * r + R * R - 2 * r * R * Math.Cos(D(K)));
+        double psi = Math.Asin(Math.Clamp(R / delta * Math.Sin(D(K)), -1, 1)) * AstroMath.Rad;
+        double t = d - delta / 173;   // ljustiden
+        double u1 = 163.8069 + 203.4058646 * t + psi - B;
+        double u2 = 358.4140 + 101.2916335 * t + psi - B;
+        double u3 = 5.7176 + 50.2345180 * t + psi - B;
+        double u4 = 224.8092 + 21.4879800 * t + psi - B;
+        double G = 331.18 + 50.310482 * t;
+        double H = 87.45 + 21.569231 * t;
+        double c1 = 0.473 * Math.Sin(D(2 * (u1 - u2))), c2 = 1.065 * Math.Sin(D(2 * (u2 - u3)));
+        double c3 = 0.165 * Math.Sin(D(G)), c4 = 0.843 * Math.Sin(D(H));
+        double r1 = 5.9057 - 0.0244 * Math.Cos(D(2 * (u1 - u2)));
+        double r2 = 9.3966 - 0.0882 * Math.Cos(D(2 * (u2 - u3)));
+        double r3 = 14.9883 - 0.0216 * Math.Cos(D(G));
+        double r4 = 26.3627 - 0.1939 * Math.Cos(D(H));
+
+        var p = pole.Normalized();
+        var f = jupiterToEarth - p * jupiterToEarth.Dot(p);
+        f = f.Length < 1e-12 ? p.Cross(new Vec3(0.3, 0.5, 0.8)).Normalized() : f.Normalized();
+        var g = p.Cross(f);   // banans riktning (moturs sett från norr)
+        Vec3 At(double u, double rr) => (f * Math.Cos(D(u)) + g * Math.Sin(D(u))) * (rr * Rj);
+        return [At(u1 + c1, r1), At(u2 + c2, r2), At(u3 + c3, r3), At(u4 + c4, r4)];
+    }
+
     public static IReadOnlyList<PlanetMoon> Of(string planetId) => planetId switch
     {
         "mars" => Mars,
