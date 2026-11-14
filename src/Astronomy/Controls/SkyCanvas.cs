@@ -54,6 +54,8 @@ public sealed class SkyCanvas : FrameworkElement
 
     public event Action<SkySelection?>? SelectionChanged;
     public event Action? ViewChanged;
+    /// <summary>Användaren drog i himlen med musen (inte zoom eller LookAt).</summary>
+    public event Action? Panned;
 
     public double ViewAz { get => _az; set { _az = AstroMath.Norm360(value); InvalidateVisual(); } }
     public double ViewAlt { get => _alt; set { _alt = Math.Clamp(value, -89.5, 89.5); InvalidateVisual(); } }
@@ -944,6 +946,7 @@ public sealed class SkyCanvas : FrameworkElement
                 _hover = null;
                 InvalidateVisual();
                 ViewChanged?.Invoke();
+                Panned?.Invoke();
             }
             return;
         }

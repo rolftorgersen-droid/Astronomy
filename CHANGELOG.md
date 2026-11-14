@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.5.0] – 2026-11-14
+
+- **Nytt**: *Följ* i helskärm. Markera ett objekt och tryck *Följ* i panelen, så hålls det i mitten medan himlen vrider sig – särskilt snyggt när tiden går snabbare. Dra i himlen eller tryck Esc för att släppa; zooma går bra utan att följningen avbryts.
+
 ## [1.4.0] – 2026-11-14
 
 - **Nytt**: Messierobjekten ritas som de ser ut på fotografier i stället för atlassymboler. Galaxer är avlånga med gulaktig kärna och blåare utkanter, vridna som på himlen, och de vi ser från kanten har ett mörkt stoftband. Klotformiga hopar är täta bollar av gula stjärnor, öppna hopar glesa grupper av blåvita stjärnor, nebulosor rosaröda gasmoln och planetariska nebulosor blågröna ringar.

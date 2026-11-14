@@ -103,7 +103,8 @@ public sealed class SkyScreenWindow : Window
             grid.Children.Add(BuildToolbar());
             BuildInfoCard();
             grid.Children.Add(_infoCard);
-            _sky.SelectionChanged += _ => BuildInfo();
+            _sky.SelectionChanged += sel => { if (sel is null) SetFollow(false); else if (_follow) CenterOnSelection(); BuildInfo(); };
+            _sky.Panned += () => { if (_follow) SetFollow(false); };
         }
         Content = grid;
 
@@ -285,11 +286,16 @@ public sealed class SkyScreenWindow : Window
 
         var buttons = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
         var center = new Button { Content = "Centrera", Style = (Style)Application.Current.FindResource("ToolButton"), Margin = new Thickness(0, 0, 6, 6) };
-        center.Click += (_, _) =>
-        {
-            if (_frame is not null && Topocentric.HorizonOf(sel, _frame, _bodies) is { } h) _sky.LookAt(SkyFrame.Refract(h));
-        };
+        center.Click += (_, _) => { CenterOnSelection(); _sky.Focus(); };
         buttons.Children.Add(center);
+        _followChip = new System.Windows.Controls.Primitives.ToggleButton
+        {
+            Content = "Följ", Style = (Style)Application.Current.FindResource("ChipToggle"), IsChecked = _follow,
+            Margin = new Thickness(0, 0, 6, 6),
+            ToolTip = "Håll objektet i mitten medan himlen vrider sig. Dra i himlen för att släppa.",
+        };
+        _followChip.Click += (_, _) => { SetFollow(_followChip.IsChecked == true); _sky.Focus(); };
+        buttons.Children.Add(_followChip);
         var close = new Button { Content = "Stäng (Esc)", Style = (Style)Application.Current.FindResource("GhostButton"), Margin = new Thickness(0, 0, 0, 6) };
         close.Click += (_, _) => { _sky.Selected = null; _sky.Focus(); };
         buttons.Children.Add(close);
@@ -305,6 +311,22 @@ public sealed class SkyScreenWindow : Window
     }
 
     private SkySelection? _shownSelection;
+    private bool _follow;
+    private System.Windows.Controls.Primitives.ToggleButton? _followChip;
+
+    /// <summary>Vänder blicken mot det valda objektet (varje uppdatering när Följ är på).</summary>
+    private void CenterOnSelection()
+    {
+        if (_sky.Selected is { } sel && _frame is not null && Topocentric.HorizonOf(sel, _frame, _bodies) is { } h)
+            _sky.LookAt(SkyFrame.Refract(h));
+    }
+
+    private void SetFollow(bool on)
+    {
+        _follow = on && _sky.Selected is not null;
+        if (_followChip is not null) _followChip.IsChecked = _follow;
+        if (_follow) CenterOnSelection();
+    }
 
     private void Recompute()
     {
@@ -316,6 +338,7 @@ public sealed class SkyScreenWindow : Window
             var frame = new SkyFrame(utc, city.Lat, city.Lon);
             var bodies = SolarSystem.Compute(frame.T);
             _city = city; _frame = frame; _bodies = bodies;
+            if (_follow) CenterOnSelection();
             _sky.Update(frame, bodies);
             string speed = _rate == 1 ? "" : " · " + SpeedName(_rate);
             _clock.Text = IsWallpaper
