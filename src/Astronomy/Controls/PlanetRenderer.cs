@@ -181,7 +181,7 @@ public static class PlanetRenderer
                     double t0 = 2 * Math.PI * i / n, t1 = 2 * Math.PI * (i + 1) / n;
                     var d0 = a * Math.Cos(t0) + bb * Math.Sin(t0);
                     var d1 = a * Math.Cos(t1) + bb * Math.Sin(t1);
-                    var mid = c + (d0 + d1).Normalized() * radius * (inner + outer) / 2;
+                    var mid = c + (d0 + d1).Normalized() * (radius * (inner + outer) / 2);
                     if (!project(mid, out _, out double depth)) continue;
                     if ((depth > centerDepth) != back) continue;
                     if (!project(c + d0 * radius * inner, out var p0, out _) || !project(c + d0 * radius * outer, out var p1, out _) ||
@@ -199,7 +199,7 @@ public static class PlanetRenderer
             lit.Freeze();
             shade.Freeze();
             dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 255), col.R, col.G, col.B)), null, lit);
-            dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 90), col.R / 6, col.G / 6, col.B / 6)), null, shade);
+            dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 90), (byte)(col.R / 6), (byte)(col.G / 6), (byte)(col.B / 6))), null, shade);
         }
     }
 
