@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.17.0] – 2026-11-14
+
+- **Nytt**: flyg till exoplanetsystem. Välj en planet på *Exoplaneter* och tryck *Flyg till …* – väl framme kretsar planeterna runt sin stjärna (en sekund är ett dygn), med den beboeliga zonen i grönt. TRAPPIST-1 med sina sju jordstora planeter, Kepler-90 med åtta och tusentals andra.
+- **Nytt**: panelen listar systemets planeter med avstånd, omloppstid, temperatur och om de ligger i den beboeliga zonen, och förklarar varför vi ser många system från kanten – det är därför transitmetoden fungerar.
+
 ## [1.16.0] – 2026-11-14
 
 - **Nytt**: *Guidade turer* – programmet styr himlen och berättar, steg för steg: *En stjärnas liv* (från Orionnebulosan via Plejaderna, solen och Betelgeuse till Krabbnebulosan), *Vintergatan – vår galax*, *Varför har vi årstider?* och *Avstånd i universum*. Tiderna väljs så att objekten står bra från Sverige, och från många steg kan du flyga dit direkt.

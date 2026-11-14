@@ -117,6 +117,25 @@ public static class Screenshots
             if (DeepSky.All.FirstOrDefault(d => d.M == 13) is { } m13) await Fly("42_flyg_m13", new SkySelection(Dso: m13));
             if (star("Sirius") is { } sir) await Fly("43_flyg_halvvags_sirius", new SkySelection(Star: sir), u: 0.5);
 
+            // Exoplanetsystem
+            foreach (var star in new[] { "TRAPPIST-1", "Kepler-90" })
+                if (Exoplanets.All.FirstOrDefault(x => x.Star == star) is { } ep && Journey.ForExoSystem(ep) is { } et)
+                {
+                    try
+                    {
+                        var canvas = new FlyCanvas();
+                        var w = new Window { Width = 1600, Height = 900, Left = 0, Top = 0, WindowStyle = WindowStyle.None, WindowStartupLocation = WindowStartupLocation.Manual, Background = Brushes.Black, Content = canvas, ShowInTaskbar = false };
+                        w.Show();
+                        canvas.Setup(et, bodies);
+                        canvas.JumpTo(1);
+                        await Wait(1500);
+                        Save(canvas, "47_flyg_" + star.ToLowerInvariant());
+                        w.Close();
+                    }
+                    catch (Exception ex) { LogText.AppendLine($"{star}: FEL {ex}"); }
+                }
+                else LogText.AppendLine($"{star}: saknas i katalogen");
+
             // Småkroppar (hämtas från JPL/MPC)
             await Services.SmallBodyService.Instance.EnsureLoadedAsync();
             var smalls = Services.SmallBodyService.Instance;

@@ -87,6 +87,9 @@ public sealed class FlyCanvas : FrameworkElement
             ? t.RadiusLy / Math.Tan(26 * AstroMath.Deg)
             : t.RadiusLy * (t.Body is null || t.Body.Info.Kind == BodyKind.Sun ? 14
                 : Moons.Of(t.Body.Info.Id).Count > 0 ? 10 : 7); // lite längre bort vid planeter med månar, så att de syns
+        // Exoplanetsystem: så långt bort att den yttersta banan ryms i bild.
+        if (t.ExoPlanets.Count > 0)
+            _stopLy = Math.Max(_stopLy, t.ExoPlanets.Max(x => x.A) * 2.6 * Journey.KmPerAu / Journey.KmPerLy);
         _stopLy = Math.Min(_stopLy, t.DistanceLy * 0.5);
         _duration = t.Interstellar ? 14 : 9;
         if (t.Dso is { } dso)
@@ -188,7 +191,12 @@ public sealed class FlyCanvas : FrameworkElement
 
     private void OnRendering(object? sender, EventArgs e)
     {
-        if (_direction == 0) { Unhook(); return; }
+        if (_direction == 0)
+        {
+            // Framme vid ett exoplanetsystem: fortsätt rita så att planeterna rör sig.
+            if (_t is { ExoPlanets.Count: > 0 } && _u >= 1) { InvalidateVisual(); return; }
+            Unhook(); return;
+        }
         double now = _clock.Elapsed.TotalSeconds;
         double dt = Math.Min(0.1, now - _lastSeconds);
         _lastSeconds = now;
@@ -202,7 +210,7 @@ public sealed class FlyCanvas : FrameworkElement
             bool arrived = _direction > 0;
             _direction = 0;
             SpeedC = 0;
-            Unhook();
+            if (!(arrived && _t is { ExoPlanets.Count: > 0 })) Unhook();
             Frame?.Invoke();
             Finished?.Invoke(arrived);
         }
@@ -357,8 +365,10 @@ public sealed class FlyCanvas : FrameworkElement
         else
         {
             double mag = (double.IsNaN(_t.AbsMag) ? 0 : _t.AbsMag) + 5 * Math.Log10(td / LyPerPc) - 5;
+            if (_t.ExoPlanets.Count > 0) DrawExoSystem(dc, target, tp, tpr, behind: true);
             DrawStarDisk(dc, tp, tpr, _t.Temperature, mag, _t.RadiusSolar, _t.Star?.Hip ?? 7);
-            if (_u > 0.97) DrawSunScale(dc, tp, tpr, _t.RadiusSolar);
+            if (_t.ExoPlanets.Count > 0) DrawExoSystem(dc, target, tp, tpr, behind: false);
+            else if (_u > 0.97) DrawSunScale(dc, tp, tpr, _t.RadiusSolar);
         }
     }
 
@@ -497,6 +507,92 @@ public sealed class FlyCanvas : FrameworkElement
             ProjectWorld, _camPos, _camR, _camU, _focal, pc, ppr, behind, Math.Clamp((_u - 0.35) / 0.3, 0, 1), _u > 0.8,
             new Size(ActualWidth, ActualHeight), VisualTreeHelper.GetDpi(this).PixelsPerDip);
     }
+
+    /// <summary>
+    /// Exoplaneterna i sina banor kring stjärnan, med den beboeliga zonen i grönt. Banplanet visas lutat 65° så att
+    /// banorna syns som ellipser (från jorden ser vi transiterande system nästan från kanten). Planeterna rör sig:
+    /// en sekund motsvarar ett dygn, så att de inre planeterna hinner gå runt medan man tittar.
+    /// </summary>
+    private void DrawExoSystem(DrawingContext dc, Vec3 star, Point sp, double spr, bool behind)
+    {
+        if (_t is null || _u < 0.5) return;
+        double fade = Math.Clamp((_u - 0.5) / 0.3, 0, 1);
+        var v = _t.Dir;
+        var north = Math.Abs(v.Z) > 0.98 ? new Vec3(1, 0, 0) : new Vec3(0, 0, 1);
+        var a1 = v.Cross(north).Normalized();
+        var a2 = a1.Cross(v).Normalized();
+        double tilt = 65 * AstroMath.Deg;
+        var e1 = a1;
+        var e2 = (a2 * Math.Cos(tilt) + v * Math.Sin(tilt)).Normalized();
+        double auLy = Journey.KmPerAu / Journey.KmPerLy;
+        if (!ProjectWorld(star, out _, out double starDepth)) return;
+        double days = _animClock.Elapsed.TotalSeconds;
+        var dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+
+        StreamGeometry Ring(double rAu)
+        {
+            var g = new StreamGeometry();
+            using var ctx = g.Open();
+            bool begun = false;
+            for (int i = 0; i <= 120; i++)
+            {
+                double t = 2 * Math.PI * i / 120;
+                var w = star + (e1 * Math.Cos(t) + e2 * Math.Sin(t)) * (rAu * auLy);
+                if (!ProjectWorld(w, out var p, out double d)) { begun = false; continue; }
+                if ((d > starDepth) != behind) { begun = false; continue; }
+                if (!begun) { ctx.BeginFigure(p, false, false); begun = true; } else ctx.LineTo(p, true, false);
+            }
+            g.Freeze();
+            return g;
+        }
+
+        // Beboelig zon: där en jordlik planet kan ha flytande vatten
+        var (hzIn, hzOut) = _t.ExoPlanets[0].HabitableZone;
+        if (!double.IsNaN(hzIn))
+        {
+            var mid = Ring((hzIn + hzOut) / 2);
+            ProjectWorld(star + e1 * (hzOut * auLy), out var po, out _);
+            ProjectWorld(star + e1 * (hzIn * auLy), out var pi, out _);
+            double w = Math.Max(2, Math.Abs((po - sp).Length - (pi - sp).Length));
+            dc.DrawGeometry(null, GetPen(A(Color.FromRgb(52, 211, 153), 0.18 * fade), w), mid);
+        }
+
+        foreach (var p in _t.ExoPlanets)
+        {
+            dc.DrawGeometry(null, GetPen(A(Color.FromRgb(140, 160, 200), 0.45 * fade), 1), Ring(p.A));
+            double period = double.IsNaN(p.PeriodDays) ? 365.25 * Math.Sqrt(Math.Pow(p.A, 3) / Math.Max(0.05, double.IsNaN(p.StarMass) ? 1 : p.StarMass)) : p.PeriodDays;
+            double ang = 2 * Math.PI * days / period + (p.Name.GetHashCode(StringComparison.Ordinal) & 0xFFF) / 4096.0 * 2 * Math.PI;
+            var pos = star + (e1 * Math.Cos(ang) + e2 * Math.Sin(ang)) * (p.A * auLy);
+            if (!ProjectWorld(pos, out var pp, out double pd)) continue;
+            if ((pd > starDepth) != behind) continue;
+            if (behind && (pp - sp).Length < spr) continue;
+            double rEarth = double.IsNaN(p.RadiusEarth) ? (double.IsNaN(p.MassEarth) ? 1 : Math.Clamp(Math.Pow(p.MassEarth, 0.55), 0.5, 14)) : p.RadiusEarth;
+            // Planeterna förstoras kraftigt – i rätt skala vore de mindre än en bildpunkt.
+            double r = Math.Clamp(2.2 + Math.Sqrt(rEarth) * 1.8, 2.5, 14);
+            var col = ObjectInfoBuilder.PlanetColor(p);
+            var toStar = (star - pos).Normalized();
+            double sx = toStar.Dot(_camR), sy = -toStar.Dot(_camU), len = Math.Sqrt(sx * sx + sy * sy);
+            var br = new RadialGradientBrush
+            {
+                GradientOrigin = len > 1e-6 ? new Point(0.5 + 0.35 * sx / len, 0.5 + 0.35 * sy / len) : new Point(0.5, 0.5), RadiusX = 0.8, RadiusY = 0.8,
+            };
+            br.GradientStops.Add(new GradientStop(A(Lerp(col, Colors.White, 0.25), fade), 0));
+            br.GradientStops.Add(new GradientStop(A(col, fade), 0.5));
+            br.GradientStops.Add(new GradientStop(A(Lerp(col, Colors.Black, 0.85), fade), 1));
+            br.Freeze();
+            dc.DrawEllipse(br, null, pp, r, r);
+            if (_u > 0.85)
+            {
+                string label = p.Name.StartsWith(_t.Name, StringComparison.Ordinal) ? p.Name[_t.Name.Length..].Trim() : p.Name;
+                if (label.Length == 0) label = p.Name;
+                var ft = new FormattedText(label + (p.InHabitableZone ? " · beboelig zon" : ""), System.Globalization.CultureInfo.CurrentUICulture,
+                    FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, GetBrush(A(p.InHabitableZone ? Color.FromRgb(110, 231, 183) : Color.FromRgb(210, 220, 240), fade)), dip);
+                dc.DrawText(ft, new Point(pp.X + r + 4, pp.Y - ft.Height / 2));
+            }
+        }
+    }
+
+    private readonly Stopwatch _animClock = Stopwatch.StartNew();
 
     /// <summary>En komet (kärna, koma och svans bort från solen) eller en dvärgplanet/asteroid (belyst klot).</summary>
     private void DrawSmallTarget(DrawingContext dc, SmallBody sb, Vec3 pos, Point tp, double tpr, Vec3 cam)

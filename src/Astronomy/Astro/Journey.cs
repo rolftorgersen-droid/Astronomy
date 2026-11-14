@@ -18,6 +18,8 @@ public sealed class JourneyTarget
     public DeepSkyObject? Dso { get; init; }
     public BodyState? Body { get; init; }
     public SmallBody? Small { get; init; }
+    /// <summary>Exoplaneterna kring målstjärnan (när man flyger till ett exoplanetsystem).</summary>
+    public List<Exoplanet> ExoPlanets { get; init; } = [];
     /// <summary>Stjärnans (eller solens) absoluta magnitud, för hur ljus den blir på vägen.</summary>
     public double AbsMag { get; init; } = double.NaN;
     public double Temperature { get; init; } = double.NaN;
@@ -97,6 +99,23 @@ public static class Journey
             };
         }
         return null;
+    }
+
+    /// <summary>Resa till en stjärna med exoplaneter. Null om läget eller avståndet saknas i katalogen.</summary>
+    public static JourneyTarget? ForExoSystem(Exoplanet p)
+    {
+        if (double.IsNaN(p.RaDeg) || double.IsNaN(p.DecDeg) || double.IsNaN(p.DistPc) || p.DistPc <= 0) return null;
+        var planets = Exoplanets.SystemOf(p).Where(x => !double.IsNaN(x.A) && x.A > 0).OrderBy(x => x.A).ToList();
+        double teff = double.IsNaN(p.StarTeff) ? 5500 : p.StarTeff;
+        double rSun = double.IsNaN(p.StarRadius) ? 1 : p.StarRadius;
+        double lum = double.IsNaN(p.StarLum) ? 1 : p.StarLum;
+        return new JourneyTarget
+        {
+            Name = p.Star, Dir = Vec3.FromSpherical(p.RaDeg, p.DecDeg), DistanceLy = p.DistLy, RadiusLy = rSun * 695_700 / KmPerLy,
+            Color = StarPhysics.ColorFromTemperature(teff), AbsMag = 4.74 - 2.5 * Math.Log10(Math.Max(1e-6, lum)), Temperature = teff,
+            RadiusSolar = rSun, ExoPlanets = planets,
+            Description = planets.Count == 1 ? $"{p.Star} har en känd planet, {p.Name}." : $"{p.Star} har {planets.Count} kända planeter.",
+        };
     }
 
     /// <summary>Farkoster och hastigheter att jämföra med (km/s).</summary>

@@ -142,6 +142,22 @@ public sealed class FlyWindow : Window
             t.Margin = new Thickness(0, 10, 0, 0);
             _arrival.Children.Add(t);
         }
+        if (_target.ExoPlanets.Count > 0)
+        {
+            _arrival.Children.Add(new TextBlock { Text = "PLANETERNA", Style = Res("Label"), Margin = new Thickness(0, 16, 0, 6) });
+            var sb = new System.Text.StringBuilder();
+            foreach (var p in _target.ExoPlanets)
+            {
+                sb.Append($"{p.Name} – {p.Kind}\n");
+                sb.Append($"· {p.A.ToString("0.000", Sv)} AE från stjärnan");
+                if (!double.IsNaN(p.PeriodDays)) sb.Append($" · ett varv på {(p.PeriodDays < 2 ? (p.PeriodDays * 24).ToString("0", Sv) + " timmar" : p.PeriodDays.ToString("0.#", Sv) + " dygn")}");
+                if (!double.IsNaN(p.Teq)) sb.Append($" · ≈ {(p.Teq - 273).ToString("0", Sv)} °C");
+                if (p.InHabitableZone) sb.Append(" · i den beboeliga zonen");
+                sb.Append($" · upptäckt {p.Year} ({p.Method})\n\n");
+            }
+            sb.Append("Banorna visas lutade så att de syns. Från jorden ser vi många av dessa system nästan från kanten – därför passerar planeterna framför stjärnan, och det är så de upptäcktes (transitmetoden). Det gröna bandet är den beboeliga zonen, där flytande vatten är möjligt. Planeterna är förstorade; en sekund motsvarar ett dygn.");
+            InfoRenderer.AddRichText(_arrival, sb.ToString());
+        }
         if (_target.Body is { } pb && Moons.Describe(pb.Info.Id, pb.Info.Name) is { Length: > 0 } moonText)
         {
             _arrival.Children.Add(new TextBlock { Text = "MÅNARNA", Style = Res("Label"), Margin = new Thickness(0, 16, 0, 6) });

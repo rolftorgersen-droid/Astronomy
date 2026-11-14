@@ -121,7 +121,15 @@ public partial class ExoplanetsView : UserControl
         Scatter.Selected = p;
         try
         {
-            InfoRenderer.Render(InfoHost, ObjectInfoBuilder.ForExoplanet(p), _deepExpanded, v => _deepExpanded = v);
+            WrapPanel? buttons = null;
+            if (Journey.ForExoSystem(p) is { } trip)
+            {
+                buttons = new WrapPanel { Margin = new Thickness(0, 12, 0, 4) };
+                var fly = new Button { Content = $"Flyg till {p.Star}", Style = (Style)FindResource("PrimaryButton"), ToolTip = "Res till stjärnan och se planeterna i sina banor" };
+                fly.Click += (_, _) => FlyWindow.Open(trip, SolarSystem.Compute(new SkyFrame(DateTime.UtcNow, 59.33, 18.07).T), Window.GetWindow(this));
+                buttons.Children.Add(fly);
+            }
+            InfoRenderer.Render(InfoHost, ObjectInfoBuilder.ForExoplanet(p), _deepExpanded, v => _deepExpanded = v, buttons);
         }
         catch (Exception ex)
         {
