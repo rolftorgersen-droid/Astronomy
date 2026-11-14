@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.4.0] – 2026-11-14
+
+- **Nytt**: Messierobjekten ritas som de ser ut på fotografier i stället för atlassymboler. Galaxer är avlånga med gulaktig kärna och blåare utkanter, vridna som på himlen, och de vi ser från kanten har ett mörkt stoftband. Klotformiga hopar är täta bollar av gula stjärnor, öppna hopar glesa grupper av blåvita stjärnor, nebulosor rosaröda gasmoln och planetariska nebulosor blågröna ringar.
+- **Förbättrat**: hur starkt ett objekt lyser beror på dess ytljusstyrka, så stora och ljussvaga galaxer blir svagare än små och ljusstarka. I kikar- och teleskopvyn visas de fortfarande som de gråa fläckar ögat ser.
+
 ## [1.3.0] – 2026-11-14
 
 - **Rättat**: tiden stod still i helskärm om tiden på Himlen nu var stoppad. Nu går helskärmen alltid vidare av sig själv, med en klocka som visar sekunderna.

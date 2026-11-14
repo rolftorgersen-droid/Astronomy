@@ -99,6 +99,7 @@ public sealed class SkyCanvas : FrameworkElement
     {
         _brushes.Clear();
         _pens.Clear();
+        _dsoArt.Clear();
         InvalidateVisual();
     }
 
@@ -322,9 +323,9 @@ public sealed class SkyCanvas : FrameworkElement
                 if (!s.ShowBelowHorizon && h.Z < -0.01) continue;
                 if (!Project(h, out var p) || !OnScreen(p, 60)) continue;
                 double sizeDeg = double.IsNaN(d.SizeArcmin) ? 0 : d.SizeArcmin / 60;
-                double r = Math.Clamp(sizeDeg / 2 * AstroMath.Deg * LocalScale(h), 4.5, 260);
+                double r = Math.Clamp(sizeDeg / 2 * AstroMath.Deg * LocalScale(h), _eyepiece is null ? 7 : 4.5, 260);
                 if (_eyepiece is not null) DrawDsoBlob(dc, d, p, r, lim);
-                else DrawDso(dc, d, p, r);
+                else DrawDsoArt(dc, d, h, p, r, lim);
                 dsoLabels.Add((d, p, r));
                 _hits.Add((p, Math.Max(r, 6), new SkySelection(Dso: d), 2));
             }
@@ -537,6 +538,187 @@ public sealed class SkyCanvas : FrameworkElement
         }
     }
 
+    // =====================================================================
+    //  Messierobjekten som bilder: galaxer, hopar och nebulosor ritade som de ser ut på fotografier
+    // =====================================================================
+
+    private readonly Dictionary<int, Drawing> _dsoArt = [];
+
+    /// <summary>
+    /// Ritar ett Messierobjekt som en mjuk bild i stället för en atlassymbol. Formen, storleken och vridningen
+    /// kommer från katalogen; färgerna är de som fotografier visar (ögat ser dem gråa – se kikarvyn).
+    /// </summary>
+    private void DrawDsoArt(DrawingContext dc, DeepSkyObject d, Vec3 h, Point p, double r, double lim)
+    {
+        // Ytljusstyrkan: samma ljus utspritt på en större yta ger ett svagare sken.
+        double s1 = double.IsNaN(d.SizeArcmin) ? 4 : d.SizeArcmin, s2 = double.IsNaN(d.Size2Arcmin) ? s1 : d.Size2Arcmin;
+        double surface = (double.IsNaN(d.Mag) ? 9 : d.Mag) + 2.5 * Math.Log10(Math.Max(1, s1 * s2));
+        double opacity = Math.Clamp((lim + 9.5 - surface) / 7, 0.45, 1);
+        double ratio = d.SizeArcmin > 0 && !double.IsNaN(d.Size2Arcmin) ? Math.Clamp(d.Size2Arcmin / d.SizeArcmin, 0.12, 1) : 1;
+
+        if (!_dsoArt.TryGetValue(d.M, out var art))
+        {
+            art = BuildDsoArt(d, ratio);
+            _dsoArt[d.M] = art;
+        }
+
+        double angle = DsoScreenAngle(d, h, p);
+        dc.PushOpacity(opacity);
+        dc.PushTransform(new MatrixTransform(Matrix.Identity * ScaleRotate(r, angle, p)));
+        dc.DrawDrawing(art);
+        dc.Pop();
+        DrawDsoStars(dc, d, p, r, ratio, angle);
+        dc.Pop();
+    }
+
+    private static Matrix ScaleRotate(double r, double angleDeg, Point p)
+    {
+        var m = Matrix.Identity;
+        m.Scale(r, r);
+        m.Rotate(angleDeg);
+        m.Translate(p.X, p.Y);
+        return m;
+    }
+
+    /// <summary>Storaxelns vinkel på skärmen: positionsvinkeln räknas från norr mot öster på himlen.</summary>
+    private double DsoScreenAngle(DeepSkyObject d, Vec3 h, Point p)
+    {
+        if (_frame is null) return 0;
+        double pa = double.IsNaN(d.AngleDeg) ? (d.M * 47) % 180 : d.AngleDeg;
+        var n = SkyFrame.Refract(_frame.ToHorizon(Vec3.FromSpherical(d.RaDeg, Math.Min(89.9, d.DecDeg + 0.2))));
+        var e = SkyFrame.Refract(_frame.ToHorizon(Vec3.FromSpherical(d.RaDeg + 0.2 / Math.Max(0.05, Math.Cos(d.DecDeg * AstroMath.Deg)), d.DecDeg)));
+        if (!Project(n, out var pn, -0.99) || !Project(e, out var pe, -0.99)) return -pa;
+        var vn = pn - p; var ve = pe - p;
+        if (vn.Length < 1e-6 || ve.Length < 1e-6) return -pa;
+        vn.Normalize(); ve.Normalize();
+        double c = Math.Cos(pa * AstroMath.Deg), s = Math.Sin(pa * AstroMath.Deg);
+        var axis = vn * c + ve * s;
+        return Math.Atan2(axis.Y, axis.X) * AstroMath.Rad;
+    }
+
+    private static RadialGradientBrush Glow(params (double Offset, Color C)[] stops)
+    {
+        var b = new RadialGradientBrush { GradientOrigin = new Point(0.5, 0.5) };
+        foreach (var (o, c) in stops) b.GradientStops.Add(new GradientStop(Tint(c), o));
+        b.Freeze();
+        return b;
+    }
+
+    /// <summary>Bilden i enhetsmått (radie 1, storaxeln längs x). Sparas per objekt.</summary>
+    private static Drawing BuildDsoArt(DeepSkyObject d, double ratio)
+    {
+        var g = new DrawingGroup();
+        var rnd = new Random(d.M * 7919);
+        void Ell(Brush b, double cx, double cy, double rx, double ry) =>
+            g.Children.Add(new GeometryDrawing(b, null, new EllipseGeometry(new Point(cx, cy), rx, ry)));
+
+        switch (d.Kind)
+        {
+            case DsoKind.Galaxy:
+            {
+                // Halo, skiva med gulaktig kärna och blåare utkanter, och för spiraler några rosa stjärnbildningsområden.
+                Ell(Glow((0, A(Rgb(255, 236, 210), 0.35)), (1, A(Rgb(200, 210, 255), 0))), 0, 0, 1.3, 1.3 * Math.Max(ratio, 0.18));
+                Ell(Glow((0, A(Rgb(255, 238, 200), 0.95)), (0.18, A(Rgb(255, 225, 180), 0.7)), (0.55, A(Rgb(190, 205, 255), 0.28)), (1, A(Rgb(150, 170, 255), 0))),
+                    0, 0, 1, Math.Max(ratio, 0.1));
+                if (ratio > 0.3)
+                {
+                    var knot = Glow((0, A(Rgb(255, 130, 170), 0.55)), (1, A(Rgb(255, 130, 170), 0)));
+                    for (int i = 0; i < 7; i++)
+                    {
+                        double t = rnd.NextDouble() * 2 * Math.PI, rr = 0.35 + rnd.NextDouble() * 0.5;
+                        Ell(knot, rr * Math.Cos(t), rr * Math.Sin(t) * ratio, 0.07, 0.07 * Math.Max(ratio, 0.4));
+                    }
+                }
+                else
+                {
+                    // Galaxer som vi ser från kanten har ett mörkt stoftband (som Sombrerogalaxen).
+                    var dust = new SolidColorBrush(Color.FromArgb(150, 10, 8, 12)); dust.Freeze();
+                    Ell(dust, 0, ratio * 0.08, 0.85, Math.Max(0.02, ratio * 0.16));
+                }
+                Ell(Glow((0, A(Colors.White, 0.95)), (1, A(Rgb(255, 240, 210), 0))), 0, 0, 0.16, 0.16 * Math.Max(ratio, 0.5));
+                break;
+            }
+            case DsoKind.GlobularCluster:
+                // Ett tätt klot av hundratusentals gamla, gulaktiga stjärnor.
+                Ell(Glow((0, A(Rgb(255, 240, 215), 0.85)), (0.25, A(Rgb(255, 228, 190), 0.55)), (0.6, A(Rgb(255, 220, 180), 0.15)), (1, A(Rgb(255, 220, 180), 0))), 0, 0, 1, 1);
+                break;
+            case DsoKind.OpenCluster or DsoKind.StarCloud:
+                Ell(Glow((0, A(Rgb(200, 215, 255), d.Kind == DsoKind.StarCloud ? 0.35 : 0.14)), (1, A(Rgb(200, 215, 255), 0))), 0, 0, 1, 1);
+                break;
+            case DsoKind.PlanetaryNebula:
+                // En gasring som en döende stjärna kastat av sig: blågrön inuti (syre), röd ytterkant (väte).
+                Ell(Glow((0, A(Rgb(120, 220, 230), 0.25)), (0.45, A(Rgb(110, 230, 210), 0.55)), (0.72, A(Rgb(150, 235, 200), 0.85)),
+                         (0.86, A(Rgb(240, 110, 120), 0.6)), (1, A(Rgb(240, 110, 120), 0))), 0, 0, 1, Math.Max(ratio, 0.6));
+                Ell(Glow((0, A(Colors.White, 0.9)), (1, A(Colors.White, 0))), 0, 0, 0.08, 0.08);
+                break;
+            case DsoKind.SupernovaRemnant:
+                // Krabbnebulosan: rödorange trådar runt ett blåaktigt sken från pulsaren.
+                for (int i = 0; i < 9; i++)
+                {
+                    double t = rnd.NextDouble() * 2 * Math.PI, rr = 0.2 + rnd.NextDouble() * 0.55;
+                    Ell(Glow((0, A(Rgb(250, 140, 90), 0.55)), (1, A(Rgb(250, 120, 80), 0))), rr * Math.Cos(t), rr * Math.Sin(t) * ratio, 0.45, 0.35);
+                }
+                Ell(Glow((0, A(Rgb(170, 190, 255), 0.7)), (1, A(Rgb(170, 190, 255), 0))), 0, 0, 0.55, 0.45);
+                break;
+            case DsoKind.DoubleStar or DsoKind.Asterism:
+                break; // bara stjärnorna
+            default:
+            {
+                // Emissionsnebulosa: moln av glödande väte (rosarött) med blågröna partier och mörka stoftstråk.
+                var palette = new[] { Rgb(245, 95, 125), Rgb(235, 110, 160), Rgb(250, 130, 120), Rgb(120, 200, 215) };
+                for (int i = 0; i < 11; i++)
+                {
+                    double t = rnd.NextDouble() * 2 * Math.PI, rr = Math.Sqrt(rnd.NextDouble()) * 0.6;
+                    var c = palette[i % 7 == 3 ? 3 : rnd.Next(3)];
+                    double size = 0.3 + rnd.NextDouble() * 0.5;
+                    Ell(Glow((0, A(c, 0.45)), (0.5, A(c, 0.2)), (1, A(c, 0))), rr * Math.Cos(t), rr * Math.Sin(t) * ratio, size, size * (0.6 + rnd.NextDouble() * 0.6));
+                }
+                var lane = new SolidColorBrush(Color.FromArgb(70, 6, 6, 12)); lane.Freeze();
+                for (int i = 0; i < 2; i++)
+                {
+                    double t = rnd.NextDouble() * 2 * Math.PI;
+                    Ell(lane, 0.45 * Math.Cos(t), 0.45 * Math.Sin(t), 0.35, 0.07);
+                }
+                break;
+            }
+        }
+        g.Freeze();
+        return g;
+    }
+
+    /// <summary>Stjärnorna i hopar ritas i bildpunkter (inte skalade), och bara när objektet är tillräckligt stort.</summary>
+    private void DrawDsoStars(DrawingContext dc, DeepSkyObject d, Point p, double r, double ratio, double angle)
+    {
+        int n = d.Kind switch
+        {
+            DsoKind.GlobularCluster => r < 12 ? 0 : (int)Math.Min(220, r * 3),
+            DsoKind.OpenCluster or DsoKind.ClusterNebula => (int)Math.Clamp(r * 1.2, 6, 90),
+            DsoKind.StarCloud => r < 15 ? 0 : (int)Math.Min(250, r * 2),
+            DsoKind.DoubleStar => 2,
+            DsoKind.Asterism => 4,
+            _ => 0,
+        };
+        if (n == 0) return;
+        var rnd = new Random(d.M * 104729);
+        bool globular = d.Kind == DsoKind.GlobularCluster;
+        double ca = Math.Cos(angle * AstroMath.Deg), sa = Math.Sin(angle * AstroMath.Deg);
+        for (int i = 0; i < n; i++)
+        {
+            double rr = globular
+                ? Math.Min(1.1, Math.Abs(Gauss(rnd)) * 0.38)   // tätast i mitten
+                : Math.Sqrt(rnd.NextDouble()) * 0.95;
+            double t = rnd.NextDouble() * 2 * Math.PI;
+            double x = rr * Math.Cos(t), y = rr * Math.Sin(t) * (globular ? 1 : Math.Max(ratio, 0.6));
+            var q = new Point(p.X + r * (x * ca - y * sa), p.Y + r * (x * sa + y * ca));
+            double size = globular ? 0.55 + rnd.NextDouble() * 0.6 : 0.7 + rnd.NextDouble() * rnd.NextDouble() * 1.6;
+            var col = globular ? Rgb(255, 232, 200) : rnd.NextDouble() < 0.8 ? Rgb(205, 220, 255) : Rgb(255, 225, 180);
+            dc.DrawEllipse(GetBrush(A(col, 0.55 + rnd.NextDouble() * 0.4)), null, q, size, size);
+        }
+    }
+
+    private static double Gauss(Random rnd) =>
+        Math.Sqrt(-2 * Math.Log(1 - rnd.NextDouble())) * Math.Cos(2 * Math.PI * rnd.NextDouble());
+
     private static Color DsoColor(DsoKind k) => k switch
     {
         DsoKind.Galaxy => Rgb(255, 170, 120),
@@ -544,36 +726,6 @@ public sealed class SkyCanvas : FrameworkElement
         DsoKind.PlanetaryNebula => Rgb(110, 220, 230),
         _ => Rgb(130, 220, 150),
     };
-
-    /// <summary>Symboler som i stjärnatlaser: ellips för galax, ring med kors för klotformig hop, streckad ring för öppen hop, ruta för nebulosa.</summary>
-    private void DrawDso(DrawingContext dc, DeepSkyObject d, Point p, double r)
-    {
-        var c = DsoColor(d.Kind);
-        var pen = GetPen(A(c, 0.85), 1.3);
-        switch (d.Kind)
-        {
-            case DsoKind.Galaxy:
-                double ratio = double.IsNaN(d.Size2Arcmin) || double.IsNaN(d.SizeArcmin) || d.SizeArcmin <= 0 ? 0.5 : Math.Clamp(d.Size2Arcmin / d.SizeArcmin, 0.25, 1);
-                dc.DrawEllipse(GetBrush(A(c, 0.12)), pen, p, r, Math.Max(2.5, r * ratio));
-                break;
-            case DsoKind.GlobularCluster:
-                dc.DrawEllipse(GetBrush(A(c, 0.12)), pen, p, r, r);
-                dc.DrawLine(pen, new Point(p.X - r, p.Y), new Point(p.X + r, p.Y));
-                dc.DrawLine(pen, new Point(p.X, p.Y - r), new Point(p.X, p.Y + r));
-                break;
-            case DsoKind.OpenCluster or DsoKind.Asterism or DsoKind.StarCloud or DsoKind.DoubleStar:
-                dc.DrawEllipse(null, GetPen(A(c, 0.85), 1.3, dashed: true), p, r, r);
-                break;
-            case DsoKind.PlanetaryNebula:
-                dc.DrawEllipse(null, pen, p, r, r);
-                dc.DrawEllipse(GetBrush(A(c, 0.9)), null, p, 1.6, 1.6);
-                break;
-            default:
-                dc.DrawRectangle(GetBrush(A(c, 0.1)), pen, new Rect(p.X - r, p.Y - r, 2 * r, 2 * r));
-                if (d.Kind == DsoKind.ClusterNebula) dc.DrawEllipse(null, GetPen(A(Rgb(250, 215, 110), 0.8), 1, dashed: true), p, r * 0.6, r * 0.6);
-                break;
-        }
-    }
 
     private static double StarRadius(double mag) => Math.Max(0.75, 0.55 + 0.62 * (6.5 - mag));
 

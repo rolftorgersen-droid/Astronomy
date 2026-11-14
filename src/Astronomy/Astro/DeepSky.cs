@@ -18,6 +18,8 @@ public sealed class DeepSkyObject
     /// <summary>Största utsträckning i bågminuter.</summary>
     public double SizeArcmin { get; init; } = double.NaN;
     public double Size2Arcmin { get; init; } = double.NaN;
+    /// <summary>Positionsvinkel för storaxeln, grader från norr mot öster (NaN = okänd).</summary>
+    public double AngleDeg { get; init; } = double.NaN;
     public string Swedish { get; init; } = "";
     /// <summary>Avstånd i ljusår (0 = okänt i programmet).</summary>
     public double DistLy { get; init; }
@@ -107,7 +109,7 @@ public static class DeepSky
                 list.Add(new DeepSkyObject
                 {
                     M = m, Other = f[1], RaDeg = ra, DecDeg = dec, Kind = kind, Con = f[5],
-                    Mag = Num(f[6]), SizeArcmin = Num(f[7]), Size2Arcmin = Num(f[8]),
+                    Mag = Num(f[6]), SizeArcmin = Num(f[7]), Size2Arcmin = Num(f[8]), AngleDeg = Num(f[9]),
                     Swedish = k.Name ?? "", DistLy = k.Ly, Note = k.Note ?? "",
                     Dir = Vec3.FromSpherical(ra, dec),
                 });
