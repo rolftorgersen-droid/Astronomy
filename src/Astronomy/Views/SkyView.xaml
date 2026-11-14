@@ -143,6 +143,21 @@
                     <TextBlock x:Name="HintText" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,12,0,0"
                                Foreground="#A0AECB" FontSize="12" TextWrapping="Wrap" MaxWidth="360"
                                Text="Dra för att titta runt · rulla för att zooma · klicka på ett objekt · dubbelklicka för att centrera" />
+                    <!-- Guidad tur -->
+                    <Border x:Name="TourPanel" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,0,0,56"
+                            MaxWidth="540" CornerRadius="12" Padding="18,14" Background="#E6141B31" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock x:Name="TourStepText" Style="{StaticResource Label}" />
+                            <TextBlock x:Name="TourTitle" FontSize="18" FontWeight="SemiBold" Margin="0,4,0,6" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TourText" FontSize="13.5" LineHeight="20" TextWrapping="Wrap" />
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button x:Name="TourPrev" Style="{StaticResource ToolButton}" Content="← Föregående" Click="TourPrev_Click" Margin="0,0,6,0" />
+                                <Button x:Name="TourNext" Style="{StaticResource PrimaryButton}" Content="Nästa →" Click="TourNext_Click" Margin="0,0,6,0" />
+                                <Button x:Name="TourFly" Style="{StaticResource ToolButton}" Content="Flyg dit" Click="TourFly_Click" Margin="0,0,6,0" />
+                                <Button Style="{StaticResource GhostButton}" Content="Avsluta turen" Click="TourEnd_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
 

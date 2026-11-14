@@ -386,6 +386,75 @@ public partial class SkyView : UserControl
     private void UpdateWallpaperButton() =>
         WallpaperButtonText.Text = SkyScreens.WallpaperActive ? "Bakgrunden är på" : "Skrivbordsbakgrund";
 
+    // ---------------------------------------------------------------- Guidade turer
+
+    private Tour? _tour;
+    private int _tourStep;
+
+    public void StartTour(Tour tour)
+    {
+        _tour = tour;
+        _tourStep = 0;
+        TourPanel.Visibility = Visibility.Visible;
+        ApplyTourStep();
+    }
+
+    private void ApplyTourStep()
+    {
+        if (_tour is null) return;
+        var st = _tour.Steps[_tourStep];
+        var target = st.Target?.Invoke();
+        if (st.Time is not null) GoTo(st.Time(), target);
+        else if (target is not null) SelectAndCenter(target);
+        if (target is null) Sky.Selected = null;
+        if (!double.IsNaN(st.Az)) Sky.ViewAz = st.Az;
+        if (!double.IsNaN(st.Alt)) Sky.ViewAlt = st.Alt;
+        if (!double.IsNaN(st.Fov)) Sky.Fov = st.Fov;
+        HintText.Visibility = Visibility.Collapsed;
+        TourStepText.Text = $"{_tour.Title.ToUpperInvariant()} · STEG {_tourStep + 1} AV {_tour.Steps.Count}";
+        TourTitle.Text = st.Title;
+        TourText.Text = st.Text;
+        TourPrev.IsEnabled = _tourStep > 0;
+        TourNext.Content = _tourStep < _tour.Steps.Count - 1 ? "Nästa →" : "Klar";
+        TourFly.Visibility = st.OfferFly && target is not null && Journey.Create(target, _bodies, null) is not null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void TourPrev_Click(object sender, RoutedEventArgs e) { if (_tourStep > 0) { _tourStep--; ApplyTourStep(); } }
+
+    private void TourNext_Click(object sender, RoutedEventArgs e)
+    {
+        if (_tour is null) return;
+        if (_tourStep < _tour.Steps.Count - 1) { _tourStep++; ApplyTourStep(); }
+        else TourEnd_Click(sender, e);
+    }
+
+    private void TourFly_Click(object sender, RoutedEventArgs e)
+    {
+        if (_tour?.Steps[_tourStep].Target?.Invoke() is { } t && Journey.Create(t, _bodies, BuildInfoFor(t)) is { } trip)
+            FlyWindow.Open(trip, _bodies, Window.GetWindow(this));
+    }
+
+    private ObjectInfo? BuildInfoFor(SkySelection sel)
+    {
+        try
+        {
+            return sel switch
+            {
+                { Star: { } s } => ObjectInfoBuilder.ForStar(s, _frame, _city),
+                { Dso: { } d } => ObjectInfoBuilder.ForDso(d, _frame, _city),
+                { Body: { } b } => ObjectInfoBuilder.ForBody(_bodies.First(x => ReferenceEquals(x.Info, b)), _frame, _city, _bodies),
+                _ => null,
+            };
+        }
+        catch (Exception) { return null; }
+    }
+
+    private void TourEnd_Click(object sender, RoutedEventArgs e)
+    {
+        _tour = null;
+        TourPanel.Visibility = Visibility.Collapsed;
+    }
+
     private void MagSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (MagText is null) return;

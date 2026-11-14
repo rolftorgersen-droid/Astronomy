@@ -6,7 +6,7 @@ public sealed record TonightItem(string Name, string Kind, double Magnitude, Dat
 
 /// <summary>Kvällens mörker, månen och vad som syns.</summary>
 public sealed record TonightPlan(DateTime DarkStartUtc, DateTime DarkEndUtc, string DarkKind, double MoonIllum, DateTime? MoonUpUtc,
-    DateTime? MoonDownUtc, double MoonMaxAltInDark, List<TonightItem> Planets, List<TonightItem> DeepSky, List<TonightItem> Comets,
+    DateTime? MoonDownUtc, double MoonMaxAltInDark, double MoonUpFraction, List<TonightItem> Planets, List<TonightItem> DeepSky, List<TonightItem> Comets,
     List<TonightItem> Stars);
 
 /// <summary>Räknar ut kvällens observationsplan för en ort: mörker, månen, planeter, djuprymdsobjekt och kometer.</summary>
@@ -58,6 +58,7 @@ public static class TonightPlanner
         double moonMax = -90; DateTime? moonUp = null, moonDown = null;
         bool prevUp = false;
         double illum = 0;
+        int upCount = 0;
         for (int i = 0; i < dark.Count; i++)
         {
             var mb = SolarSystem.ComputeBody(SolarSystem.Moon, dark[i].T);
@@ -65,6 +66,7 @@ public static class TonightPlanner
             double alt = SkyFrame.AltAz(Topocentric.Horizon(mb, dark[i])).AltDeg;
             moonMax = Math.Max(moonMax, alt);
             bool up = alt > 0;
+            if (up) upCount++;
             if (i > 0 && up && !prevUp) moonUp ??= dark[i].Utc;
             if (i > 0 && !up && prevUp) moonDown ??= dark[i].Utc;
             prevUp = up;
@@ -137,7 +139,7 @@ public static class TonightPlanner
             stars.Add(new TonightItem(st.Proper, Constellations.SwedishName(st.Con), st.Mag, t, alt, az, rise, set, "blotta ögat", new SkySelection(Star: st)));
         }
 
-        return new TonightPlan(darkStart, darkEnd, w.kind, illum, moonUp, moonDown, moonMax, planets, dsos, cm,
+        return new TonightPlan(darkStart, darkEnd, w.kind, illum, moonUp, moonDown, moonMax, (double)upCount / dark.Count, planets, dsos, cm,
             stars.OrderBy(s => s.Magnitude).Take(8).ToList());
     }
 

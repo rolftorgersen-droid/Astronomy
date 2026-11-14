@@ -62,6 +62,14 @@ public partial class MainWindow : Window
         if (_views.TryGetValue("Sky", out var v) && v is SkyView sky) sky.GoTo(utc, target);
     }
 
+    /// <summary>Startar en guidad tur på himlen.</summary>
+    public void StartTour(Astro.Tour tour)
+    {
+        NavSky.IsChecked = true;
+        Navigate("Sky");
+        if (_views.TryGetValue("Sky", out var v) && v is SkyView sky) sky.StartTour(tour);
+    }
+
     /// <summary>Visar en sida (används av skärmbildsläget).</summary>
     public void ShowView(string key) => Navigate(key);
     public object? CurrentView => Host.Content;
@@ -84,6 +92,7 @@ public partial class MainWindow : Window
                 "Exo" => new ExoplanetsView(),
                 "Cosmos" => new CosmosView(),
                 "Quiz" => new QuizView(),
+                "Tours" => new ToursView(),
                 "Lab" => new LabView(),
                 "Chart" => new StarChartView(),
                 "About" => new AboutView(),

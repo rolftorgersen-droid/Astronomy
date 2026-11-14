@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 1.15.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 1.16.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -20,6 +20,7 @@ Programmet uppdaterar sig självt när en ny version finns.
 - Flyg dit (1.6): res till stjärnor, nebulosor, galaxer och planeter – och se hur lång tid det skulle ta på riktigt
 - Kometer och dvärgplaneter (1.14): banor från JPL och Minor Planet Center, på himlen och i Flyg dit
 - I kväll (1.15): mörker, måne, molnprognos från SMHI och vad som syns – med bästa tid och riktning
+- Guidade turer (1.16): programmet visar himlen och berättar – en stjärnas liv, Vintergatan, årstiderna och avstånden i universum
 - Messierkatalogens nebulosor, stjärnhopar och galaxer med atlas-symboler, avstånd, verklig storlek och fysik (0.7)
 
 ## Händelser (version 0.8)

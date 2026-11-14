@@ -98,6 +98,9 @@
                     </RadioButton>
 
                     <TextBlock Text="LÄR DIG" Style="{StaticResource Label}" Margin="12,22,0,8" />
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Tours" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE7C1;" /><TextBlock Text="Guidade turer" /></StackPanel>
+                    </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Lab" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE9F9;" /><TextBlock Text="Fysiklabb" /></StackPanel>
                     </RadioButton>

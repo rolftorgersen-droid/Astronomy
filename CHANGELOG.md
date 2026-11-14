@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.16.0] – 2026-11-14
+
+- **Nytt**: *Guidade turer* – programmet styr himlen och berättar, steg för steg: *En stjärnas liv* (från Orionnebulosan via Plejaderna, solen och Betelgeuse till Krabbnebulosan), *Vintergatan – vår galax*, *Varför har vi årstider?* och *Avstånd i universum*. Tiderna väljs så att objekten står bra från Sverige, och från många steg kan du flyga dit direkt.
+- **Förbättrat**: *I kväll* säger nu till när månen bara står uppe en kort stund under mörkret, i stället för att varna i onödan.
+
 ## [1.15.0] – 2026-11-14
 
 - **Nytt**: *I kväll* – kvällens observationsplan för din stad. När det blir mörkt (och om det bara blir skymning under ljusa sommarnätter), hur mycket månen lyser och när den går upp och ned, och vad som är värt att titta på: planeterna, ISS-passager, kometer, de ljusaste stjärnorna och Messierobjekt för kikare och teleskop – med bästa tid, höjd och riktning. *Visa på himlen* tar dig dit vid rätt tid.

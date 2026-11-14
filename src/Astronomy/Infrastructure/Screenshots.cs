@@ -59,6 +59,9 @@ public static class Screenshots
                 if (SkyCanvasOf(main) is { } c) c.Fov = 8;
             });
 
+            await Shot(main, "06_tur_stjarnas_liv", () => main.StartTour(Tours.All[0]));
+            await Shot(main, "07_tour_ui", () => main.ShowView("Tours"));
+
             // --- Övriga sidor
             foreach (var (key, name) in new[]
                      {

@@ -69,6 +69,7 @@ public partial class TonightView : UserControl
         var top = new WrapPanel();
         top.Children.Add(Card("MÖRKER", $"{T(plan.DarkStartUtc)} – {T(plan.DarkEndUtc)}", plan.DarkKind, 260));
         string moonText = plan.MoonMaxAltInDark < 0 ? "Månen är under horisonten hela natten – perfekt för svaga objekt."
+            : plan.MoonUpFraction < 0.25 ? "Månen står uppe bara en kort stund när det är mörkt – resten av natten är himlen mörk."
             : plan.MoonIllum > 0.6 ? "Ljus måne som bleker svaga nebulosor och galaxer. Planeter, månen själv och ljusa stjärnhopar går bra."
             : plan.MoonIllum > 0.25 ? "Halvmåne – svaga galaxer blir svåra medan den står uppe."
             : "Smal måne som stör lite.";
