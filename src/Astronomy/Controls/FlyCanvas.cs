@@ -550,13 +550,37 @@ public sealed class FlyCanvas : FrameworkElement
         var (hzIn, hzOut) = _t.ExoPlanets[0].HabitableZone;
         if (!double.IsNaN(hzIn))
         {
-            var mid = Ring((hzIn + hzOut) / 2);
-            ProjectWorld(star + e1 * (hzOut * auLy), out var po, out _);
-            ProjectWorld(star + e1 * (hzIn * auLy), out var pi, out _);
-            double w = Math.Max(2, Math.Abs((po - sp).Length - (pi - sp).Length));
-            var hzPen = new Pen(new SolidColorBrush(A(Color.FromRgb(52, 211, 153), 0.16 * fade)), w) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Round };
-            hzPen.Freeze();
-            dc.DrawGeometry(null, hzPen, mid);
+            // Fyllt band (yttre kant fram, inre kant tillbaka) för varje sammanhängande del på rätt sida om stjärnan,
+            // så att bandet blir jämnt och möts utan glapp där det går från bakom till framför stjärnan.
+            const int n = 180;
+            var band = new StreamGeometry();
+            using (var ctx = band.Open())
+            {
+                var outer = new List<Point>(); var inner = new List<Point>();
+                void Flush()
+                {
+                    if (outer.Count >= 2)
+                    {
+                        ctx.BeginFigure(outer[0], true, true);
+                        for (int k = 1; k < outer.Count; k++) ctx.LineTo(outer[k], false, false);
+                        for (int k = inner.Count - 1; k >= 0; k--) ctx.LineTo(inner[k], false, false);
+                    }
+                    outer.Clear(); inner.Clear();
+                }
+                for (int i = 0; i <= n; i++)
+                {
+                    double t = 2 * Math.PI * i / n;
+                    var dir = e1 * Math.Cos(t) + e2 * Math.Sin(t);
+                    bool okM = ProjectWorld(star + dir * ((hzIn + hzOut) / 2 * auLy), out _, out double dm);
+                    bool okO = ProjectWorld(star + dir * (hzOut * auLy), out var po, out _);
+                    bool okI = ProjectWorld(star + dir * (hzIn * auLy), out var pi, out _);
+                    if (!okM || !okO || !okI || (dm > starDepth) != behind) { Flush(); continue; }
+                    outer.Add(po); inner.Add(pi);
+                }
+                Flush();
+            }
+            band.Freeze();
+            dc.DrawGeometry(new SolidColorBrush(A(Color.FromRgb(52, 211, 153), 0.16 * fade)), null, band);
         }
 
         foreach (var p in _t.ExoPlanets)

@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.17.2] – 2026-11-14
+
+- **Rättat**: den beboeliga zonen ritas nu som ett jämnt band utan glapp vid sidorna av stjärnan.
+
 ## [1.17.1] – 2026-11-14
 
 - **Rättat**: den beboeliga zonen i exoplanetsystemen hade runda klumpar i kanterna där bandet delas framför och bakom stjärnan.
