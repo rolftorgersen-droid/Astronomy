@@ -30,6 +30,7 @@ som läromedel. Fokus på riktig fysik – aldrig astrologi. All text i programm
 - `Astro/QuizBank.cs` + `Views/QuizView` – Quiz (rätt svar står först i banken, alternativen blandas vid visning).
 - `Controls/StarChart.cs` (`ChartRenderer`, A4) + `Views/StarChartView` – Stjärnkarta att skriva ut (PrintDialog → PDF, PNG).
 - `Views/SkyScreenWindow.cs` (`SkyScreens`), `SkyScreensDialog` + `Services/DesktopScreens.cs` – helskärm och levande skrivbordsbakgrund (WorkerW bakom ikonerna, även Windows 11 24H2).
+- `Astro/Moons.cs` – planeternas månar: antal kända (uppdatera vid nya upptäckter) och fakta om de största; ritas i FlyCanvas.
 - `Controls/SphereTextures.cs` – riktiga ytkartor (`Assets/Planets`, Solar System Scope CC BY 4.0) lagda på klot per bildpunkt; stjärnytor från solkartan.
 - `Controls/PlanetRenderer.cs` – planeternas och månens ytor, poler, fas, atmosfär och ringar (används av FlyCanvas och OrbitCanvas).
 - `Astro/Journey.cs` + `Controls/FlyCanvas.cs` + `Views/FlyWindow.cs` – Flyg dit (3D-resa genom stjärnornas verkliga lägen, restider på riktigt, tidsdilatation).

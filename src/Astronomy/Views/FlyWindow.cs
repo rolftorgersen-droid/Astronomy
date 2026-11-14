@@ -134,6 +134,11 @@ public sealed class FlyWindow : Window
             t.Margin = new Thickness(0, 10, 0, 0);
             _arrival.Children.Add(t);
         }
+        if (_target.Body is { } pb && Moons.Describe(pb.Info.Id, pb.Info.Name) is { Length: > 0 } moonText)
+        {
+            _arrival.Children.Add(new TextBlock { Text = "MÅNARNA", Style = Res("Label"), Margin = new Thickness(0, 16, 0, 6) });
+            InfoRenderer.AddRichText(_arrival, moonText);
+        }
         _arrival.Children.Add(new TextBlock
         {
             Text = "Resan i programmet går mycket fortare än ljuset – men vägen, avstånden och hur stjärnorna flyttar sig och ljusnar är på riktigt.",

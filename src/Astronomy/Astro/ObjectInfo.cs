@@ -241,7 +241,12 @@ public static class ObjectInfoBuilder
         info.Facts.Add(("Rotation", bi.Day));
         info.Facts.Add((bi.Kind == BodyKind.Planet ? "Ett varv runt solen" : bi.Kind == BodyKind.Moon ? "Månad" : "Galaktiskt år", bi.Year));
         info.Facts.Add(("Temperatur", bi.Temperature));
-        if (bi.Kind != BodyKind.Moon) info.Facts.Add((bi.Kind == BodyKind.Sun ? "Planeter" : "Månar", bi.Moons));
+        if (bi.Kind == BodyKind.Sun) info.Facts.Add(("Planeter", bi.Moons));
+        else if (bi.Kind == BodyKind.Planet)
+        {
+            info.Facts.Add(("Månar", Moons.CountText(bi.Id)));
+            if (Moons.Describe(bi.Id, bi.Name) is { Length: > 0 } md) info.Deep.Add(($"{bi.Name}s månar".Replace("ss månar", "s månar"), md));
+        }
 
         switch (bi.Kind)
         {
@@ -419,7 +424,12 @@ public static class ObjectInfoBuilder
         info.Facts.Add(("Rotation", b.Day));
         info.Facts.Add((b.Kind == BodyKind.Planet ? "Ett varv runt solen" : b.Kind == BodyKind.Moon ? "Månad" : "Galaktiskt år", b.Year));
         info.Facts.Add(("Temperatur", b.Temperature));
-        if (b.Kind != BodyKind.Moon) info.Facts.Add((b.Kind == BodyKind.Sun ? "Planeter" : "Månar", b.Moons));
+        if (b.Kind == BodyKind.Sun) info.Facts.Add(("Planeter", b.Moons));
+        else if (b.Kind == BodyKind.Planet)
+        {
+            info.Facts.Add(("Månar", Moons.CountText(b.Id)));
+            if (Moons.Describe(b.Id, b.Name) is { Length: > 0 } md) info.Deep.Add(($"{b.Name}s månar".Replace("ss månar", "s månar"), md));
+        }
 
         info.Deep.Add(("Solsystemet är tomt",
             "Krymp solen till en apelsin (10 cm). Då är jorden ett sandkorn 11 meter bort, Jupiter en körsbärskärna 56 meter bort " +

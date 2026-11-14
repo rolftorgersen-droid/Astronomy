@@ -83,7 +83,8 @@ public sealed class FlyCanvas : FrameworkElement
         // Var resan slutar: så nära att målet syns ordentligt.
         _stopLy = t.Dso is not null
             ? t.RadiusLy / Math.Tan(26 * AstroMath.Deg)
-            : t.RadiusLy * (t.Body is not null && t.Body.Info.Kind != BodyKind.Sun ? 7 : 14);
+            : t.RadiusLy * (t.Body is null || t.Body.Info.Kind == BodyKind.Sun ? 14
+                : Moons.Of(t.Body.Info.Id).Count > 0 ? 10 : 7); // lite längre bort vid planeter med månar, så att de syns
         _stopLy = Math.Min(_stopLy, t.DistanceLy * 0.5);
         _duration = t.Interstellar ? 14 : 9;
         if (t.Dso is { } dso)
@@ -252,7 +253,10 @@ public sealed class FlyCanvas : FrameworkElement
         else if (_t.Body is { } body && body.Info.Kind != BodyKind.Sun)
         {
             double mag = body.Magnitude + 5 * Math.Log10(td / Math.Max(1e-15, _t.DistanceLy));
-            DrawBodyDisk(dc, body, tp, Math.Max(tpr, Math.Clamp(0.6 + 0.5 * (6.5 - mag), 1.2, 6)), cam, target, f, r, up);
+            double bpr = Math.Max(tpr, Math.Clamp(0.6 + 0.5 * (6.5 - mag), 1.2, 6));
+            DrawMoons(dc, body, target, tp, bpr, behind: true);
+            DrawBodyDisk(dc, body, tp, bpr, cam, target, f, r, up);
+            DrawMoons(dc, body, target, tp, bpr, behind: false);
         }
         else
         {
@@ -362,6 +366,57 @@ public sealed class FlyCanvas : FrameworkElement
         if (depth <= 1e-18) { p = default; return false; }
         p = new Point(_cxs + _focal * v.Dot(_camR) / depth, _cys - _focal * v.Dot(_camU) / depth);
         return true;
+    }
+
+    /// <summary>
+    /// Planetens största månar i sina banor runt planetens ekvator. Avstånd och storlek stämmer;
+    /// var i banan varje måne befinner sig är ungefärligt (beräknat från omloppstiden).
+    /// </summary>
+    private void DrawMoons(DrawingContext dc, BodyState planet, Vec3 center, Point pc, double ppr, bool behind)
+    {
+        var list = Moons.Of(planet.Info.Id);
+        if (list.Count == 0 || _u < 0.35) return;
+        var pole = PlanetRenderer.PoleEquatorial(planet.Info.Id);
+        var e1 = pole.Cross(Math.Abs(pole.Z) < 0.9 ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0)).Normalized();
+        var e2 = pole.Cross(e1);
+        double days = (DateTime.UtcNow - new DateTime(2000, 1, 1, 12, 0, 0, DateTimeKind.Utc)).TotalDays;
+        const double kmToLy = 1 / Journey.KmPerLy;
+        var sunPos = (planet.Geo - planet.Helio) * (Journey.KmPerAu / Journey.KmPerLy);
+        if (!ProjectWorld(center, out _, out double centerDepth)) return;
+        double fade = Math.Clamp((_u - 0.35) / 0.3, 0, 1);
+        foreach (var m in list)
+        {
+            double offset = (m.Name.GetHashCode(StringComparison.Ordinal) & 0xFFFF) / 65536.0 * 2 * Math.PI;
+            double th = 2 * Math.PI * days / m.PeriodDays + offset;
+            var pos = center + (e1 * Math.Cos(th) + e2 * Math.Sin(th)) * (m.DistanceKm * kmToLy);
+            if (!ProjectWorld(pos, out var sp, out double depth)) continue;
+            if ((depth > centerDepth) != behind) continue;
+            if (sp.X < -40 || sp.Y < -40 || sp.X > ActualWidth + 40 || sp.Y > ActualHeight + 40) continue;
+            // Bakom planeten: skymd av skivan
+            if (behind && (sp - pc).Length < ppr) continue;
+            double d = (pos - _camPos).Length;
+            double mr = Math.Max(1.8, _focal * m.RadiusKm * kmToLy / d);
+            // Belyst från solens håll: ljust centrum förskjutet mot solen
+            var toSun = (sunPos - pos).Normalized();
+            double sx = toSun.Dot(_camR), sy = -toSun.Dot(_camU), len = Math.Sqrt(sx * sx + sy * sy);
+            var lit = new RadialGradientBrush
+            {
+                GradientOrigin = len > 1e-6 ? new Point(0.5 + 0.35 * sx / len, 0.5 + 0.35 * sy / len) : new Point(0.5, 0.5),
+                RadiusX = 0.8, RadiusY = 0.8,
+            };
+            lit.GradientStops.Add(new GradientStop(A(Lerp(m.Color, Colors.White, 0.2), fade), 0));
+            lit.GradientStops.Add(new GradientStop(A(m.Color, fade), 0.5));
+            lit.GradientStops.Add(new GradientStop(A(Lerp(m.Color, Colors.Black, 0.85), fade), 1));
+            lit.Freeze();
+            dc.DrawEllipse(lit, null, sp, mr, mr);
+            if (_u > 0.8)
+            {
+                var ft = new FormattedText(m.Name, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                    new Typeface("Segoe UI"), 12, GetBrush(A(Color.FromRgb(210, 220, 240), Math.Clamp((_u - 0.8) / 0.15, 0, 1))),
+                    VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                dc.DrawText(ft, new Point(sp.X + mr + 4, sp.Y - ft.Height / 2));
+            }
+        }
     }
 
     /// <summary>En planet eller måne med yta, fas, atmosfär och ringar.</summary>

@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.9.0] – 2026-11-14
+
+- **Nytt**: planeternas månar. Informationen om Mars, Jupiter, Saturnus, Uranus och Neptunus visar hur många månar som är kända i dag (Saturnus 293, Jupiter 115, Uranus 29, Neptunus 16, Mars 2), och under Fördjupning finns de största månarna med storlek, avstånd, omloppstid, vad de består av och vad som gör dem speciella – Io:s vulkaner, havet under Europas is, Titans metansjöar, gejsrarna på Enceladus, Triton som går baklänges och mycket mer.
+- **Nytt**: i Flyg dit syns de stora månarna i sina banor runt planeten, med namn, när du närmar dig – Io, Europa, Ganymedes och Callisto runt Jupiter, Titan och de andra runt Saturnus. Väl framme listas månarna i panelen.
+
 ## [1.8.0] – 2026-11-14
 
 - **Nytt**: planeterna, månen och solen har fått riktiga ytor, sammansatta av rymdsondernas bilder (kartor från Solar System Scope, byggda på NASA:s data). Kartan läggs på ett klot bildpunkt för bildpunkt och belyses från solens håll – i Flyg dit och i Solsystemet 3D.
