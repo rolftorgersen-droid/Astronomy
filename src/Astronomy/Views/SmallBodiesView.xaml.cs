@@ -61,26 +61,20 @@ public partial class SmallBodiesView : UserControl
         var b = s.Body;
         var (alt, az) = SkyFrame.AltAz(f.ToHorizon(s.Dir));
         string see = double.IsNaN(s.Magnitude) ? "" : s.Magnitude switch { < 6 => "blotta ögat", < 9 => "kikare", < 12 => "litet teleskop", _ => "stort teleskop" };
-        var grid = new Grid { Margin = new Thickness(0, 0, 0, 2) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(90) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) });
-        var name = new StackPanel();
-        name.Children.Add(new TextBlock { Text = b.Name, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-        name.Children.Add(new TextBlock { Text = $"{s.EarthDistance.ToString("0.00", Sv)} AU från jorden · {s.SunDistance.ToString("0.00", Sv)} AU från solen", Style = (Style)FindResource("Muted"), FontSize = 11.5 });
-        grid.Children.Add(name);
-        var mag = new TextBlock { Text = double.IsNaN(s.Magnitude) ? "–" : $"mag {s.Magnitude.ToString("0.0", Sv)}", VerticalAlignment = VerticalAlignment.Center };
-        Grid.SetColumn(mag, 1); grid.Children.Add(mag);
-        var vis = new TextBlock { Text = see, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("MutedBrush") };
-        Grid.SetColumn(vis, 2); grid.Children.Add(vis);
-        var pos = new TextBlock
-        {
-            Text = alt > 0 ? $"{alt.ToString("0", Sv)}° över horisonten" : "under horisonten", VerticalAlignment = VerticalAlignment.Center,
-            Foreground = alt > 0 ? (Brush)FindResource("GoodBrush") : (Brush)FindResource("MutedBrush"),
-        };
-        Grid.SetColumn(pos, 3); grid.Children.Add(pos);
-
+        var stack = new StackPanel();
+        var top = new DockPanel();
+        var magTb = new TextBlock { Text = double.IsNaN(s.Magnitude) ? "" : $"mag {s.Magnitude.ToString("0.0", Sv)}", FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0) };
+        DockPanel.SetDock(magTb, Dock.Right);
+        top.Children.Add(magTb);
+        top.Children.Add(new TextBlock { Text = b.Name, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+        stack.Children.Add(top);
+        var line = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
+        line.Inlines.Add(new System.Windows.Documents.Run(see.Length > 0 ? see + " · " : "") { Foreground = (Brush)FindResource("MutedBrush") });
+        line.Inlines.Add(new System.Windows.Documents.Run(alt > 0 ? $"{alt.ToString("0", Sv)}° över horisonten" : "under horisonten")
+            { Foreground = alt > 0 ? (Brush)FindResource("GoodBrush") : (Brush)FindResource("MutedBrush") });
+        line.Inlines.Add(new System.Windows.Documents.Run($" · {s.EarthDistance.ToString("0.00", Sv)} AU från jorden") { Foreground = (Brush)FindResource("MutedBrush") });
+        stack.Children.Add(line);
+        var grid = stack;
         var row = new Border
         {
             Child = grid, Padding = new Thickness(10, 7, 10, 7), CornerRadius = new CornerRadius(8), Cursor = Cursors.Hand,

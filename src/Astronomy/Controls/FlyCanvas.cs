@@ -516,22 +516,26 @@ public sealed class FlyCanvas : FrameworkElement
                 if (v.Length > 4)
                 {
                     var n = new Vector(-v.Y, v.X); n.Normalize();
-                    foreach (var (col, spread, alpha) in new[] { (Color.FromRgb(150, 200, 255), 0.10, 0.55), (Color.FromRgb(255, 245, 220), 0.28, 0.35) })
-                    {
-                        var g = new StreamGeometry();
-                        double w0 = Math.Max(3, tpr * 0.5), w1 = Math.Max(w0 * 2, v.Length * spread);
-                        using (var ctx = g.Open())
+                    // Mjuka svansar: många lager som blir bredare och svagare, så att kanterna tonar ut.
+                    // Blå jonsvans rakt bort från solen, bredare gulvit dammsvans.
+                    foreach (var (col, spread, alpha) in new[] { (Color.FromRgb(255, 240, 210), 0.22, 0.05), (Color.FromRgb(150, 200, 255), 0.07, 0.07) })
+                        for (int layer = 1; layer <= 8; layer++)
                         {
-                            ctx.BeginFigure(tp + n * w0, true, true);
-                            ctx.LineTo(te + n * w1, false, false);
-                            ctx.LineTo(te - n * w1, false, false);
-                            ctx.LineTo(tp - n * w0, false, false);
+                            double k = layer / 8.0;
+                            var g = new StreamGeometry();
+                            double w0 = Math.Max(2, tpr * 0.4 * k), w1 = Math.Max(w0 * 2, v.Length * spread * k);
+                            using (var ctx = g.Open())
+                            {
+                                ctx.BeginFigure(tp + n * w0, true, true);
+                                ctx.LineTo(te + n * w1, false, false);
+                                ctx.LineTo(te - n * w1, false, false);
+                                ctx.LineTo(tp - n * w0, false, false);
+                            }
+                            g.Freeze();
+                            var br = new LinearGradientBrush(A(col, alpha), A(col, 0), 0) { MappingMode = BrushMappingMode.Absolute, StartPoint = tp, EndPoint = te };
+                            br.Freeze();
+                            dc.DrawGeometry(br, null, g);
                         }
-                        g.Freeze();
-                        var br = new LinearGradientBrush(A(col, alpha), A(col, 0), 0) { MappingMode = BrushMappingMode.Absolute, StartPoint = tp, EndPoint = te };
-                        br.Freeze();
-                        dc.DrawGeometry(br, null, g);
-                    }
                 }
             }
             double coma = Math.Max(6, tpr);

@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.14.1] – 2026-11-14
+
+- **Rättat**: listan på *Kometer och dvärgplaneter* blev trasig i ett smalt fönster. Varje rad visar nu namn och ljusstyrka överst och synlighet, höjd och avstånd under.
+- **Förbättrat**: kometens svansar i Flyg dit har mjuka kanter – en smal blå jonsvans och en bredare gulvit dammsvans.
+
 ## [1.14.0] – 2026-11-14
 
 - **Nytt**: *Kometer och dvärgplaneter* – en ny sida med de kometer som är ljusast just nu och solsystemets dvärgplaneter (Ceres, Pluto, Eris, Haumea, Makemake) och kända asteroider som Vesta, Apophis och Bennu. Du ser hur ljusa de är, om de syns med blotta ögat, kikare eller teleskop, och om de står över horisonten.
