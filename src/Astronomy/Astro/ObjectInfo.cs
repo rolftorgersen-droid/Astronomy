@@ -73,6 +73,7 @@ public static class ObjectInfoBuilder
         info.Subtitle = string.Join(" · ", parts);
 
         double temp = StarPhysics.TemperatureFromBV(s.BV);
+        double lum = StarPhysics.BolometricLuminosity(s, temp); // total utstrålning, även infraröd
         info.Accent = StarPhysics.ColorFromTemperature(temp);
         var (cls, lumCls) = StarPhysics.ParseSpectrum(s.Spect);
 
@@ -85,10 +86,10 @@ public static class ObjectInfoBuilder
         else
             info.Facts.Add(("Avstånd", "okänt"));
         if (s.Spect.Length > 0)
-            info.Facts.Add(("Spektraltyp", s.Spect + (StarPhysics.LumClassShort(lumCls) is { Length: > 0 } ls ? $" – {ls}" : "")));
+            info.Facts.Add(("Spektraltyp", s.Spect + (StarPhysiclumClassShort(lumCls) is { Length: > 0 } ls ? $" – {ls}" : "")));
         if (!double.IsNaN(temp)) info.Facts.Add(("Yttemperatur", $"≈ {N(Math.Round(temp / 50) * 50, 0)} K"));
-        if (!double.IsNaN(s.Lum) && s.DistPc > 0) info.Facts.Add(("Utstrålning", $"{FormatFactor(s.Lum)} × solens"));
-        double radius = StarPhysics.RadiusSolar(s.Lum, temp);
+        if (!double.IsNaN(lum) && s.DistPc > 0) info.Facts.Add(("Utstrålning", $"{FormatFactor(lum)} × solens"));
+        double radius = StarPhysics.RadiusSolar(lum, temp);
         if (!double.IsNaN(radius) && s.DistPc > 0) info.Facts.Add(("Radie (beräknad)", $"{FormatFactor(radius)} × solens"));
         if (s.DistPc > 0)
         {
@@ -98,7 +99,7 @@ public static class ObjectInfoBuilder
                 ly < 2000 ? $"omkring år {year - (int)Math.Round(ly)}" : $"för ungefär {Big(Math.Round(ly / 100) * 100)} år sedan"));
         }
 
-        info.Description = string.Join(" ", new[] { StarPhysics.ClassDescription(cls), StarPhysics.LumClassDescription(lumCls) }
+        info.Description = string.Join(" ", new[] { StarPhysics.ClassDescription(cls), StarPhysiclumClassDescription(lumCls) }
             .Where(x => x.Length > 0));
 
         // --- Fördjupning
@@ -151,19 +152,22 @@ public static class ObjectInfoBuilder
                 "    L = 4πR² · σT⁴\n\n" +
                 "Jämför man med solen försvinner konstanterna:\n\n" +
                 "    R / R☉ = √(L / L☉) · (T☉ / T)²\n\n" +
-                $"Med L = {FormatFactor(s.Lum)} L☉ och T = {N(temp, 0)} K blir R ≈ {FormatFactor(radius)} solradier, " +
+                "L måste vara den totala utstrålningen, inte bara det synliga ljuset. Röda stjärnor strålar mest i infrarött, " +
+                "så den synliga ljusstyrkan rättas med en bolometrisk korrektion BC som beror på temperaturen:\n\n" +
+                $"    M_bol = M_V + BC = {N(double.IsNaN(s.AbsMag) ? s.Mag - 5 * Math.Log10(s.DistPc / 10) : s.AbsMag, 2)} + ({N(StarPhysics.BolometricCorrection(temp), 2)}),   L / L☉ = 10^(−0,4 · (M_bol − 4,74))\n\n" +
+                $"Med L = {FormatFactor(lum)} L☉ och T = {N(temp, 0)} K blir R ≈ {FormatFactor(radius)} solradier, " +
                 $"alltså ≈ {Big(km)} km.{compare}"));
         }
 
-        if (lumCls == "V" && !double.IsNaN(s.Lum) && s.Lum > 0 && s.DistPc > 0)
+        if (lumCls == "V" && !double.IsNaN(lum) && lum > 0 && s.DistPc > 0)
         {
-            double mass = Math.Pow(s.Lum, 1 / 3.5);
+            double mass = Math.Pow(lum, 1 / 3.5);
             double life = 10 * Math.Pow(mass, -2.5);
             info.Deep.Add(("Hur länge lever den?",
                 "För stjärnor på huvudserien gäller ungefär att utstrålningen växer kraftigt med massan, L ∝ M³·⁵. " +
                 "Bränslet (vätet) växer bara i proportion till massan, så tunga stjärnor gör av med det mycket snabbare:\n\n" +
                 "    livstid ≈ 10 miljarder år · (M / M☉)^(−2,5)\n\n" +
-                $"Med L = {FormatFactor(s.Lum)} L☉ blir massan ≈ {N(mass, 1)} solmassor och livstiden på huvudserien ≈ " +
+                $"Med L = {FormatFactor(lum)} L☉ blir massan ≈ {N(mass, 1)} solmassor och livstiden på huvudserien ≈ " +
                 (life >= 1 ? $"{N(life, 1)} miljarder år." : $"{N(life * 1000, 0)} miljoner år.") +
                 (mass > 8 ? " Så tunga stjärnor slutar som supernovor och lämnar efter sig en neutronstjärna eller ett svart hål."
                     : mass > 0.5 ? " När vätet tar slut sväller den till en röd jätte och slutar som en vit dvärg." : "")));

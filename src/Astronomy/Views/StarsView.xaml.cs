@@ -242,7 +242,8 @@ public partial class StarsView : UserControl
         PickedCard.Visibility = Visibility.Visible;
         PickedHost.Children.Clear();
         double t = StarPhysics.TemperatureFromBV(s.BV);
-        double r = StarPhysics.RadiusSolar(s.Lum, t);
+        double lumBol = StarPhysics.BolometricLuminosity(s, t);
+        double r = StarPhysics.RadiusSolar(lumBol, t);
         var (cls, lum) = StarPhysics.ParseSpectrum(s.Spect);
         var info = new ObjectInfo
         {
@@ -252,7 +253,7 @@ public partial class StarsView : UserControl
             Description = string.Join(" ", new[] { StarPhysics.LumClassDescription(lum), StarPhysics.ClassDescription(cls) }.Where(x => x.Length > 0)),
         };
         info.Rows.Add(("Yttemperatur", $"≈ {(Math.Round(t / 50) * 50).ToString("N0", Sv)} K"));
-        info.Rows.Add(("Utstrålning", $"{FormatNum(s.Lum)} × solens"));
+        info.Rows.Add(("Utstrålning", $"{FormatNum(lumBol)} × solens"));
         if (!double.IsNaN(r)) info.Rows.Add(("Radie", $"{FormatNum(r)} × solens"));
         info.Rows.Add(("Avstånd", $"{s.DistLy.ToString(s.DistLy < 100 ? "0.0" : "N0", Sv)} ljusår"));
         if (s.Spect.Length > 0) info.Rows.Add(("Spektraltyp", s.Spect));

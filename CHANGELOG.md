@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.6.2] – 2026-11-14
+
+- **Rättat**: röda stjärnors storlek blev för liten, eftersom bara det synliga ljuset räknades. Röda jättar strålar mest i infrarött, så nu räknas den totala utstrålningen fram med en bolometrisk korrektion. Betelgeuse får radien ≈ 500 solradier (i stället för ≈ 270) och skulle nå ut i asteroidbältet om den låg där solen är. Gäller både Flyg dit, informationspanelen och Stjärnors liv, och uträkningen visas under Fördjupning.
+
 ## [1.6.1] – 2026-11-14
 
 - **Rättat**: stjärnorna man flög till såg nästan likadana ut – blekt gulvita. Nu har ytan stjärnans egen färg efter temperaturen: Betelgeuse är djupt orangeröd, Rigel och Spica blåvita och solen gul.

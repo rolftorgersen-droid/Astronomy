@@ -48,7 +48,8 @@ public static class Journey
             double temp = StarPhysics.TemperatureFromBV(s.BV);
             if (double.IsNaN(temp)) temp = 6000;
             double absMag = !double.IsNaN(s.AbsMag) ? s.AbsMag : s.Mag - 5 * Math.Log10(s.DistPc / 10);
-            double lum = !double.IsNaN(s.Lum) && s.Lum > 0 ? s.Lum : Math.Pow(10, (4.83 - absMag) / 2.5);
+            double lum = StarPhysics.BolometricLuminosity(s, temp); // även den infraröda strålningen
+            if (double.IsNaN(lum) || lum <= 0) lum = Math.Pow(10, (4.83 - absMag) / 2.5);
             double rSolar = StarPhysics.RadiusSolar(lum, temp);
             if (double.IsNaN(rSolar) || rSolar <= 0) rSolar = 1;
             return new JourneyTarget

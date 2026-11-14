@@ -42,6 +42,34 @@ public static partial class StarPhysics
         return Color.FromRgb(Mix(r), Mix(g), Mix(b));
     }
 
+    /// <summary>
+    /// Bolometrisk korrektion BC(T) (Flower 1996 med Torres 2010:s koefficienter): hur mycket av strålningen
+    /// som ligger utanför det synliga V-bandet. Röda stjärnor strålar mest i infrarött och får stora negativa värden.
+    /// </summary>
+    public static double BolometricCorrection(double temp)
+    {
+        if (double.IsNaN(temp) || temp <= 0) return 0;
+        double lt = Math.Log10(Math.Clamp(temp, 2000, 50000));
+        if (lt < 3.70)
+            return -0.190537291496456E+05 + 0.155144866764412E+05 * lt - 0.421278819301717E+04 * lt * lt + 0.381476328422343E+03 * lt * lt * lt;
+        if (lt < 3.90)
+            return -0.370510203809015E+05 + 0.385672629965804E+05 * lt - 0.150651486316025E+05 * lt * lt
+                   + 0.261724637119416E+04 * Math.Pow(lt, 3) - 0.170623810323864E+03 * Math.Pow(lt, 4);
+        return -0.118115450538963E+06 + 0.137145973583929E+06 * lt - 0.636233812100225E+05 * lt * lt
+               + 0.147412923562646E+05 * Math.Pow(lt, 3) - 0.170587278406872E+04 * Math.Pow(lt, 4) + 0.788731721804990E+02 * Math.Pow(lt, 5);
+    }
+
+    /// <summary>
+    /// Total utstrålning (bolometrisk luminositet) i solluminositeter, med även den osynliga strålningen:
+    /// M_bol = M_V + BC, L / L☉ = 10^(−0,4·(M_bol − 4,74)). Faller tillbaka på katalogens visuella värde.
+    /// </summary>
+    public static double BolometricLuminosity(Star s, double temp)
+    {
+        double absMag = !double.IsNaN(s.AbsMag) ? s.AbsMag : s.DistPc > 0 ? s.Mag - 5 * Math.Log10(s.DistPc / 10) : double.NaN;
+        if (double.IsNaN(absMag) || double.IsNaN(temp)) return s.Lum;
+        return Math.Pow(10, -0.4 * (absMag + BolometricCorrection(temp) - 4.74));
+    }
+
     /// <summary>Radie i solradier från luminositet och temperatur: L = 4πR²σT⁴ ⇒ R/R☉ = √(L/L☉)·(T☉/T)².</summary>
     public static double RadiusSolar(double lum, double temp)
     {
