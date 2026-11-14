@@ -118,8 +118,8 @@ public static class Screenshots
             if (star("Sirius") is { } sir) await Fly("43_flyg_halvvags_sirius", new SkySelection(Star: sir), u: 0.5);
 
             // Exoplanetsystem
-            foreach (var star in new[] { "TRAPPIST-1", "Kepler-90" })
-                if (Exoplanets.All.FirstOrDefault(x => x.Star == star) is { } ep && Journey.ForExoSystem(ep) is { } et)
+            foreach (var exoStar in new[] { "TRAPPIST-1", "Kepler-90" })
+                if (ExoplanetCatalog.All.FirstOrDefault(x => x.Star == exoStar) is { } ep && Journey.ForExoSystem(ep) is { } et)
                 {
                     try
                     {
@@ -129,12 +129,12 @@ public static class Screenshots
                         canvas.Setup(et, bodies);
                         canvas.JumpTo(1);
                         await Wait(1500);
-                        Save(canvas, "47_flyg_" + star.ToLowerInvariant());
+                        Save(canvas, "47_flyg_" + exoStar.ToLowerInvariant());
                         w.Close();
                     }
-                    catch (Exception ex) { LogText.AppendLine($"{star}: FEL {ex}"); }
+                    catch (Exception ex) { LogText.AppendLine($"{exoStar}: FEL {ex}"); }
                 }
-                else LogText.AppendLine($"{star}: saknas i katalogen");
+                else LogText.AppendLine($"{exoStar}: saknas i katalogen");
 
             // Småkroppar (hämtas från JPL/MPC)
             await Services.SmallBodyService.Instance.EnsureLoadedAsync();

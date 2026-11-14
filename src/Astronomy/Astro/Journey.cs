@@ -105,7 +105,7 @@ public static class Journey
     public static JourneyTarget? ForExoSystem(Exoplanet p)
     {
         if (double.IsNaN(p.RaDeg) || double.IsNaN(p.DecDeg) || double.IsNaN(p.DistPc) || p.DistPc <= 0) return null;
-        var planets = Exoplanets.SystemOf(p).Where(x => !double.IsNaN(x.A) && x.A > 0).OrderBy(x => x.A).ToList();
+        var planets = ExoplanetCatalog.SystemOf(p).Where(x => !double.IsNaN(x.A) && x.A > 0).OrderBy(x => x.A).ToList();
         double teff = double.IsNaN(p.StarTeff) ? 5500 : p.StarTeff;
         double rSun = double.IsNaN(p.StarRadius) ? 1 : p.StarRadius;
         double lum = double.IsNaN(p.StarLum) ? 1 : p.StarLum;
