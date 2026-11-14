@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.1.0] – 2026-11-14
+
+- **Nytt**: stjärnhimlen som levande skrivbordsbakgrund – himlen läggs bakom ikonerna på skrivbordet och följer klockan, på en eller flera skärmar. Tryck *Skrivbordsbakgrund* nere till höger på himlen.
+- **Nytt**: helskärm – himlen över hela skärmen, där du kan dra, zooma och klicka som vanligt. Tryck *Helskärm* eller F11; Esc tar dig tillbaka.
+- **Nytt**: med flera skärmar kan du välja vilka som ska visa himlen, och om de ska visa samma vy, ett panorama över horisonten bredvid varandra eller hela himlen rakt upp.
+
 ## [1.0.0] – 2026-11-13
 
 - **Nytt**: Astronomy är klart för användning – installera från rolfit.se/program/astronomy och få nya versioner automatiskt.

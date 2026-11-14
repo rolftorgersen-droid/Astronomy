@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         Closing += (_, _) =>
         {
             if (_views.TryGetValue("Sky", out var v) && v is SkyView sky) sky.SaveState();
+            SkyScreens.CloseAll();
         };
 
         Navigate("Sky");

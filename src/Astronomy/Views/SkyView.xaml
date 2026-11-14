@@ -110,6 +110,20 @@
                         <Button Style="{StaticResource ToolButton}" Content="Zenit" Tag="zenith" Click="Look_Click" ToolTip="Rakt upp" />
                         <Button Style="{StaticResource ToolButton}" Content="Hela himlen" Tag="all" Click="Look_Click" ToolTip="Stort synfält" Margin="0" />
                     </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10">
+                        <Button Style="{StaticResource ToolButton}" Click="Fullscreen_Click" ToolTip="Himlen över hela skärmen (F11)" Margin="0,0,4,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE740;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="Helskärm" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ToolButton}" Click="Wallpaper_Click" ToolTip="Levande stjärnhimmel som skrivbordsbakgrund, på en eller flera skärmar" Margin="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE7F4;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock x:Name="WallpaperButtonText" Text="Skrivbordsbakgrund" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                     <TextBlock x:Name="HintText" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,12,0,0"
                                Foreground="#A0AECB" FontSize="12" TextWrapping="Wrap" MaxWidth="360"
                                Text="Dra för att titta runt · rulla för att zooma · klicka på ett objekt · dubbelklicka för att centrera" />

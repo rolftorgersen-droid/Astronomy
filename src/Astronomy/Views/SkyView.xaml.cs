@@ -72,6 +72,11 @@ public partial class SkyView : UserControl
         Sky.Fov = s.ViewFov;
         Sky.SelectionChanged += _ => { HintText.Visibility = Visibility.Collapsed; BuildInfo(); };
         Sky.ViewChanged += () => HintText.Visibility = Visibility.Collapsed;
+        SkyScreens.Changed += UpdateWallpaperButton;
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.F11) { ShowFullscreenHere(); e.Handled = true; }
+        };
 
         _frame = new SkyFrame(_simUtc, _city.Lat, _city.Lon);
         _bodies = SolarSystem.Compute(_frame.T);
@@ -343,6 +348,32 @@ public partial class SkyView : UserControl
             $"Utgångspupillen är {inst.ExitPupilMm.ToString("0.0", Sv)} mm – ljusknippet som går in i ögat. Är den större än din pupill går ljus förlorat."));
         InfoRenderer.Render(InstrumentHost, info, false, _ => { });
     }
+
+    // ---------------------------------------------------------------- Helskärm och skrivbordsbakgrund
+
+    private void Fullscreen_Click(object sender, RoutedEventArgs e)
+    {
+        if (DesktopScreens.All().Count > 1) OpenScreensDialog(wallpaper: false);
+        else ShowFullscreenHere();
+    }
+
+    private void Wallpaper_Click(object sender, RoutedEventArgs e) => OpenScreensDialog(wallpaper: true);
+
+    private void ShowFullscreenHere()
+    {
+        var win = Window.GetWindow(this);
+        var screen = DesktopScreens.ScreenOf(win is null ? IntPtr.Zero : new System.Windows.Interop.WindowInteropHelper(win).Handle);
+        SkyScreens.ShowFullscreen([screen], ScreenView.SameAsApp, Sky.ViewAz, Sky.ViewAlt, Sky.Fov);
+    }
+
+    private void OpenScreensDialog(bool wallpaper)
+    {
+        var dlg = new SkyScreensDialog(Sky.ViewAz, Sky.ViewAlt, Sky.Fov, wallpaper) { Owner = Window.GetWindow(this) };
+        dlg.ShowDialog();
+    }
+
+    private void UpdateWallpaperButton() =>
+        WallpaperButtonText.Text = SkyScreens.WallpaperActive ? "Bakgrunden är på" : "Skrivbordsbakgrund";
 
     private void Look_Click(object sender, RoutedEventArgs e)
     {
