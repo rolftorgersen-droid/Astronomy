@@ -29,6 +29,13 @@ public sealed class SkyScreenWindow : Window
     private readonly TextBlock _hint = new();
     private readonly DispatcherTimer _timer;
     private readonly ScreenInfo _screen;
+    private readonly Border _infoCard = new();
+    private readonly StackPanel _infoHost = new();
+    private SkyFrame? _frame;
+    private IReadOnlyList<BodyState> _bodies = [];
+    private City _city = Cities.Default;
+    private bool _deepExpanded;
+    private DateTime _infoBuilt;
     public bool IsWallpaper { get; }
 
     public SkyScreenWindow(ScreenInfo screen, bool wallpaper, double az, double alt, double fov)
@@ -42,6 +49,8 @@ public sealed class SkyScreenWindow : Window
         ShowInTaskbar = false;
         ShowActivated = !wallpaper;
         Background = Brushes.Black;
+        FontFamily = (FontFamily)Application.Current.FindResource("UiFont");
+        Foreground = (Brush)Application.Current.FindResource("TextBrush");
         WindowStartupLocation = WindowStartupLocation.Manual;
         Left = -32000; Top = -32000; Width = 200; Height = 200; // flyttas till rätt skärm direkt
         UseLayoutRounding = true;
@@ -60,7 +69,7 @@ public sealed class SkyScreenWindow : Window
         _clock.Foreground = new SolidColorBrush(Color.FromArgb(150, 200, 210, 235));
         _clock.IsHitTestVisible = false;
 
-        _hint.Text = "Dra för att titta runt · rulla för att zooma · Esc eller F11 avslutar";
+        _hint.Text = "Dra för att titta runt · rulla för att zooma · klicka på ett objekt · Esc eller F11 avslutar";
         _hint.HorizontalAlignment = HorizontalAlignment.Center;
         _hint.VerticalAlignment = VerticalAlignment.Top;
         _hint.Margin = new Thickness(0, 24, 0, 0);
@@ -73,7 +82,13 @@ public sealed class SkyScreenWindow : Window
         var grid = new Grid();
         grid.Children.Add(_sky);
         grid.Children.Add(_clock);
-        if (!wallpaper) grid.Children.Add(_hint);
+        if (!wallpaper)
+        {
+            grid.Children.Add(_hint);
+            BuildInfoCard();
+            grid.Children.Add(_infoCard);
+            _sky.SelectionChanged += _ => BuildInfo();
+        }
         Content = grid;
 
         // Bakgrunden ritas om var 20:e sekund (himlen vrider sig 0,08° på den tiden) för att spara ström.
@@ -100,7 +115,12 @@ public sealed class SkyScreenWindow : Window
         Closed += (_, _) => _timer.Stop();
         PreviewKeyDown += (_, e) =>
         {
-            if (!IsWallpaper && e.Key is Key.Escape or Key.F11)
+            if (!IsWallpaper && e.Key == Key.Escape && _sky.Selected is not null)
+            {
+                _sky.Selected = null; // första Esc stänger informationen
+                e.Handled = true;
+            }
+            else if (!IsWallpaper && e.Key is Key.Escape or Key.F11)
             {
                 SkyScreens.CloseFullscreen();
                 e.Handled = true;
@@ -115,6 +135,74 @@ public sealed class SkyScreenWindow : Window
         return DesktopScreens.AttachBehindIcons(hwnd, _screen.Bounds);
     }
 
+    // ---------------------------------------------------------------- Informationspanel
+
+    private void BuildInfoCard()
+    {
+        _infoCard.HorizontalAlignment = HorizontalAlignment.Right;
+        _infoCard.VerticalAlignment = VerticalAlignment.Stretch;
+        _infoCard.Width = 400;
+        _infoCard.Margin = new Thickness(0, 24, 24, 24);
+        _infoCard.CornerRadius = new CornerRadius(12);
+        _infoCard.BorderThickness = new Thickness(1);
+        _infoCard.BorderBrush = (Brush)Application.Current.FindResource("BorderBrush");
+        _infoCard.Background = new SolidColorBrush(Color.FromArgb(225, 20, 27, 49));
+        _infoCard.Visibility = Visibility.Collapsed;
+        _infoHost.Margin = new Thickness(18, 16, 18, 18);
+        _infoCard.Child = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _infoHost };
+    }
+
+    private void BuildInfo()
+    {
+        _infoBuilt = DateTime.UtcNow;
+        var sel = _sky.Selected;
+        if (sel is null || _frame is null)
+        {
+            _infoCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        ObjectInfo info;
+        try
+        {
+            info = sel switch
+            {
+                { Star: { } st } => ObjectInfoBuilder.ForStar(st, _frame, _city),
+                { Body: { } b } => ObjectInfoBuilder.ForBody(_bodies.First(x => ReferenceEquals(x.Info, b)), _frame, _city, _bodies),
+                { Dso: { } d } => ObjectInfoBuilder.ForDso(d, _frame, _city),
+                { Constellation: { } c } => ObjectInfoBuilder.ForConstellation(c, _frame, _city),
+                _ => new ObjectInfo { Title = sel.Name },
+            };
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Informationen kunde inte tas fram", ex);
+            info = new ObjectInfo { Title = sel.Name, Description = "Informationen kunde inte tas fram." };
+        }
+
+        var buttons = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
+        var center = new Button { Content = "Centrera", Style = (Style)Application.Current.FindResource("ToolButton"), Margin = new Thickness(0, 0, 6, 6) };
+        center.Click += (_, _) =>
+        {
+            if (_frame is not null && Topocentric.HorizonOf(sel, _frame, _bodies) is { } h) _sky.LookAt(SkyFrame.Refract(h));
+        };
+        buttons.Children.Add(center);
+        var close = new Button { Content = "Stäng (Esc)", Style = (Style)Application.Current.FindResource("GhostButton"), Margin = new Thickness(0, 0, 0, 6) };
+        close.Click += (_, _) => { _sky.Selected = null; _sky.Focus(); };
+        buttons.Children.Add(close);
+
+        // Rullningsläget behålls när panelen byggs om för samma objekt.
+        var scroll = (ScrollViewer)_infoCard.Child;
+        double offset = Equals(_shownSelection, sel) ? scroll.VerticalOffset : 0;
+        InfoRenderer.Render(_infoHost, info, _deepExpanded, v => _deepExpanded = v, buttons);
+        _shownSelection = sel;
+        _infoCard.Visibility = Visibility.Visible;
+        scroll.UpdateLayout();
+        scroll.ScrollToVerticalOffset(offset);
+    }
+
+    private SkySelection? _shownSelection;
+
     private void Recompute()
     {
         try
@@ -122,8 +210,11 @@ public sealed class SkyScreenWindow : Window
             var city = Cities.Find(AppSettings.Current.City);
             var frame = new SkyFrame(DateTime.UtcNow, city.Lat, city.Lon);
             var bodies = SolarSystem.Compute(frame.T);
+            _city = city; _frame = frame; _bodies = bodies;
             _sky.Update(frame, bodies);
             _clock.Text = $"{city.Name} · {frame.Local.ToString("dddd d MMMM HH:mm", Sv)}";
+            // Läget (höjd, riktning …) ändras med tiden – panelen byggs om var 15:e sekund.
+            if (!IsWallpaper && _sky.Selected is not null && (DateTime.UtcNow - _infoBuilt).TotalSeconds >= 15) BuildInfo();
         }
         catch (Exception ex)
         {

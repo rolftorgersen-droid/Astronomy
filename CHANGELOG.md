@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.2.0] – 2026-11-14
+
+- **Nytt**: klicka på en stjärna, planet, nebulosa eller stjärnbild i helskärm så visas samma information som på Himlen nu – läge, upp- och nedgång, fakta och fördjupningen – i en panel vid sidan. Panelen uppdateras medan himlen vrider sig.
+- **Nytt**: *Centrera* i panelen vänder blicken mot objektet. Esc stänger först panelen och sedan helskärmen.
+
 ## [1.1.0] – 2026-11-14
 
 - **Nytt**: stjärnhimlen som levande skrivbordsbakgrund – himlen läggs bakom ikonerna på skrivbordet och följer klockan, på en eller flera skärmar. Tryck *Skrivbordsbakgrund* nere till höger på himlen.
