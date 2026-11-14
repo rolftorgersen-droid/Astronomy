@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.18.1] – 2026-11-14
+
+- **Rättat**: inzoomat på himlen ritas planeterna nära sin riktiga storlek, så att Jupiters månar syns bredvid planeten i stället för att döljas av en stor ljuspunkt. Vintergatan tonas bort vid stark förstoring där bilden blev suddig.
+
 ## [1.18.0] – 2026-11-14
 
 - **Nytt**: Jupiters fyra stora månar – Io, Europa, Ganymedes och Callisto – står på sina verkliga platser. Zooma in på Jupiter på himlen (eller välj kikare/teleskop) så ser du dem i rad bredvid planeten, precis som i ett riktigt teleskop i kväll. Samma lägen används i Solsystemet 3D och i Flyg dit.

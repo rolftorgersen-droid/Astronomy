@@ -375,6 +375,8 @@ public sealed class SkyCanvas : FrameworkElement
                 default:
                     r = Math.Max(2.2, StarRadius(b.Magnitude) * zoomF + 0.6);
                     double pr = b.AngularRadiusDeg * AstroMath.Deg * LocalScale(h);
+                    // Inzoomat (som i ett teleskop) ritas planeten nära sin riktiga storlek i stället för som en stor ljuspunkt.
+                    if (_fov < 6) r = Math.Min(r, 2.5 + 0.5 * _fov);
                     r = Math.Max(r, pr);
                     var pg = new RadialGradientBrush(Tint(A(b.Info.Color, 0.35)), Tint(A(b.Info.Color, 0)));
                     pg.Freeze();
@@ -634,6 +636,8 @@ public sealed class SkyCanvas : FrameworkElement
     {
         if (_frame is null) return;
         double darkness = s.RealisticSky ? Math.Clamp((-sunAlt - 8) / 10, 0, 1) : 1;
+        // Bilden har inte detaljer nog för stark förstoring: tona bort den under ≈ 10° synfält.
+        darkness *= Math.Clamp((_fov - 3) / 7, 0, 1);
         if (darkness <= 0.01) return;
         const int step = 2;
         int w = (int)Math.Ceiling(bounds.Width / step), h = (int)Math.Ceiling(bounds.Height / step);
@@ -874,7 +878,7 @@ public sealed class SkyCanvas : FrameworkElement
         var j0 = _frame.ToHorizon(jup.Geo.Normalized());
         // Io är närmast: syns den inte skild från planeten är det ingen idé att rita någon av dem.
         double rjPx = 71_492 / jup.DistanceKm * LocalScale(h);
-        if (rjPx * 5.9 < drawnR + 3) return;
+        if (rjPx * 5.9 < Math.Max(diskR, 2) + 3) return;
         bool labels = rjPx * 26 > 90;
         for (int i = 0; i < 4; i++)
         {
