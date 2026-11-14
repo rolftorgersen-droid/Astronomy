@@ -244,12 +244,11 @@ public static class PlanetRenderer
         if (!project(c, out _, out double centerDepth)) return;
         var rings = id == "saturn" ? SaturnRingBands() : UranusRings;
         const int n = 360;
+        var area = new GeometryGroup { FillRule = FillRule.Nonzero };
         foreach (var (inner, outer, col, alpha) in rings)
         {
-            var lit = new StreamGeometry { FillRule = FillRule.Nonzero };
-            var shade = new StreamGeometry { FillRule = FillRule.Nonzero };
-            using (var cl = lit.Open())
-            using (var cs = shade.Open())
+            var g = new StreamGeometry { FillRule = FillRule.Nonzero };
+            using (var ctx = g.Open())
             {
                 for (int i = 0; i < n; i++)
                 {
@@ -261,22 +260,53 @@ public static class PlanetRenderer
                     if ((depth > centerDepth) != back) continue;
                     if (!project(c + d0 * radius * inner, out var p0, out _) || !project(c + d0 * radius * outer, out var p1, out _) ||
                         !project(c + d1 * radius * outer, out var p2, out _) || !project(c + d1 * radius * inner, out var p3, out _)) continue;
-                    // Planetens skugga faller på ringarna på nattsidan.
-                    var rel = mid - c;
-                    bool inShadow = rel.Dot(toSun) < 0 && (rel - toSun * rel.Dot(toSun)).Length < radius;
-                    var ctx = inShadow ? cs : cl;
                     ctx.BeginFigure(p0, true, true);
                     ctx.LineTo(p1, false, false);
                     ctx.LineTo(p2, false, false);
                     ctx.LineTo(p3, false, false);
                 }
             }
-            lit.Freeze();
-            shade.Freeze();
-            dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 255), col.R, col.G, col.B)), null, lit);
-            // Ringarna i planetens skugga: mörka men inte borta (de syns mot stjärnorna bakom).
-            dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 230), (byte)(col.R / 9), (byte)(col.G / 9), (byte)(col.B / 9))), null, shade);
+            g.Freeze();
+            area.Children.Add(g);
+            dc.DrawGeometry(Frozen(Color.FromArgb((byte)(alpha * 255), col.R, col.G, col.B)), null, g);
         }
+
+        // Planetens skugga på ringarna: där solljuset skulle ha gått genom planeten. Skuggcylindern skär ringplanet
+        // i en ellips; halvan bort från solen är skuggan. Den ritas som en exakt form, klippt till ringarna.
+        double den = toSun.Dot(pole);
+        if (Math.Abs(den) < 1e-5) return;
+        var e1 = toSun.Cross(pole);
+        e1 = e1.Length < 1e-9 ? a : e1.Normalized();
+        var e2 = toSun.Cross(e1).Normalized();
+        const int m = 120;
+        var qs = new (Vec3 Q, double T)[m];
+        for (int i = 0; i < m; i++)
+        {
+            double phi = 2 * Math.PI * i / m;
+            var p0 = c + (e1 * Math.Cos(phi) + e2 * Math.Sin(phi)) * radius;
+            double t = (p0 - c).Dot(pole) / den;
+            qs[i] = (p0 - toSun * t, t);
+        }
+        int start = Array.FindIndex(qs, x => x.T >= 0);
+        if (start < 0) return;
+        while (qs[(start - 1 + m) % m].T >= 0 && start != (start - 1 + m) % m) { start = (start - 1 + m) % m; if (start == 0) break; }
+        var shadow = new StreamGeometry();
+        using (var sc = shadow.Open())
+        {
+            bool begun = false;
+            for (int k = 0; k < m; k++)
+            {
+                var (q, t) = qs[(start + k) % m];
+                if (t < 0) break;
+                if (!project(q, out var sp, out _)) continue;
+                if (!begun) { sc.BeginFigure(sp, true, true); begun = true; } else sc.LineTo(sp, false, false);
+            }
+        }
+        shadow.Freeze();
+        area.Freeze();
+        dc.PushClip(area);
+        dc.DrawGeometry(Frozen(Color.FromArgb(225, 4, 4, 6)), null, shadow);
+        dc.Pop();
     }
 
     // ---------------------------------------------------------------- Ytorna (enhetsskiva, norr uppåt)

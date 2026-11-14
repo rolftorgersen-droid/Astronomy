@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.13.1] – 2026-11-14
+
+- **Rättat**: Saturnus skugga på ringarna hade en trappstegsformad kant. Nu räknas skuggan ut exakt – där skuggcylindern bakom planeten skär ringplanet – och har en jämn, rak kant.
+
 ## [1.13.0] – 2026-11-14
 
 - **Nytt**: välj själv hur svaga stjärnor som ska synas – reglaget *Stjärnor till mag* på Himlen nu och i helskärm. Ett lägre tal ger färre men tydligare stjärnor, ungefär som himlen från en stad; 6 är gränsen för blotta ögat under en mörk himmel. Valet gäller också i Flyg dit.
