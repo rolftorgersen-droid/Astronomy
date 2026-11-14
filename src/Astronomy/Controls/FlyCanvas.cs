@@ -317,19 +317,34 @@ public sealed class FlyCanvas : FrameworkElement
         }
     }
 
-    /// <summary>Solen i samma skala bredvid målet, så att storleken går att jämföra.</summary>
+    /// <summary>
+    /// Solen i samma skala bredvid målet, i en egen mörk ruta så att den syns mot stjärnans sken.
+    /// Är solen mindre än några bildpunkter markeras den med en ring.
+    /// </summary>
     private void DrawSunScale(DrawingContext dc, Point p, double pr, double rSolar)
     {
         if (double.IsNaN(rSolar) || rSolar <= 0 || Math.Abs(rSolar - 1) < 0.05 || pr < 20) return;
         double sr = pr / rSolar;
-        var at = new Point(p.X + pr + Math.Max(40, sr * 2.5), p.Y + pr * 0.6);
-        if (sr > pr * 3) return; // pyttestjärnor: jämförelsen ryms inte
-        var sun = StarPhysics.ColorFromTemperature(5772, 0.1);
-        dc.DrawEllipse(GetBrush(sun), GetPen(A(Colors.White, 0.6), 1), at, Math.Max(1.5, sr), Math.Max(1.5, sr));
-        var ft = new FormattedText(sr < 1.5 ? "Solen i samma skala (pricken)" : "Solen i samma skala",
+        if (sr > pr * 3) return; // jämförelsen ryms inte
+        bool tiny = sr < 4;
+        double dot = Math.Max(1.6, sr);
+        var ft = new FormattedText(tiny ? "Solen i samma skala – pricken i ringen" : "Solen i samma skala",
             System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface("Segoe UI"), 13, GetBrush(Color.FromRgb(220, 228, 245)), VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        dc.DrawText(ft, new Point(at.X - ft.Width / 2, at.Y + Math.Max(1.5, sr) + 6));
+
+        double boxW = Math.Max(ft.Width + 24, dot * 2 + 40), boxH = Math.Max(dot * 2, 20) + ft.Height + 34;
+        // Rutan placeras till höger om stjärnan, eller till vänster om det inte finns plats.
+        double x = p.X + pr * 1.25 + 30;
+        if (x + boxW > ActualWidth - 20) x = p.X - pr * 1.25 - 30 - boxW;
+        double y = Math.Clamp(p.Y - boxH / 2, 20, Math.Max(20, ActualHeight - boxH - 20));
+        var box = new Rect(x, y, boxW, boxH);
+        dc.DrawRoundedRectangle(GetBrush(Color.FromArgb(200, 8, 12, 26)), GetPen(Color.FromArgb(160, 90, 110, 160), 1), box, 10, 10);
+
+        var at = new Point(box.X + boxW / 2, box.Y + 14 + Math.Max(dot, 10));
+        var sun = StarPhysics.ColorFromTemperature(5772, 0.1);
+        dc.DrawEllipse(GetBrush(sun), null, at, dot, dot);
+        if (tiny) dc.DrawEllipse(null, GetPen(Color.FromArgb(200, 255, 255, 255), 1), at, 9, 9);
+        dc.DrawText(ft, new Point(box.X + (boxW - ft.Width) / 2, box.Bottom - ft.Height - 10));
     }
 
     /// <summary>En planet eller måne: belyst från solens håll.</summary>
