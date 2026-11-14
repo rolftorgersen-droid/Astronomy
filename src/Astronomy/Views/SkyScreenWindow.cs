@@ -60,6 +60,9 @@ public sealed class SkyScreenWindow : Window
         _sky.ViewAz = az;
         _sky.ViewAlt = alt;
         _sky.Fov = fov;
+        _sky.AlwaysNight = AppSettings.Current.ScreenAlwaysNight;
+        // En stor skärm har plats för fler stjärnor: upp till en knapp magnitud till på en 4K-skärm.
+        _sky.ExtraMagnitude = Math.Clamp(Math.Log2(screen.Bounds.Width / 1280.0) * 0.6, 0, 0.9);
         if (wallpaper) _sky.IsHitTestVisible = false;
 
         _clock.HorizontalAlignment = HorizontalAlignment.Left;
@@ -85,6 +88,7 @@ public sealed class SkyScreenWindow : Window
         if (!wallpaper)
         {
             grid.Children.Add(_hint);
+            grid.Children.Add(BuildToolbar());
             BuildInfoCard();
             grid.Children.Add(_infoCard);
             _sky.SelectionChanged += _ => BuildInfo();
@@ -92,7 +96,8 @@ public sealed class SkyScreenWindow : Window
         Content = grid;
 
         // Bakgrunden ritas om var 20:e sekund (himlen vrider sig 0,08° på den tiden) för att spara ström.
-        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(wallpaper ? 20 : 1) };
+        // Helskärm följer tiden på Himlen nu (även när tiden spelas upp snabbare) och uppdateras fyra gånger i sekunden.
+        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = wallpaper ? TimeSpan.FromSeconds(20) : TimeSpan.FromMilliseconds(250) };
         _timer.Tick += (_, _) => Recompute();
 
         SourceInitialized += (_, _) =>
@@ -135,6 +140,35 @@ public sealed class SkyScreenWindow : Window
         return DesktopScreens.AttachBehindIcons(hwnd, _screen.Bounds);
     }
 
+    // ---------------------------------------------------------------- Verktygsrad
+
+    private UIElement BuildToolbar()
+    {
+        var bar = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 24, 20),
+        };
+        var dark = new System.Windows.Controls.Primitives.ToggleButton
+        {
+            Content = "Stjärnor även på dagen", Style = (Style)Application.Current.FindResource("ChipToggle"),
+            IsChecked = _sky.AlwaysNight, Margin = new Thickness(0, 0, 6, 0),
+            ToolTip = "Av: himlen ljusnar och stjärnorna försvinner när solen går upp, som i verkligheten.",
+        };
+        dark.Click += (_, _) =>
+        {
+            _sky.AlwaysNight = dark.IsChecked == true;
+            AppSettings.Current.ScreenAlwaysNight = _sky.AlwaysNight;
+            AppSettings.Current.Save();
+            _sky.Focus();
+        };
+        bar.Children.Add(dark);
+        var exit = new Button { Content = "Avsluta helskärm", Style = (Style)Application.Current.FindResource("ToolButton") };
+        exit.Click += (_, _) => SkyScreens.CloseFullscreen();
+        bar.Children.Add(exit);
+        return bar;
+    }
+
     // ---------------------------------------------------------------- Informationspanel
 
     private void BuildInfoCard()
@@ -142,7 +176,7 @@ public sealed class SkyScreenWindow : Window
         _infoCard.HorizontalAlignment = HorizontalAlignment.Right;
         _infoCard.VerticalAlignment = VerticalAlignment.Stretch;
         _infoCard.Width = 400;
-        _infoCard.Margin = new Thickness(0, 24, 24, 24);
+        _infoCard.Margin = new Thickness(0, 24, 24, 72);
         _infoCard.CornerRadius = new CornerRadius(12);
         _infoCard.BorderThickness = new Thickness(1);
         _infoCard.BorderBrush = (Brush)Application.Current.FindResource("BorderBrush");
@@ -208,7 +242,8 @@ public sealed class SkyScreenWindow : Window
         try
         {
             var city = Cities.Find(AppSettings.Current.City);
-            var frame = new SkyFrame(DateTime.UtcNow, city.Lat, city.Lon);
+            var utc = IsWallpaper ? DateTime.UtcNow : SkyScreens.AppTime?.Invoke() ?? DateTime.UtcNow;
+            var frame = new SkyFrame(utc, city.Lat, city.Lon);
             var bodies = SolarSystem.Compute(frame.T);
             _city = city; _frame = frame; _bodies = bodies;
             _sky.Update(frame, bodies);
@@ -230,6 +265,9 @@ public static class SkyScreens
     private static readonly List<SkyScreenWindow> Wallpapers = [];
 
     public static bool WallpaperActive => Wallpapers.Count > 0;
+
+    /// <summary>Tiden på Himlen nu, som helskärmen följer (null = klockan).</summary>
+    public static Func<DateTime>? AppTime { get; set; }
     public static event Action? Changed;
 
     /// <summary>Synriktning för varje skärm.</summary>

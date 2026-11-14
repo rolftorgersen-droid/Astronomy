@@ -34,6 +34,12 @@
         <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"
                    Text="Panorama: skärmarna visar var sin bit av horisonten bredvid varandra, med riktningen från Himlen nu i mitten." />
 
+        <TextBlock Text="DAGTID" Style="{StaticResource Label}" Margin="0,18,0,6" />
+        <ToggleButton x:Name="AlwaysNightToggle" Style="{StaticResource ChipToggle}" HorizontalAlignment="Left"
+                      Content="Visa stjärnorna även när solen är uppe" />
+        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"
+                   Text="Av: himlen blir ljusblå på dagen och stjärnorna kommer fram i skymningen, precis som utomhus." />
+
         <TextBlock x:Name="ErrorText" Foreground="{StaticResource BadBrush}" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="Collapsed" />
 
         <DockPanel Margin="0,22,0,0" LastChildFill="False">

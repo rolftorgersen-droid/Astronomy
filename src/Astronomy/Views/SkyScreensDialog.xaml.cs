@@ -33,6 +33,7 @@ public partial class SkyScreensDialog : Window
         if (all.Count < 2) ViewPanorama.IsEnabled = false;
 
         if (wallpaper) ModeWall.IsChecked = true;
+        AlwaysNightToggle.IsChecked = AppSettings.Current.ScreenAlwaysNight;
         UpdateState();
         SkyScreens.Changed += UpdateState;
         Closed += (_, _) => SkyScreens.Changed -= UpdateState;
@@ -59,6 +60,8 @@ public partial class SkyScreensDialog : Window
 
     private void Start_Click(object sender, RoutedEventArgs e)
     {
+        AppSettings.Current.ScreenAlwaysNight = AlwaysNightToggle.IsChecked == true;
+        AppSettings.Current.Save();
         var chosen = _screens.Where(s => s.Button.IsChecked == true).Select(s => s.Screen).ToList();
         if (chosen.Count == 0) return;
         if (ModeWall.IsChecked == true)

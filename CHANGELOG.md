@@ -2,6 +2,13 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.2.1] – 2026-11-14
+
+- **Rättat**: helskärm och skrivbordsbakgrund visade inga stjärnor på dagen, bara stjärnbildslinjerna, eftersom *Verkligt ljus* släckte stjärnorna när solen var uppe. Nu är himlen mörk och stjärnklar även på dagen – med knappen *Stjärnor även på dagen* kan du välja det verkliga dagsljuset i stället.
+- **Rättat**: helskärmen följer nu tiden på Himlen nu. Har du stegat fram till kvällen eller spelar upp tiden snabbare syns samma sak i helskärm.
+- **Förbättrat**: på stora skärmar visas fler stjärnor – upp till knappt en magnitud svagare på en 4K-skärm.
+- **Förbättrat**: knappen *Avsluta helskärm* nere till höger.
+
 ## [1.2.0] – 2026-11-14
 
 - **Nytt**: klicka på en stjärna, planet, nebulosa eller stjärnbild i helskärm så visas samma information som på Himlen nu – läge, upp- och nedgång, fakta och fördjupningen – i en panel vid sidan. Panelen uppdateras medan himlen vrider sig.

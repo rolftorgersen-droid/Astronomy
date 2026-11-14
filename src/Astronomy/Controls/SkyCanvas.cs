@@ -23,6 +23,14 @@ public sealed class SkyCanvas : FrameworkElement
     private double _az = 180, _alt = 30, _fov = 100;
 
     /// <summary>Kikare eller teleskop som himlen visas genom (null = blotta ögat).</summary>
+    /// <summary>Mörk natthimmel oavsett var solen står (för helskärm och skrivbordsbakgrund).</summary>
+    public bool AlwaysNight { get => _alwaysNight; set { _alwaysNight = value; InvalidateVisual(); } }
+    private bool _alwaysNight;
+
+    /// <summary>Extra magnituder att visa, t.ex. på en stor skärm med plats för fler stjärnor.</summary>
+    public double ExtraMagnitude { get => _extraMag; set { _extraMag = Math.Clamp(value, 0, 1.5); InvalidateVisual(); } }
+    private double _extraMag;
+
     public Instrument? Eyepiece
     {
         get => _eyepiece;
@@ -201,7 +209,7 @@ public sealed class SkyCanvas : FrameworkElement
         _labelRects.Clear();
 
         var s = AppSettings.Current;
-        double sunAlt = SunAltitude;
+        double sunAlt = _alwaysNight ? -90 : SunAltitude;
 
         // --- Himlens färg efter solens höjd (dag, borgerlig/nautisk/astronomisk skymning, natt)
         Color night = Rgb(4, 6, 14), astro = Rgb(8, 14, 34), naut = Rgb(16, 32, 70), civil = Rgb(46, 84, 140), day = Rgb(70, 130, 200);
@@ -220,12 +228,13 @@ public sealed class SkyCanvas : FrameworkElement
         if (_frame is null) return;
 
         // --- Gränsmagnitud: dagsljuset och synfältet bestämmer hur svaga stjärnor som syns
-        double lim = 6.2;
+        double darkLim = 6.2 + _extraMag;
+        double lim = darkLim;
         if (s.RealisticSky)
         {
             lim = sunAlt switch
             {
-                < -18 => 6.2,
+                < -18 => darkLim,
                 < -12 => 4.6 + 1.6 * (-12 - sunAlt) / 6,
                 < -6 => 2.2 + 2.4 * (-6 - sunAlt) / 6,
                 < 0 => -1.0 + 3.2 * (-sunAlt) / 6,
@@ -240,7 +249,7 @@ public sealed class SkyCanvas : FrameworkElement
         else
         {
             double fovLim = _fov <= 60 ? 6.2 : _fov >= 150 ? 5.2 : 5.2 + (150 - _fov) / 90;
-            lim = Math.Min(lim, fovLim);
+            lim = Math.Min(lim, fovLim + _extraMag);
         }
         LimitingMagnitude = lim;
         double zoomF = Math.Clamp(Math.Pow(90 / _fov, 0.3), 0.85, 1.9);

@@ -34,6 +34,8 @@ public sealed class AppSettings
     public bool ShowBelowHorizon { get; set; }
     /// <summary>Dagsljus och skymning döljer svaga stjärnor, som i verkligheten.</summary>
     public bool RealisticSky { get; set; } = true;
+    /// <summary>Helskärm och skrivbordsbakgrund: mörk himmel med stjärnor även när solen är uppe.</summary>
+    public bool ScreenAlwaysNight { get; set; } = true;
     /// <summary>Rött nattläge som bevarar mörkerseendet.</summary>
     public bool NightMode { get; set; }
 
