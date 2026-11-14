@@ -383,7 +383,8 @@ public sealed class FlyCanvas : FrameworkElement
         bool hot = temp > 9000;
         // Riktig yta: solens granulering i stjärnans färg – större celler ju större stjärnan är.
         double cellScale = rSolar > 100 ? 0.18 : rSolar > 8 ? 0.4 : hot ? 1.6 : 1.0;
-        if (SphereTextures.DrawStar(dc, p, pr, col, cellScale, seed)) return;
+        bool sun = Math.Abs(temp - 5772) < 1 && Math.Abs(rSolar - 1) < 0.01;
+        if (SphereTextures.DrawStar(dc, p, pr, col, cellScale, seed, sun)) return;
         var disk = new RadialGradientBrush();
         disk.GradientStops.Add(new GradientStop(Lerp(col, Colors.White, hot ? 0.55 : temp > 5000 ? 0.4 : 0.15), 0));
         disk.GradientStops.Add(new GradientStop(col, 0.55));

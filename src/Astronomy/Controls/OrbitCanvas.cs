@@ -328,7 +328,7 @@ public sealed class OrbitCanvas : FrameworkElement
                 dc.DrawEllipse(glow, null, p, rs * 5, rs * 5);
                 var core = new RadialGradientBrush(Color.FromRgb(255, 252, 230), Color.FromRgb(255, 200, 90)) { GradientOrigin = new Point(0.45, 0.4) };
                 core.Freeze();
-                if (rs < 6 || !SphereTextures.DrawStar(dc, p, rs, Color.FromRgb(255, 226, 170), 1.0, 1))
+                if (rs < 6 || !SphereTextures.DrawStar(dc, p, rs, Color.FromRgb(255, 226, 170), 1.0, 1, sunColors: true))
                     dc.DrawEllipse(core, null, p, rs, rs);
                 _hits.Add((p, Math.Max(rs, 8), b));
                 continue;

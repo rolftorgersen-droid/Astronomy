@@ -97,7 +97,7 @@ public sealed class DsoModel
         var hii = Color.FromRgb(255, 110, 160);
         var dustC = Color.FromRgb(90, 60, 40);
         int arms = m is 51 or 81 or 101 or 74 or 83 ? 2 : 2;
-        double pitch = 13 * AstroMath.Deg, k = 1 / Math.Tan(pitch);
+        double pitch = 19 * AstroMath.Deg, k = 1 / Math.Tan(pitch);
         // Ljus central utbuktning av gamla stjärnor
         for (int i = 0; i < 4500; i++)
             Add(l, Gauss(r) * 0.11, Gauss(r) * 0.11, Gauss(r) * 0.07, old, 1.6, 0.025);
@@ -107,9 +107,8 @@ public sealed class DsoModel
             double rr = Math.Min(1.1, -Math.Log(1 - r.NextDouble() * 0.985) * 0.27 + 0.04);
             int arm = r.Next(arms);
             double theta = Math.Log(Math.Max(rr, 0.05) / 0.05) * k + arm * 2 * Math.PI / arms;
-            bool inArm = r.NextDouble() < 0.65;
-            double spread = inArm ? 0.18 + 0.15 * rr : Math.PI;
-            double a = theta + (r.NextDouble() - 0.5) * 2 * spread * (inArm ? 0.5 : 1);
+            bool inArm = r.NextDouble() < 0.5;
+            double a = inArm ? theta + Gauss(r) * (0.16 + 0.12 * rr) : r.NextDouble() * 2 * Math.PI;
             var c = inArm ? (r.NextDouble() < 0.6 ? young : old) : old;
             Add(l, rr * Math.Cos(a), rr * Math.Sin(a), Gauss(r) * 0.018, c, inArm ? 1.0 : 0.6, 0.02);
         }
@@ -226,31 +225,43 @@ public sealed class DsoModel
     private static void Nebula(List<P> l, Random r, DeepSkyObject d)
     {
         // Emissionsnebulosa: vätgas som glöder rosaröd, blågrön nära de heta stjärnorna i mitten, och mörka stoftmoln.
-        var ha = Color.FromRgb(255, 85, 120);
-        var oiii = Color.FromRgb(120, 220, 210);
+        // Formen byggs av tovor och klumpar (brus i flera skalor) i en oregelbunden, tillplattad volym – aldrig ett klot.
+        var ha = Color.FromRgb(255, 80, 115);
+        var deep = Color.FromRgb(200, 60, 120);
+        var oiii = Color.FromRgb(110, 225, 215);
         var dustC = Color.FromRgb(70, 40, 30);
-        int seed = d.M;
-        int made = 0;
-        while (made < 14000)
+        int seed = d.M * 3;
+        // Några "huvudmoln" ger den övergripande formen.
+        var lobes = new List<(Vec3 C, double R)>();
+        for (int i = 0; i < 6; i++)
+            lobes.Add((new Vec3(Gauss(r) * 0.35, Gauss(r) * 0.35, Gauss(r) * 0.15), 0.25 + r.NextDouble() * 0.35));
+        int made = 0, tries = 0;
+        while (made < 16000 && tries++ < 400000)
         {
-            double x = (r.NextDouble() - 0.5) * 2, y = (r.NextDouble() - 0.5) * 2, z = (r.NextDouble() - 0.5) * 1.2;
-            double rr = Math.Sqrt(x * x + y * y + z * z);
-            if (rr > 1) continue;
-            double dens = (1 - rr) * (0.55 + 0.6 * Noise(x, y, z, seed));
+            var lobe = lobes[r.Next(lobes.Count)];
+            var q = lobe.C + new Vec3(Gauss(r), Gauss(r), Gauss(r) * 0.5) * lobe.R;
+            double rr = q.Length;
+            if (rr > 1.1) continue;
+            double n = Noise(q.X * 1.8, q.Y * 1.8, q.Z * 1.8, seed);
+            double dens = Math.Pow(Math.Clamp(0.5 + 0.7 * n, 0, 1), 2.2);   // skarpare tovor
             if (r.NextDouble() > dens) continue;
             made++;
-            var c = rr < 0.3 && r.NextDouble() < 0.6 ? oiii : ha;
-            Add(l, x, y, z, c, 0.55, 0.05);
+            double core = Math.Exp(-rr * rr / 0.06);
+            var c = r.NextDouble() < core * 0.8 ? oiii : r.NextDouble() < 0.3 ? deep : ha;
+            Add(l, q.X, q.Y, q.Z, c, 0.45 + core * 1.2, 0.03 + 0.03 * r.NextDouble());
         }
-        for (int i = 0; i < 3500; i++)
+        for (int i = 0, t = 0; i < 3000 && t < 200000; t++)
         {
-            double x = (r.NextDouble() - 0.5) * 2, y = (r.NextDouble() - 0.5) * 2, z = (r.NextDouble() - 0.5) * 1.2;
-            if (Noise(x * 1.3, y * 1.3, z, seed + 5) < 0.35) { i--; continue; }
-            Add(l, x, y, z, dustC, 1.2, 0.06, dust: true);
+            var q = new Vec3((r.NextDouble() - 0.5) * 2, (r.NextDouble() - 0.5) * 2, (r.NextDouble() - 0.5) * 0.8);
+            if (q.Length > 1 || Noise(q.X * 2.4, q.Y * 2.4, q.Z * 2.4, seed + 9) < 0.45) continue;
+            Add(l, q.X, q.Y, q.Z - 0.15, dustC, 1.3, 0.04, dust: true);
+            i++;
         }
         // De unga, heta stjärnorna som får gasen att lysa (i Orionnebulosan: Trapezet)
-        for (int i = 0; i < 40; i++)
-            Add(l, Gauss(r) * 0.12, Gauss(r) * 0.12, Gauss(r) * 0.12, Color.FromRgb(200, 220, 255), 6 + r.NextDouble() * 20, 0.006);
+        for (int i = 0; i < 4; i++)
+            Add(l, Gauss(r) * 0.02, Gauss(r) * 0.02, Gauss(r) * 0.02, Color.FromRgb(215, 230, 255), 25, 0.004);
+        for (int i = 0; i < 60; i++)
+            Add(l, Gauss(r) * 0.3, Gauss(r) * 0.3, Gauss(r) * 0.2, Color.FromRgb(220, 225, 255), 1 + r.NextDouble() * 5, 0.004);
     }
 
     // ---------------------------------------------------------------- Ritning
@@ -279,10 +290,10 @@ public sealed class DsoModel
             if (depth <= radius * 0.002) continue;
             double sx = (cx + focal * wv.Dot(r) / depth) / step, sy = (cy - focal * wv.Dot(u) / depth) / step;
             double s = focal * p.Size * radius / depth / step;
-            double sc = Math.Clamp(s, 0.6, 10);
+            double sc = Math.Clamp(s, 0.85, 10);
             // Ljuset sprids över en större fläck när partikeln är nära, men den totala mängden bevaras.
             double k = (s > 10 ? (10 / s) * (10 / s) : 1);
-            int x0 = (int)(sx - 2 * sc), x1 = (int)(sx + 2 * sc), y0 = (int)(sy - 2 * sc), y1 = (int)(sy + 2 * sc);
+            int x0 = (int)Math.Floor(sx - 2.5 * sc), x1 = (int)Math.Ceiling(sx + 2.5 * sc), y0 = (int)Math.Floor(sy - 2.5 * sc), y1 = (int)Math.Ceiling(sy + 2.5 * sc);
             if (x1 < 0 || y1 < 0 || x0 >= w || y0 >= h) continue;
             x0 = Math.Max(0, x0); y0 = Math.Max(0, y0); x1 = Math.Min(w - 1, x1); y1 = Math.Min(h - 1, y1);
             double inv = 1 / (2 * sc * sc), norm = k / (sc * sc);

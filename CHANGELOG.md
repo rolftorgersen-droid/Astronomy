@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.12.1] – 2026-11-14
+
+- **Förbättrat**: solen har sin gulorange yta när man flyger dit och i Solsystemet 3D (den såg grå ut).
+- **Förbättrat**: nebulosorna i Flyg dit har tovor, klumpar och oregelbunden form i stället för ett jämnt moln, med blågrön gas runt de heta stjärnorna i mitten. Stjärnorna i dem är runda.
+- **Förbättrat**: spiralgalaxernas armar är mer öppna och mindre ringformade.
+
 ## [1.12.0] – 2026-11-14
 
 - **Nytt**: galaxer, stjärnhopar och nebulosor i Flyg dit är byggda i 3D av tusentals stjärnor och gaspartiklar. Spiralgalaxer har en gulaktig kärna, blåa spiralarmar med rosa stjärnbildningsområden och mörka stoftband, och lutar som på himlen. Klotformiga hopar är täta klot av gamla stjärnor, Plejaderna ligger i ett blått stoftmoln, nebulosorna är glödande gasmoln med mörka stoftstråk och heta unga stjärnor, och planetariska nebulosor är gasskal – som ser ut som ringar just för att vi ser genom skalets kant. Flyg runt dem och se dem från alla håll.

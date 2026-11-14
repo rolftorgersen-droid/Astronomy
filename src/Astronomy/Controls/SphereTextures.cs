@@ -162,17 +162,17 @@ public static class SphereTextures
     /// En stjärnyta: solens granulering i stjärnans egen färg, med större celler ju större stjärnan är
     /// (<paramref name="cellScale"/> &lt; 1 ger större celler), och randmörkning.
     /// </summary>
-    public static bool DrawStar(DrawingContext dc, Point p, double pr, Color color, double cellScale, int seed)
+    public static bool DrawStar(DrawingContext dc, Point p, double pr, Color color, double cellScale, int seed, bool sunColors = false)
     {
         var map = Get("sun");
         if (map is null || pr < 3) return false;
         int size = (int)Math.Clamp(Math.Ceiling(pr * 2), 8, 760);
-        double key = size * 1e-3 + color.R * 7 + color.G * 13 + color.B * 17 + cellScale * 101 + seed;
+        double key = size * 1e-3 + color.R * 7 + color.G * 13 + color.B * 17 + cellScale * 101 + seed + (sunColors ? 0.5 : 0);
         string ck = "star:" + size;
         if (!Cache.TryGetValue(ck, out var c) || Math.Abs(c.Key - key) > 1e-9)
         {
             var bmp = c.Bmp is { } old && old.PixelWidth == size ? old : new WriteableBitmap(size, size, 96, 96, PixelFormats.Pbgra32, null);
-            RenderStar(bmp, map, color, cellScale, seed);
+            RenderStar(bmp, map, color, cellScale, seed, sunColors);
             c = (bmp, key);
             Cache[ck] = c;
         }
@@ -180,7 +180,7 @@ public static class SphereTextures
         return true;
     }
 
-    private static void RenderStar(WriteableBitmap bmp, Map map, Color col, double cellScale, int seed)
+    private static void RenderStar(WriteableBitmap bmp, Map map, Color col, double cellScale, int seed, bool sunColors)
     {
         int n = bmp.PixelWidth;
         var buf = new byte[n * n * 4];
@@ -208,6 +208,16 @@ public static class SphereTextures
                 double a = Math.Clamp((1 - Math.Sqrt(r2)) * half, 0, 1);
                 double w = 0.25 * Math.Max(0, s - 1);                  // de ljusaste cellerna går mot vitt
                 int k = (j * n + i) * 4;
+                if (sunColors)
+                {
+                    // Solen med kartans egna färger (gulorange som på fotografier genom filter).
+                    double lf = (0.55 + 0.45 * Math.Pow(z, 0.5)) * a;
+                    buf[k] = (byte)Math.Clamp(b * lf, 0, 255);
+                    buf[k + 1] = (byte)Math.Clamp(g * lf, 0, 255);
+                    buf[k + 2] = (byte)Math.Clamp(r * lf, 0, 255);
+                    buf[k + 3] = (byte)(a * 255);
+                    continue;
+                }
                 buf[k] = (byte)Math.Clamp((col.B * (1 - w) + 255 * w) * s * limb * a, 0, 255);
                 buf[k + 1] = (byte)Math.Clamp((col.G * (1 - w) + 255 * w) * s * limb * a, 0, 255);
                 buf[k + 2] = (byte)Math.Clamp((col.R * (1 - w) + 255 * w) * s * limb * a, 0, 255);
