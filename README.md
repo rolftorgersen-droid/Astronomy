@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 1.10.0</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 1.11.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.
@@ -94,3 +94,4 @@ Varje push byggs automatiskt av GitHub Actions (arbetsflödet *Bygg*), och exe-f
 Datafilerna byggs om med `tools/build_star_data.py` och `tools/build_exoplanet_data.py`. Ikonen och loggan ritas av `tools/make_icon.py`.
 
 Planetytor: Solar System Scope (solarsystemscope.com), CC BY 4.0, byggda på NASA:s bilder.
+Vintergatan: The Milky Way panorama, ESO/S. Brunier, CC BY 4.0.

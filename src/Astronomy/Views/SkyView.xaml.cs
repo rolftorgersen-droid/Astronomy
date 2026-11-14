@@ -44,6 +44,7 @@ public partial class SkyView : UserControl
         CityBox.SelectedItem = _city;
 
         ChipLines.IsChecked = s.ShowConstellationLines;
+        ChipMilkyWay.IsChecked = s.ShowMilkyWay;
         ChipConNames.IsChecked = s.ShowConstellationNames;
         ChipStarNames.IsChecked = s.ShowStarNames;
         ChipEcliptic.IsChecked = s.ShowEcliptic;
@@ -296,6 +297,7 @@ public partial class SkyView : UserControl
     {
         var s = AppSettings.Current;
         s.ShowConstellationLines = ChipLines.IsChecked == true;
+        s.ShowMilkyWay = ChipMilkyWay.IsChecked == true;
         s.ShowConstellationNames = ChipConNames.IsChecked == true;
         s.ShowStarNames = ChipStarNames.IsChecked == true;
         s.ShowEcliptic = ChipEcliptic.IsChecked == true;

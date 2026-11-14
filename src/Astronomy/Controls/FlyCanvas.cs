@@ -250,6 +250,10 @@ public sealed class FlyCanvas : FrameworkElement
         bool fast = SpeedC > 0;
         _camPos = cam; _camF = f; _camR = r; _camU = up; _focal = focal; _cxs = cx; _cys = cy;
 
+        // --- Vintergatan i bakgrunden. Panoramat är taget härifrån, så det tonar bort när vi lämnar solens grannskap.
+        double mwFade = Math.Clamp(1 - (cam.Length - 2000) / 25000, 0, 1);
+        if (mwFade > 0.01) DrawMilkyWay(dc, bounds, f, r, up, focal, cx, cy, mwFade);
+
         // --- Stjärnorna
         var stars = StarCatalog.Instance.Stars;
         for (int i = 0; i < _x.Length; i++)
@@ -430,6 +434,26 @@ public sealed class FlyCanvas : FrameworkElement
         dc.DrawEllipse(GetBrush(sun), null, at, dot, dot);
         if (tiny) dc.DrawEllipse(null, GetPen(Color.FromArgb(200, 255, 255, 255), 1), at, 9, 9);
         dc.DrawText(ft, new Point(box.X + (boxW - ft.Width) / 2, box.Bottom - ft.Height - 10));
+    }
+
+    private System.Windows.Media.Imaging.WriteableBitmap? _mwBmp;
+    private string _mwKey = "";
+
+    private void DrawMilkyWay(DrawingContext dc, Rect bounds, Vec3 f, Vec3 r, Vec3 up, double focal, double cx, double cy, double fade)
+    {
+        const int step = 2;
+        int w = (int)Math.Ceiling(bounds.Width / step), h = (int)Math.Ceiling(bounds.Height / step);
+        string key = $"{f.X:F4}{f.Y:F4}{f.Z:F4}|{r.X:F4}{r.Y:F4}|{w}|{h}|{fade:F2}";
+        if (key != _mwKey || _mwBmp is null)
+        {
+            _mwBmp = MilkyWay.Render(w, h, (x, y) =>
+            {
+                double X = (x * step - cx) / focal, Y = -(y * step - cy) / focal;
+                return ((f + r * X + up * Y).Normalized(), 1.0);
+            }, 0.7 * fade, false, _mwBmp);
+            _mwKey = key;
+        }
+        if (_mwBmp is not null) dc.DrawImage(_mwBmp, new Rect(0, 0, w * step, h * step));
     }
 
     // Kameran för den senaste ritningen (för planeternas egen projektion av poler, ringar och solriktning).

@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.11.0] – 2026-11-14
+
+- **Nytt**: Vintergatan på himlen – ett riktigt foto av hela himlen (ESO:s panorama) med Vintergatans band av ljus, mörka stoftmoln och Magellanska molnen, på exakt rätt plats. Den tonar fram i skymningen när solen sjunker under −8° och syns fullt när det är riktigt mörkt, och dämpas nära horisonten. Kan stängas av med *Vintergatan* bland lagren.
+- **Nytt**: Vintergatan syns också i bakgrunden i Flyg dit – och bleknar när du reser så långt bort att himlen inte längre ser ut som hemifrån.
+
 ## [1.10.0] – 2026-11-14
 
 - **Nytt**: flyg runt målet i Flyg dit. Väl framme drar du med musen för att flyga runt planeten, stjärnan eller galaxen och rullar för att komma närmare – se nattsidan, Saturnus ringar snett ovanifrån eller månarna från andra hållet.

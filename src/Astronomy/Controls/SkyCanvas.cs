@@ -265,6 +265,9 @@ public sealed class SkyCanvas : FrameworkElement
         LimitingMagnitude = lim;
         double zoomF = Math.Clamp(Math.Pow(90 / _fov, 0.3), 0.85, 1.9);
 
+        // --- Vintergatan
+        if (s.ShowMilkyWay && _eyepiece is null) DrawMilkyWay(dc, bounds, sunAlt, s);
+
         // --- Rutnät och ekliptika
         if (s.ShowAltAzGrid) DrawAltAzGrid(dc);
         if (s.ShowEquatorialGrid) DrawEquatorialGrid(dc);
@@ -542,6 +545,48 @@ public sealed class SkyCanvas : FrameworkElement
             core.Freeze();
             dc.DrawEllipse(core, null, p, Math.Max(2, r * 0.35), Math.Max(2, r * 0.35 * ratio));
         }
+    }
+
+    // =====================================================================
+    //  Vintergatan
+    // =====================================================================
+
+    private System.Windows.Media.Imaging.WriteableBitmap? _mwBmp;
+    private string _mwKey = "";
+
+    /// <summary>
+    /// Vintergatan ur ESO:s panorama. Den tonar fram när solen sjunker under −8° (nautisk skymning) och syns fullt
+    /// vid astronomiskt mörker, och dämpas nära horisonten där ljuset går genom mer luft.
+    /// </summary>
+    private void DrawMilkyWay(DrawingContext dc, Rect bounds, double sunAlt, AppSettings s)
+    {
+        if (_frame is null) return;
+        double darkness = s.RealisticSky ? Math.Clamp((-sunAlt - 8) / 10, 0, 1) : 1;
+        if (darkness <= 0.01) return;
+        const int step = 2;
+        int w = (int)Math.Ceiling(bounds.Width / step), h = (int)Math.Ceiling(bounds.Height / step);
+        bool below = s.ShowBelowHorizon;
+        // Ritas bara om när vyn, tiden (per halvminut) eller ljuset ändrats.
+        string key = $"{_az:F3}|{_alt:F3}|{_fov:F3}|{w}|{h}|{_frame.Utc.Ticks / 300_000_000}|{darkness:F2}|{Night}|{below}|{_rightInset}";
+        if (key != _mwKey || _mwBmp is null)
+        {
+            var m = _frame.ToHorizonMatrix.Transposed; // horisont → J2000
+            var f = _f; var r = _r; var u = _u;
+            double scale = _scale, cx = _cx, cy = _cy;
+            _mwBmp = MilkyWay.Render(w, h, (x, y) =>
+            {
+                double X = (x * step - cx) / scale, Y = -(y * step - cy) / scale;
+                double rho2 = X * X + Y * Y;
+                double z = (4 - rho2) / (4 + rho2), fac = 4 / (4 + rho2);
+                var hv = f * z + (r * X + u * Y) * fac;
+                if (hv.Z < 0 && !below) return null;
+                // Luften dämpar ljuset nära horisonten.
+                double light = hv.Z <= 0 ? 0.35 : Math.Pow(Math.Min(1, hv.Z * 2.5 + 0.08), 0.6);
+                return (m.Apply(hv), light);
+            }, 0.95 * darkness, Night, _mwBmp);
+            _mwKey = key;
+        }
+        if (_mwBmp is not null) dc.DrawImage(_mwBmp, new Rect(0, 0, w * step, h * step));
     }
 
     // =====================================================================

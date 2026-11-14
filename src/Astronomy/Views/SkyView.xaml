@@ -68,6 +68,8 @@
                 </Button>
             </StackPanel>
             <WrapPanel x:Name="Chips">
+                <ToggleButton x:Name="ChipMilkyWay" Style="{StaticResource ChipToggle}" Content="Vintergatan" Click="Chip_Click"
+                              ToolTip="Vintergatans band av ljus och stoftmoln – syns när det är mörkt. Foto: ESO/S. Brunier" />
                 <ToggleButton x:Name="ChipLines" Style="{StaticResource ChipToggle}" Content="Stjärnbilder" Click="Chip_Click" />
                 <ToggleButton x:Name="ChipConNames" Style="{StaticResource ChipToggle}" Content="Stjärnbildernas namn" Click="Chip_Click" />
                 <ToggleButton x:Name="ChipStarNames" Style="{StaticResource ChipToggle}" Content="Stjärnnamn" Click="Chip_Click" />

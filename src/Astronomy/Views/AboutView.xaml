@@ -91,6 +91,7 @@
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Exoplaneter: " /><Run Text="Open Exoplanet Catalogue, Hanno Rein m.fl., MIT-licens." /></TextBlock>
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Messierobjekt: " /><Run Text="HYG-databasens djuprymdskatalog, CC BY-SA 2.5." /></TextBlock>
                     <TextBlock TextWrapping="Wrap"><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Planetytor: " /><Run Text="Solar System Scope (solarsystemscope.com), CC BY 4.0 – byggda på NASA:s bilder." /></TextBlock>
+                    <TextBlock TextWrapping="Wrap"><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Vintergatan: " /><Run Text="The Milky Way panorama, ESO/S. Brunier, CC BY 4.0." /></TextBlock>
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Satelliter: " /><Run Text="banelement från CelesTrak (celestrak.org), beräknade med SGP4. Världskarta: Natural Earth (public domain)." /></TextBlock>
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Planetbanor: " /><Run Text="E. M. Standish, JPL – Keplerian Elements for Approximate Positions of the Major Planets." /></TextBlock>
                     <TextBlock><Run Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" Text="Formler: " /><Run Text="J. Meeus, Astronomical Algorithms, och The Astronomical Almanac." /></TextBlock>

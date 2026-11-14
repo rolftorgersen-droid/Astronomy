@@ -29,6 +29,8 @@
     <!-- Ytkartor för planeterna, månen och solen: Solar System Scope (solarsystemscope.com), CC BY 4.0, byggda på NASA:s bilder. -->
     <EmbeddedResource Include="Assets\Planets\*.jpg" LogicalName="Astronomy.Planets.%(Filename).jpg" />
     <EmbeddedResource Include="Assets\Planets\*.png" LogicalName="Astronomy.Planets.%(Filename).png" />
+    <!-- Vintergatan: The Milky Way panorama, ESO/S. Brunier, CC BY 4.0 (galaktiska koordinater). -->
+    <EmbeddedResource Include="Assets\Sky\milkyway.jpg" LogicalName="Astronomy.Sky.milkyway.jpg" />
   </ItemGroup>
 
 </Project>
