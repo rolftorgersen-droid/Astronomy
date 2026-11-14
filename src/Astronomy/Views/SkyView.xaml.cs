@@ -544,6 +544,13 @@ public partial class SkyView : UserControl
                 Foreground = (Brush)FindResource("TextBrush"), Margin = new Thickness(0, 14, 0, 0),
             });
 
+        foreach (var (heading, text) in info.Sections)
+        {
+            InfoHost.Children.Add(new TextBlock { Text = heading, Style = (Style)FindResource("Label"), Margin = new Thickness(0, 16, 0, 6) });
+            var sec = new StackPanel();
+            InfoRenderer.AddRichText(sec, text);
+            InfoHost.Children.Add(sec);
+        }
         if (info.Deep.Count > 0)
         {
             var body = new StackPanel { Margin = new Thickness(2, 4, 2, 0) };

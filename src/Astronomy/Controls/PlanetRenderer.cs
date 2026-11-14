@@ -132,6 +132,54 @@ public static class PlanetRenderer
         if (ringed) DrawRings(dc, b.Id, center, radius, pole, toSun, project, back: false, p);
     }
 
+    /// <summary>
+    /// Planetens största månar i sina banor runt planetens ekvator, med namn. Avstånd och storlek stämmer i förhållande
+    /// till planeten (<paramref name="worldPerKm"/>); var i banan varje måne befinner sig är ungefärligt.
+    /// </summary>
+    public static void DrawMoons(DrawingContext dc, BodyInfo planet, Vec3 center, double worldPerKm, Vec3 pole, Vec3 sunPos,
+        Projector project, Vec3 camPos, Vec3 camRight, Vec3 camUp, double focal, Point pc, double ppr, bool behind,
+        double opacity, bool labels, Size view, double pixelsPerDip)
+    {
+        var list = Moons.Of(planet.Id);
+        if (list.Count == 0 || opacity <= 0) return;
+        var e1 = pole.Cross(Math.Abs(pole.Z) < 0.9 ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0)).Normalized();
+        var e2 = pole.Cross(e1);
+        double days = (DateTime.UtcNow - new DateTime(2000, 1, 1, 12, 0, 0, DateTimeKind.Utc)).TotalDays;
+        if (!project(center, out _, out double centerDepth)) return;
+        foreach (var m in list)
+        {
+            double offset = (m.Name.GetHashCode(StringComparison.Ordinal) & 0xFFFF) / 65536.0 * 2 * Math.PI;
+            double th = 2 * Math.PI * days / m.PeriodDays + offset;
+            var pos = center + (e1 * Math.Cos(th) + e2 * Math.Sin(th)) * (m.DistanceKm * worldPerKm);
+            if (!project(pos, out var sp, out double depth)) continue;
+            if ((depth > centerDepth) != behind) continue;
+            if (sp.X < -40 || sp.Y < -40 || sp.X > view.Width + 40 || sp.Y > view.Height + 40) continue;
+            if (behind && (sp - pc).Length < ppr) continue; // skymd av planeten
+            double d = Math.Max(1e-30, (pos - camPos).Length);
+            double mr = Math.Max(1.8, focal * m.RadiusKm * worldPerKm / d);
+            var toSun = (sunPos - pos).Normalized();
+            double sx = toSun.Dot(camRight), sy = -toSun.Dot(camUp), len = Math.Sqrt(sx * sx + sy * sy);
+            var lit = new RadialGradientBrush
+            {
+                GradientOrigin = len > 1e-6 ? new Point(0.5 + 0.35 * sx / len, 0.5 + 0.35 * sy / len) : new Point(0.5, 0.5),
+                RadiusX = 0.8, RadiusY = 0.8,
+            };
+            byte a = (byte)Math.Clamp(opacity * 255, 0, 255);
+            Color Mix(Color x, Color y, double t) => Color.FromArgb(a, (byte)(x.R + (y.R - x.R) * t), (byte)(x.G + (y.G - x.G) * t), (byte)(x.B + (y.B - x.B) * t));
+            lit.GradientStops.Add(new GradientStop(Mix(m.Color, Colors.White, 0.2), 0));
+            lit.GradientStops.Add(new GradientStop(Mix(m.Color, m.Color, 0), 0.5));
+            lit.GradientStops.Add(new GradientStop(Mix(m.Color, Colors.Black, 0.85), 1));
+            lit.Freeze();
+            dc.DrawEllipse(lit, null, sp, mr, mr);
+            if (labels)
+            {
+                var ft = new FormattedText(m.Name, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                    new Typeface("Segoe UI"), 12, Frozen(Color.FromArgb(a, 210, 220, 240)), pixelsPerDip);
+                dc.DrawText(ft, new Point(sp.X + mr + 4, sp.Y - ft.Height / 2));
+            }
+        }
+    }
+
     /// <summary>Den belysta delen av en cirkelskiva: halvcirkeln mot solen plus eller minus en halv ellips.</summary>
     private static Geometry LitGeometry(double r, double phase, double sunAngle, Point p)
     {

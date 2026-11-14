@@ -15,6 +15,8 @@ public sealed class ObjectInfo
     public string Description { get; set; } = "";
     /// <summary>Fördjupning: rubrik och text, ofta med formler och uträkningar för just det här objektet.</summary>
     public List<(string Heading, string Text)> Deep { get; } = [];
+    /// <summary>Avsnitt som alltid syns (inte gömda under Fördjupning), t.ex. planetens månar.</summary>
+    public List<(string Heading, string Text)> Sections { get; } = [];
 }
 
 /// <summary>Bygger informationstexterna. All fysik räknas fram för det valda objektet.</summary>
@@ -245,7 +247,7 @@ public static class ObjectInfoBuilder
         else if (bi.Kind == BodyKind.Planet)
         {
             info.Facts.Add(("Månar", Moons.CountText(bi.Id)));
-            if (Moons.Describe(bi.Id, bi.Name) is { Length: > 0 } md) info.Deep.Add(($"{bi.Name}s månar".Replace("ss månar", "s månar"), md));
+            if (Moons.Describe(bi.Id, bi.Name) is { Length: > 0 } md) info.Sections.Add(("MÅNARNA", md));
         }
 
         switch (bi.Kind)
@@ -428,7 +430,7 @@ public static class ObjectInfoBuilder
         else if (b.Kind == BodyKind.Planet)
         {
             info.Facts.Add(("Månar", Moons.CountText(b.Id)));
-            if (Moons.Describe(b.Id, b.Name) is { Length: > 0 } md) info.Deep.Add(($"{b.Name}s månar".Replace("ss månar", "s månar"), md));
+            if (Moons.Describe(b.Id, b.Name) is { Length: > 0 } md) info.Sections.Add(("MÅNARNA", md));
         }
 
         info.Deep.Add(("Solsystemet är tomt",

@@ -93,12 +93,66 @@ public sealed class FlyCanvas : FrameworkElement
             _dsoArt = SkyCanvas.BuildDsoArt(dso, ratio);
         }
         _u = 0;
+        _orbitDist = _stopLy;
         Update();
     }
 
     /// <summary>Startar resan dit (+1) eller hem (−1).</summary>
+    // ---------------------------------------------------------------- Flyga runt målet när man är framme
+
+    private double _yaw, _pitch, _orbitDist;
+    private bool _dragging;
+    private Point _dragFrom;
+
+    /// <summary>Framme och stilla: musen flyger runt målet.</summary>
+    public bool Orbiting => _t is not null && _direction == 0 && _u >= 1;
+
+    private double MinOrbit => _t is null ? 1 : _t.Dso is not null ? _t.RadiusLy * 0.6
+        : _t.RadiusLy * (_t.Body?.Info.Id == "saturn" ? 2.6 : 1.35);
+
+    protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        if (!Orbiting) return;
+        _dragging = true;
+        _dragFrom = e.GetPosition(this);
+        CaptureMouse();
+        Cursor = System.Windows.Input.Cursors.SizeAll;
+    }
+
+    protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (!_dragging) return;
+        var p = e.GetPosition(this);
+        var d = p - _dragFrom;
+        _dragFrom = p;
+        _yaw -= d.X * 0.006;
+        _pitch = Math.Clamp(_pitch + d.Y * 0.006, -1.5, 1.5);
+        InvalidateVisual();
+    }
+
+    protected override void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        if (!_dragging) return;
+        _dragging = false;
+        ReleaseMouseCapture();
+        Cursor = System.Windows.Input.Cursors.Arrow;
+    }
+
+    protected override void OnMouseWheel(System.Windows.Input.MouseWheelEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        if (!Orbiting) return;
+        _orbitDist = Math.Clamp(_orbitDist * Math.Pow(0.88, e.Delta / 120.0), MinOrbit, _stopLy * 8);
+        InvalidateVisual();
+        e.Handled = true;
+    }
+
     public void Start(int direction)
     {
+        _yaw = 0; _pitch = 0; _orbitDist = _stopLy;
         _direction = direction;
         Array.Clear(_prevOk);
         _clock.Restart();
@@ -166,8 +220,22 @@ public sealed class FlyCanvas : FrameworkElement
         var north = Math.Abs(f.Z) > 0.98 ? new Vec3(1, 0, 0) : new Vec3(0, 0, 1);
         var r = f.Cross(north).Normalized();
         var up = r.Cross(f);
-        // Kameran står på linjen jorden–målet.
+        // Kameran står på linjen jorden–målet …
         var cam = f * FromEarthLy;
+        if (Orbiting)
+        {
+            // … eller, väl framme, var som helst runt målet – och tittar alltid mot det.
+            double cp = Math.Cos(_pitch), sp0 = Math.Sin(_pitch), cyw = Math.Cos(_yaw), syw = Math.Sin(_yaw);
+            var d = (-f * (cp * cyw) + r * (cp * syw) + up * sp0).Normalized();
+            var tgt = _t.Dir * _t.DistanceLy;
+            cam = tgt + d * _orbitDist;
+            var nf = (-d);
+            var nr = nf.Cross(up * Math.Cos(_pitch) + f * Math.Sin(_pitch)).Normalized();
+            if (nr.Length < 0.5) nr = r;
+            up = nr.Cross(nf);
+            r = nr;
+            f = nf;
+        }
         double focal = bounds.Width / 2 / Math.Tan(FovDeg / 2 * AstroMath.Deg);
         double cx = bounds.Width / 2, cy = bounds.Height / 2;
         bool fast = SpeedC > 0;
@@ -374,49 +442,11 @@ public sealed class FlyCanvas : FrameworkElement
     /// </summary>
     private void DrawMoons(DrawingContext dc, BodyState planet, Vec3 center, Point pc, double ppr, bool behind)
     {
-        var list = Moons.Of(planet.Info.Id);
-        if (list.Count == 0 || _u < 0.35) return;
-        var pole = PlanetRenderer.PoleEquatorial(planet.Info.Id);
-        var e1 = pole.Cross(Math.Abs(pole.Z) < 0.9 ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0)).Normalized();
-        var e2 = pole.Cross(e1);
-        double days = (DateTime.UtcNow - new DateTime(2000, 1, 1, 12, 0, 0, DateTimeKind.Utc)).TotalDays;
-        const double kmToLy = 1 / Journey.KmPerLy;
+        if (_u < 0.35) return;
         var sunPos = (planet.Geo - planet.Helio) * (Journey.KmPerAu / Journey.KmPerLy);
-        if (!ProjectWorld(center, out _, out double centerDepth)) return;
-        double fade = Math.Clamp((_u - 0.35) / 0.3, 0, 1);
-        foreach (var m in list)
-        {
-            double offset = (m.Name.GetHashCode(StringComparison.Ordinal) & 0xFFFF) / 65536.0 * 2 * Math.PI;
-            double th = 2 * Math.PI * days / m.PeriodDays + offset;
-            var pos = center + (e1 * Math.Cos(th) + e2 * Math.Sin(th)) * (m.DistanceKm * kmToLy);
-            if (!ProjectWorld(pos, out var sp, out double depth)) continue;
-            if ((depth > centerDepth) != behind) continue;
-            if (sp.X < -40 || sp.Y < -40 || sp.X > ActualWidth + 40 || sp.Y > ActualHeight + 40) continue;
-            // Bakom planeten: skymd av skivan
-            if (behind && (sp - pc).Length < ppr) continue;
-            double d = (pos - _camPos).Length;
-            double mr = Math.Max(1.8, _focal * m.RadiusKm * kmToLy / d);
-            // Belyst från solens håll: ljust centrum förskjutet mot solen
-            var toSun = (sunPos - pos).Normalized();
-            double sx = toSun.Dot(_camR), sy = -toSun.Dot(_camU), len = Math.Sqrt(sx * sx + sy * sy);
-            var lit = new RadialGradientBrush
-            {
-                GradientOrigin = len > 1e-6 ? new Point(0.5 + 0.35 * sx / len, 0.5 + 0.35 * sy / len) : new Point(0.5, 0.5),
-                RadiusX = 0.8, RadiusY = 0.8,
-            };
-            lit.GradientStops.Add(new GradientStop(A(Lerp(m.Color, Colors.White, 0.2), fade), 0));
-            lit.GradientStops.Add(new GradientStop(A(m.Color, fade), 0.5));
-            lit.GradientStops.Add(new GradientStop(A(Lerp(m.Color, Colors.Black, 0.85), fade), 1));
-            lit.Freeze();
-            dc.DrawEllipse(lit, null, sp, mr, mr);
-            if (_u > 0.8)
-            {
-                var ft = new FormattedText(m.Name, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                    new Typeface("Segoe UI"), 12, GetBrush(A(Color.FromRgb(210, 220, 240), Math.Clamp((_u - 0.8) / 0.15, 0, 1))),
-                    VisualTreeHelper.GetDpi(this).PixelsPerDip);
-                dc.DrawText(ft, new Point(sp.X + mr + 4, sp.Y - ft.Height / 2));
-            }
-        }
+        PlanetRenderer.DrawMoons(dc, planet.Info, center, 1 / Journey.KmPerLy, PlanetRenderer.PoleEquatorial(planet.Info.Id), sunPos,
+            ProjectWorld, _camPos, _camR, _camU, _focal, pc, ppr, behind, Math.Clamp((_u - 0.35) / 0.3, 0, 1), _u > 0.8,
+            new Size(ActualWidth, ActualHeight), VisualTreeHelper.GetDpi(this).PixelsPerDip);
     }
 
     /// <summary>En planet eller måne med yta, fas, atmosfär och ringar.</summary>

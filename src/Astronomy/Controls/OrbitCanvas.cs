@@ -371,7 +371,15 @@ public sealed class OrbitCanvas : FrameworkElement
         var pole = AstroMath.EquatorialToEcliptic(PlanetRenderer.PoleEquatorial(b.Id));
         var toSun = (sun - w).Normalized();
         var toCam = (_cam - w).Normalized();
+        // Månarna syns när man kommit nära: avstånd och storlek i rätt proportion till planeten.
+        bool moons = r > 12 && Moons.Of(b.Id).Count > 0;
+        double perKm = SceneRadius(b) / b.RadiusKm;
+        var view = new Size(ActualWidth, ActualHeight);
+        double dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        double op = Math.Clamp((r - 12) / 18, 0, 1);
+        if (moons) PlanetRenderer.DrawMoons(dc, b, w, perKm, pole, sun, Project, _cam, _r, _u, _focal, p, r, true, op, r > 25, view, dip);
         PlanetRenderer.Draw(dc, b, p, r, w, SceneRadius(b), pole, toSun, toCam, Project, _r, _u);
+        if (moons) PlanetRenderer.DrawMoons(dc, b, w, perKm, pole, sun, Project, _cam, _r, _u, _focal, p, r, false, op, r > 25, view, dip);
     }
 
     /// <summary>Saturnus ringar i ringplanet (polen RA 40,59°, Dek 83,54°). Bakre halvan ritas före planeten, främre efter.</summary>

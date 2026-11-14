@@ -26,6 +26,13 @@ public sealed class FlyWindow : Window
     private readonly TextBlock _liveDist = new(), _liveSpeed = new(), _liveLight = new();
     private readonly StackPanel _arrival = new() { Visibility = Visibility.Collapsed };
     private readonly Button _again = new(), _home = new();
+    private readonly TextBlock _orbitHint = new()
+    {
+        Text = "Dra med musen för att flyga runt · rulla för att komma närmare",
+        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 26),
+        Padding = new Thickness(14, 6, 14, 6), FontSize = 14, IsHitTestVisible = false, Opacity = 0,
+        Foreground = new SolidColorBrush(Color.FromRgb(220, 228, 245)), Background = new SolidColorBrush(Color.FromArgb(150, 10, 16, 32)),
+    };
 
     public static void Open(JourneyTarget target, IReadOnlyList<BodyState> bodies, Window? from)
     {
@@ -60,6 +67,7 @@ public sealed class FlyWindow : Window
         grid.Children.Add(BuildPanel());
         grid.Children.Add(BuildButtons());
         grid.Children.Add(BuildHint());
+        grid.Children.Add(_orbitHint);
         Content = grid;
 
         SourceInitialized += (_, _) => DesktopScreens.Place(new WindowInteropHelper(this).Handle, _screen.Bounds);
@@ -199,7 +207,15 @@ public sealed class FlyWindow : Window
 
     private void OnFinished(bool arrived)
     {
-        if (arrived) _arrival.Visibility = Visibility.Visible;
+        if (arrived)
+        {
+            _arrival.Visibility = Visibility.Visible;
+            var show = new DoubleAnimationUsingKeyFrames();
+            show.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.4))));
+            show.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(6))));
+            show.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(7.5))));
+            _orbitHint.BeginAnimation(OpacityProperty, show);
+        }
         UpdateButtons();
     }
 

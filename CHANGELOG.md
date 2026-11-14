@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.10.0] – 2026-11-14
+
+- **Nytt**: flyg runt målet i Flyg dit. Väl framme drar du med musen för att flyga runt planeten, stjärnan eller galaxen och rullar för att komma närmare – se nattsidan, Saturnus ringar snett ovanifrån eller månarna från andra hållet.
+- **Nytt**: månarna med namn i Solsystemet 3D. Zooma in på en planet så dyker de stora månarna upp i sina banor, i rätt storlek och avstånd i förhållande till planeten.
+- **Förbättrat**: månarnas namn, storlek, avstånd, omloppstid och sammansättning syns nu direkt i informationspanelen under *Månarna* – inte gömda under Fördjupning.
+
 ## [1.9.0] – 2026-11-14
 
 - **Nytt**: planeternas månar. Informationen om Mars, Jupiter, Saturnus, Uranus och Neptunus visar hur många månar som är kända i dag (Saturnus 293, Jupiter 115, Uranus 29, Neptunus 16, Mars 2), och under Fördjupning finns de största månarna med storlek, avstånd, omloppstid, vad de består av och vad som gör dem speciella – Io:s vulkaner, havet under Europas is, Titans metansjöar, gejsrarna på Enceladus, Triton som går baklänges och mycket mer.

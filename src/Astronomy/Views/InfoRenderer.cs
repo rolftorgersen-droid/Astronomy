@@ -43,6 +43,13 @@ public static class InfoRenderer
                 Text = info.Description, TextWrapping = TextWrapping.Wrap, FontSize = 13, LineHeight = 19,
                 Foreground = Res<Brush>("TextBrush"), Margin = new Thickness(0, 14, 0, 0),
             });
+        foreach (var (heading, text) in info.Sections)
+        {
+            host.Children.Add(new TextBlock { Text = heading, Style = Res<Style>("Label"), Margin = new Thickness(0, 16, 0, 6) });
+            var sec = new StackPanel();
+            AddRichText(sec, text);
+            host.Children.Add(sec);
+        }
         if (info.Deep.Count > 0)
         {
             var body = new StackPanel { Margin = new Thickness(2, 4, 2, 0) };
