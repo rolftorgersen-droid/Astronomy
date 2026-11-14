@@ -150,6 +150,15 @@ public sealed class FlyCanvas : FrameworkElement
         e.Handled = true;
     }
 
+    /// <summary>Hoppar direkt till en punkt på resan (0 = jorden, 1 = framme), och väl framme till en vy runt målet.</summary>
+    public void JumpTo(double u, double yaw = 0, double pitch = 0, double distFactor = 1)
+    {
+        _direction = 0;
+        _u = Math.Clamp(u, 0, 1);
+        _yaw = yaw; _pitch = pitch; _orbitDist = _stopLy * distFactor;
+        Update();
+    }
+
     public void Start(int direction)
     {
         _yaw = 0; _pitch = 0; _orbitDist = _stopLy;

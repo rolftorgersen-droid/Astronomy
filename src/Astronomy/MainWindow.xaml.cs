@@ -44,7 +44,7 @@ public partial class MainWindow : Window
 
         Navigate("Sky");
         Log.Info("Astronomy startade");
-        StartUpdateChecks();
+        if (!App.ScreenshotMode) StartUpdateChecks();
     }
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
@@ -61,6 +61,10 @@ public partial class MainWindow : Window
         Navigate("Sky");
         if (_views.TryGetValue("Sky", out var v) && v is SkyView sky) sky.GoTo(utc, target);
     }
+
+    /// <summary>Visar en sida (används av skärmbildsläget).</summary>
+    public void ShowView(string key) => Navigate(key);
+    public object? CurrentView => Host.Content;
 
     private void VersionCard_Click(object sender, MouseButtonEventArgs e) => NavAbout.IsChecked = true;
 

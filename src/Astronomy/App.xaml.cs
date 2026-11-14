@@ -12,10 +12,25 @@ public partial class App : Application
     private const string ShowEventName = @"Local\Astronomy-Visa-A57E0B21";
 
     private Mutex? _mutex;
+
+    /// <summary>Programmet går igenom sidorna och sparar skärmbilder (för bygget), i stället för att startas som vanligt.</summary>
+    public static bool ScreenshotMode { get; private set; }
     private EventWaitHandle? _showEvent;
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        int si = Array.IndexOf(e.Args, "--skarmbilder");
+        if (si >= 0)
+        {
+            ScreenshotMode = true;
+            base.OnStartup(e);
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            string dir = si + 1 < e.Args.Length ? e.Args[si + 1] : "skarmbilder";
+            DispatcherUnhandledException += (_, ex) => { Log.Error("Fel i skärmbildsläget", ex.Exception); ex.Handled = true; };
+            _ = Dispatcher.InvokeAsync(() => Screenshots.RunAsync(dir));
+            return;
+        }
+
         // Bara ett Astronomy åt gången: startas det igen visas fönstret som redan är öppet.
         _mutex = new Mutex(initiallyOwned: true, MutexName, out bool first);
         if (!first)

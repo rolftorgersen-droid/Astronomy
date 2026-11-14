@@ -1,0 +1,53 @@
+name: Skärmbilder
+
+# Kör programmet i skärmbildsläge på Windows och lägger bilderna på grenen "skarmbilder",
+# så att utseendet kan granskas utan att någon sitter vid datorn. Påverkar aldrig bygget eller publiceringen.
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ '**.md', '.gitignore', 'LICENSE*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: skarmbilder
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Bygg
+        run: dotnet build src/Astronomy/Astronomy.csproj -c Release
+
+      - name: Ta skärmbilder
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem src/Astronomy/bin/Release -Recurse -Filter Astronomy.exe | Select-Object -First 1
+          $out = Join-Path $env:GITHUB_WORKSPACE 'skarmbilder'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList '--skarmbilder', "`"$out`"" -PassThru
+          if (-not $p.WaitForExit(900000)) { $p.Kill(); Write-Host 'Tidsgräns – avbröt' }
+          Get-ChildItem $out | Format-Table Name, Length
+          $log = Join-Path $env:LOCALAPPDATA 'Astronomy'
+          if (Test-Path $log) { Get-ChildItem $log -Filter *.log | ForEach-Object { Copy-Item $_.FullName $out } }
+
+      - name: Lägg bilderna på grenen skarmbilder
+        shell: pwsh
+        run: |
+          cd skarmbilder
+          git init -q
+          git checkout -q -b skarmbilder
+          "Skärmbilder från $env:GITHUB_SHA" | Out-File -Encoding utf8 README.txt
+          git add -A
+          git -c user.name="Skärmbildsbygget" -c user.email="actions@github.com" commit -q -m "Skärmbilder $env:GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" skarmbilder
