@@ -62,11 +62,11 @@ public static class Screenshots
             // --- Övriga sidor
             foreach (var (key, name) in new[]
                      {
-                         ("Events", "10_handelser"), ("Sats", "11_satelliter"), ("Small", "11b_kometer"), ("Solar", "12_solsystemet"), ("Stars", "13_stjarnors_liv"),
+                         ("Events", "10_handelser"), ("Sats", "11_satelliter"), ("Small", "11b_kometer"), ("Tonight", "09_i_kvall"), ("Solar", "12_solsystemet"), ("Stars", "13_stjarnors_liv"),
                          ("Exo", "14_exoplaneter"), ("Cosmos", "15_kosmologi"), ("Lab", "16_fysiklabb"), ("Quiz", "17_quiz"),
                          ("Chart", "18_stjarnkarta"), ("About", "19_om"),
                      })
-                await Shot(main, name, () => main.ShowView(key), key is "Sats" or "Events" or "Small" ? 9000 : 2500);
+                await Shot(main, name, () => main.ShowView(key), key is "Sats" or "Events" or "Small" or "Tonight" ? 12000 : 2500);
 
             // --- Solsystemet 3D på nära håll
             foreach (var (body, name) in new[] { (SolarSystem.Saturn, "20_solsystemet_saturnus"), (SolarSystem.Jupiter, "21_solsystemet_jupiter") })

@@ -69,6 +69,9 @@
                     <RadioButton x:Name="NavSky" Style="{StaticResource NavButton}" GroupName="Nav" Tag="Sky" Checked="Nav_Checked" IsChecked="True">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE734;" /><TextBlock Text="Himlen nu" /></StackPanel>
                     </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Tonight" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE708;" /><TextBlock Text="I kväll" /></StackPanel>
+                    </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" Tag="Events" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE787;" /><TextBlock Text="Händelser" /></StackPanel>
                     </RadioButton>

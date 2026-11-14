@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.15.0] – 2026-11-14
+
+- **Nytt**: *I kväll* – kvällens observationsplan för din stad. När det blir mörkt (och om det bara blir skymning under ljusa sommarnätter), hur mycket månen lyser och när den går upp och ned, och vad som är värt att titta på: planeterna, ISS-passager, kometer, de ljusaste stjärnorna och Messierobjekt för kikare och teleskop – med bästa tid, höjd och riktning. *Visa på himlen* tar dig dit vid rätt tid.
+- **Nytt**: molnprognos timme för timme från SMHI (med MET Norway/yr.no som reserv), med en sammanfattning som "Klart 22–03" eller "Mulet – en kväll för Flyg dit", och temperaturen när det blir mörkt.
+
 ## [1.14.1] – 2026-11-14
 
 - **Rättat**: listan på *Kometer och dvärgplaneter* blev trasig i ett smalt fönster. Varje rad visar nu namn och ljusstyrka överst och synlighet, höjd och avstånd under.
