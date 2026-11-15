@@ -64,6 +64,24 @@ public static class Screenshots
                 main.ShowSkyAt(Local(2027, 1, 15, 23), new SkySelection(Body: SolarSystem.Jupiter));
                 if (SkyCanvasOf(main) is { } c) c.Fov = 1.0;
             });
+            // --- Genom kikare och teleskop
+            Instrument? Inst(string start) => Instrument.All.FirstOrDefault(i => i is not null && i.Name.StartsWith(start, StringComparison.Ordinal));
+            async Task Scope(string name, DateTime utc, SkySelection sel, Instrument? inst)
+            {
+                await Shot(main, name, () =>
+                {
+                    main.ShowSkyAt(utc, sel);
+                    if (SkyCanvasOf(main) is { } c && inst is not null) { c.Eyepiece = inst; c.Fov = inst.FovDeg * 1.25; }
+                });
+            }
+            await Scope("05c_teleskop_jupiter", Local(2027, 1, 15, 23), new SkySelection(Body: SolarSystem.Jupiter), Inst("Teleskop 200 mm, 10"));
+            await Scope("05d_teleskop_saturnus", Local(2026, 11, 15, 19), new SkySelection(Body: SolarSystem.Saturn), Inst("Teleskop 200 mm, 10"));
+            await Scope("05e_teleskop_manen", Local(2026, 11, 26, 18), new SkySelection(Body: SolarSystem.Moon), Inst("Teleskop 114"));
+            var m45 = DeepSky.All.FirstOrDefault(d => d.M == 45);
+            if (m45 is not null) await Scope("05f_kikare_plejaderna", Local(2026, 12, 1, 22), new SkySelection(Dso: m45), Inst("Kikare 10"));
+            await Scope("05g_teleskop_dagtid", Local(2026, 11, 15, 8), new SkySelection(Body: SolarSystem.Jupiter), Inst("Teleskop 114"));
+            if (SkyCanvasOf(main) is { } sc) sc.Eyepiece = null;
+
             await Shot(main, "06_tur_stjarnas_liv", () => main.StartTour(Tours.All[0]));
             await Shot(main, "07_tour_ui", () => main.ShowView("Tours"));
 

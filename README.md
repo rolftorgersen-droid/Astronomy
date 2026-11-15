@@ -1,6 +1,6 @@
 <p align="center"><img src="src/Astronomy/Assets/Logo.png" alt="Astronomy" height="110"></p>
 
-<p align="center"><b>Version 1.18.1</b> · Windows 10/11 · WPF på .NET 10</p>
+<p align="center"><b>Version 1.19.0</b> · Windows 10/11 · WPF på .NET 10</p>
 
 Astronomy visar stjärnhimlen just nu – eller vid vilken tid som helst – och är tänkt som ett läromedel i astronomi och astrofysik.
 Fokus ligger på riktig fysik: varje objekt har en *Fördjupning* där formlerna räknas ut för just det objektet.

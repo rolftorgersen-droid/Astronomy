@@ -2,6 +2,12 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.19.0] – 2026-11-15
+
+- **Nytt**: kikare och teleskop ser ut som på riktigt – mörk himmel i okularet även när det är ljust ute, planeterna med sin riktiga yta, fas och Saturnus ringar, månen med kratrar, strålar kring ljusa stjärnor i spegelteleskop och mörkare kant i synfältet.
+- **Nytt**: en kompass uppe till höger på himlen visar åt vilket håll och hur högt du tittar. I kikaren och teleskopet står riktningen under synfältet, och himmelsnorr (N) och öster (Ö) är markerade på kanten.
+- **Förbättrat**: planeterna och månen visas med riktig yta även när du zoomar in utan instrument.
+
 ## [1.18.1] – 2026-11-14
 
 - **Rättat**: inzoomat på himlen ritas planeterna nära sin riktiga storlek, så att Jupiters månar syns bredvid planeten i stället för att döljas av en stor ljuspunkt. Vintergatan tonas bort vid stark förstoring där bilden blev suddig.

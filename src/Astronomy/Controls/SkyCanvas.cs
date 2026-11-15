@@ -226,6 +226,9 @@ public sealed class SkyCanvas : FrameworkElement
 
         var s = AppSettings.Current;
         double sunAlt = _alwaysNight ? -90 : SunAltitude;
+        // I kikaren/teleskopet visas himlen som när det är mörkt; dagsljuset nämns i en rad under synfältet.
+        bool daylightInScope = _eyepiece is not null && sunAlt > -12;
+        if (_eyepiece is not null) sunAlt = -90;
 
         // --- Himlens färg efter solens höjd (dag, borgerlig/nautisk/astronomisk skymning, natt)
         Color night = Rgb(4, 6, 14), astro = Rgb(8, 14, 34), naut = Rgb(16, 32, 70), civil = Rgb(46, 84, 140), day = Rgb(70, 130, 200);
@@ -324,6 +327,17 @@ public sealed class SkyCanvas : FrameworkElement
                 glow.Freeze();
                 dc.DrawEllipse(glow, null, p, r * 3.2, r * 3.2);
             }
+            if (_eyepiece is { FocalMm: > 0 } && st.Mag < lim - 5)
+            {
+                // Spegelteleskop: fästet för fångspegeln ger fyra strålar ut från ljusa stjärnor.
+                double len = r * (3 + 1.2 * (lim - 5 - st.Mag));
+                var spike = GetPen(A(col, 0.35 * alpha), Math.Max(0.6, r * 0.18));
+                dc.DrawLine(spike, new Point(p.X - len, p.Y), new Point(p.X + len, p.Y));
+                dc.DrawLine(spike, new Point(p.X, p.Y - len), new Point(p.X, p.Y + len));
+                var halo = new RadialGradientBrush(Tint(A(col, 0.30 * alpha)), Tint(A(col, 0)));
+                halo.Freeze();
+                dc.DrawEllipse(halo, null, p, r * 3, r * 3);
+            }
             dc.DrawEllipse(GetBrush(A(col, alpha)), null, p, r, r);
             _hits.Add((p, Math.Max(r, 3), new SkySelection(Star: st), st.Mag < 2.5 ? 1 : 0));
         }
@@ -370,7 +384,7 @@ public sealed class SkyCanvas : FrameworkElement
                     break;
                 case BodyKind.Moon:
                     r = Math.Max(7, b.AngularRadiusDeg * AstroMath.Deg * LocalScale(h));
-                    DrawMoon(dc, b, h, p, r, sunBody);
+                    if (r < 14 || !DrawRealBody(dc, b, h, p, r, sunBody)) DrawMoon(dc, b, h, p, r, sunBody);
                     break;
                 default:
                     r = Math.Max(2.2, StarRadius(b.Magnitude) * zoomF + 0.6);
@@ -378,6 +392,12 @@ public sealed class SkyCanvas : FrameworkElement
                     // Inzoomat (som i ett teleskop) ritas planeten nära sin riktiga storlek i stället för som en stor ljuspunkt.
                     if (_fov < 6) r = Math.Min(r, 2.5 + 0.5 * _fov);
                     r = Math.Max(r, pr);
+                    if (pr >= 4 && DrawRealBody(dc, b, h, p, pr, sunBody))
+                    {
+                        // Planeten med riktig yta, fas och ringar – som i ett teleskop.
+                        if (b.Info.Id == "jupiter") DrawGalilean(dc, b, h, p, pr, pr);
+                        break;
+                    }
                     var pg = new RadialGradientBrush(Tint(A(b.Info.Color, 0.35)), Tint(A(b.Info.Color, 0)));
                     pg.Freeze();
                     dc.DrawEllipse(pg, null, p, r * 2.6, r * 2.6);
@@ -503,10 +523,23 @@ public sealed class SkyCanvas : FrameworkElement
             var big = bounds;
             big.Inflate(10, 10);
             var mask = Geometry.Combine(new RectangleGeometry(big), new EllipseGeometry(new Point(_cx, _cy), rr, rr), GeometryCombineMode.Exclude, null);
+            // Mjuk mörkning mot synfältets kant, som i ett riktigt okular.
+            var vig = new RadialGradientBrush { RadiusX = 0.5, RadiusY = 0.5 };
+            vig.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.82));
+            vig.GradientStops.Add(new GradientStop(Color.FromArgb(150, 0, 0, 0), 0.98));
+            vig.GradientStops.Add(new GradientStop(Color.FromArgb(255, 2, 2, 4), 1));
+            vig.Freeze();
+            dc.DrawEllipse(vig, null, new Point(_cx, _cy), rr, rr);
             dc.DrawGeometry(GetBrush(Rgb(2, 2, 4)), null, mask);
             dc.DrawEllipse(null, GetPen(A(Rgb(80, 90, 110), 0.8), 2), new Point(_cx, _cy), rr, rr);
             var et = Text($"{ep.Name} · synfält {ep.FovDeg.ToString("0.0#", CultureInfo.GetCultureInfo("sv-SE"))}° · förstoring {ep.Magnification}×", 12, Rgb(200, 210, 235), bold: true);
             dc.DrawText(et, new Point(_cx - et.Width / 2, Math.Max(8, _cy - rr - et.Height - 8)));
+            DrawSkyDirections(dc, rr);
+            string where = $"Pekar mot {CompassWord(_az)} ({_az:0}°) · {_alt:0}° över horisonten";
+            if (daylightInScope) where += "\nDet är ljust ute nu – bilden visar hur det ser ut när det är mörkt";
+            var wt = Text(where, 12, Rgb(200, 210, 235));
+            wt.TextAlignment = TextAlignment.Center;
+            dc.DrawText(wt, new Point(_cx, Math.Min(ActualHeight - wt.Height - 34, _cy + rr + 10)));
         }
 
         // --- Svävande namn vid muspekaren
@@ -517,6 +550,8 @@ public sealed class SkyCanvas : FrameworkElement
             dc.DrawRoundedRectangle(GetBrush(A(Rgb(20, 27, 49), 0.92)), GetPen(Rgb(38, 48, 79), 1), rect, 6, 6);
             dc.DrawText(ft, new Point(rect.X + 7, rect.Y + 3));
         }
+
+        DrawCompass(dc);
 
         // --- Synfält och riktning i nedre vänstra hörnet
         var info = Text($"Synfält {_fov:0}°  ·  Blick mot {AstroMath.CompassName(_az)} ({_az:0}°), höjd {_alt:0}°  ·  Stjärnor till mag {lim:0.0}",
@@ -866,6 +901,97 @@ public sealed class SkyCanvas : FrameworkElement
     }
 
     /// <summary>Månen med rätt fas: den belysta sidan vänds mot solen.</summary>
+    private static string CompassWord(double az)
+    {
+        string[] w = ["norr", "nordost", "öster", "sydost", "söder", "sydväst", "väster", "nordväst"];
+        return w[(int)Math.Round(AstroMath.Norm360(az) / 45) % 8];
+    }
+
+    /// <summary>
+    /// Ritar en planet eller månen med riktig yta, fas och (för Saturnus) ringar, när den är stor nog på skärmen.
+    /// Räknas i ekvatoriella koordinater (högerhänt system) så att ytan inte blir spegelvänd.
+    /// </summary>
+    private bool DrawRealBody(DrawingContext dc, BodyState b, Vec3 h, Point p, double pr, BodyState? sun)
+    {
+        if (_frame is null || pr < 4) return false;
+        var frame = _frame;
+        var dirEq = b.Geo.Normalized();
+        var h0 = frame.ToHorizon(dirEq);
+        var camR = frame.FromHorizon(_r);
+        var camU = frame.FromHorizon(_u);
+        var center = b.Geo * AstroMath.AuKm;
+        var toCam = dirEq * -1;
+        var toSun = sun is null ? toCam : (sun.Geo - b.Geo).Normalized();
+        bool Proj(Vec3 w, out Point q, out double depth)
+        {
+            depth = w.Length;
+            var hw = (h + frame.ToHorizon(w.Normalized()) - h0).Normalized();
+            return Project(hw, out q, -0.99);
+        }
+        PlanetRenderer.Draw(dc, b.Info, p, pr, center, b.Info.RadiusKm, PlanetRenderer.PoleEquatorial(b.Info.Id), toSun, toCam, Proj, camR, camU);
+        return true;
+    }
+
+    /// <summary>Himmelsnorr (N) och öster (Ö) markerade på okularets kant – så vänds bilden i ett teleskop.</summary>
+    private void DrawSkyDirections(DrawingContext dc, double rr)
+    {
+        if (_frame is null) return;
+        var fEq = _frame.FromHorizon(_f);
+        var east = new Vec3(0, 0, 1).Cross(fEq);
+        if (east.Length < 1e-6) return;
+        east = east.Normalized();
+        var north = fEq.Cross(east);
+        var c = new Point(_cx, _cy);
+        foreach (var (v, name) in new[] { (north, "N"), (east, "Ö") })
+        {
+            var step = (_f + _frame.ToHorizon(v) * 1e-4).Normalized();
+            if (!Project(step, out var q, -0.99)) continue;
+            var d = q - c;
+            if (d.Length < 1e-9) continue;
+            d.Normalize();
+            var pen = GetPen(A(Rgb(34, 211, 238), 0.85), 1.6);
+            dc.DrawLine(pen, c + d * (rr - 12), c + d * (rr + 2));
+            var ft = Text(name, 13, Rgb(34, 211, 238), bold: true);
+            var at = c + d * (rr + 14);
+            dc.DrawText(ft, new Point(at.X - ft.Width / 2, at.Y - ft.Height / 2));
+        }
+    }
+
+    /// <summary>En liten kompass uppe till höger: åt vilket håll och hur högt man tittar, med synfältet som en kil.</summary>
+    private void DrawCompass(DrawingContext dc)
+    {
+        double R = 30;
+        var c = new Point(Math.Max(1, ActualWidth - _rightInset) - R - 18, R + 18);
+        if (c.X < 200) return;
+        dc.DrawEllipse(GetBrush(A(Rgb(12, 18, 36), 0.78)), GetPen(A(Rgb(90, 110, 150), 0.7), 1), c, R, R);
+        Point At(double azDeg, double rad)
+        {
+            double a = azDeg * AstroMath.Deg;
+            return new Point(c.X + rad * Math.Sin(a), c.Y - rad * Math.Cos(a));
+        }
+        // Synfältet som en kil i blickriktningen (kartvy: norr upp, öster till höger)
+        double half = Math.Min(_fov, 300) / 2;
+        var wedge = new StreamGeometry();
+        using (var ctx = wedge.Open())
+        {
+            ctx.BeginFigure(c, true, true);
+            ctx.LineTo(At(_az - half, R - 3), false, false);
+            ctx.ArcTo(At(_az + half, R - 3), new Size(R - 3, R - 3), 0, half * 2 > 180, SweepDirection.Clockwise, false, false);
+        }
+        wedge.Freeze();
+        dc.DrawGeometry(GetBrush(A(Rgb(34, 211, 238), 0.30)), null, wedge);
+        dc.DrawLine(GetPen(Rgb(34, 211, 238), 2), c, At(_az, R - 4));
+        foreach (var (az, n) in new[] { (0.0, "N"), (90.0, "O"), (180.0, "S"), (270.0, "V") })
+        {
+            var ft = Text(n, 10.5, az == 0 ? Rgb(248, 113, 113) : Rgb(190, 200, 222), bold: true);
+            var q = At(az, R - 9);
+            dc.DrawText(ft, new Point(q.X - ft.Width / 2, q.Y - ft.Height / 2));
+        }
+        var t = Text($"{CompassWord(_az)} {_az:0}°\nhöjd {_alt:0}°", 11, Rgb(210, 218, 236), bold: true);
+        t.TextAlignment = TextAlignment.Center;
+        dc.DrawText(t, new Point(c.X, c.Y + R + 4));
+    }
+
     /// <summary>
     /// Jupiters fyra stora månar på sina verkliga platser, när man har zoomat in så mycket att de går att skilja från
     /// planeten – precis som de syns i en kikare eller ett litet teleskop. En måne bakom Jupiter ritas inte.
