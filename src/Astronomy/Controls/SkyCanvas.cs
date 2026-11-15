@@ -42,6 +42,21 @@ public sealed class SkyCanvas : FrameworkElement
     }
     private Instrument? _eyepiece;
 
+    /// <summary>Synfältet för hela vyn som gör att okularets cirkel får plats, med plats för text ovanför.</summary>
+    public double EyepieceFov(Instrument inst)
+    {
+        double w = ActualWidth - _rightInset, h = ActualHeight;
+        if (w < 100 || h < 100) return inst.FovDeg * 1.25;
+        double rrMax = Math.Max(60, Math.Min(w / 2 - 20, h / 2 - 95));
+        return inst.FovDeg * (ActualWidth / 2) / rrMax;
+    }
+
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        base.OnRenderSizeChanged(sizeInfo);
+        if (_eyepiece is { } inst) Fov = EyepieceFov(inst);
+    }
+
     /// <summary>Satelliternas lägen (sätts av vyn vid varje uppdatering).</summary>
     public IReadOnlyList<SatLook> Satellites { get; set; } = [];
 
@@ -284,7 +299,7 @@ public sealed class SkyCanvas : FrameworkElement
 
         // --- Stjärnbildslinjer
         var stars = StarCatalog.Instance.Stars;
-        if (s.ShowConstellationLines)
+        if (s.ShowConstellationLines && _eyepiece is null)
         {
             var linePen = GetPen(A(Rgb(90, 140, 210), sunAlt > -6 ? 0.25 : 0.45), 1.1);
             foreach (var con in Constellations.All)
@@ -480,7 +495,7 @@ public sealed class SkyCanvas : FrameworkElement
             }
         }
 
-        if (s.ShowConstellationNames)
+        if (s.ShowConstellationNames && _eyepiece is null)
         {
             foreach (var con in Constellations.All)
             {
@@ -532,14 +547,16 @@ public sealed class SkyCanvas : FrameworkElement
             dc.DrawEllipse(vig, null, new Point(_cx, _cy), rr, rr);
             dc.DrawGeometry(GetBrush(Rgb(2, 2, 4)), null, mask);
             dc.DrawEllipse(null, GetPen(A(Rgb(80, 90, 110), 0.8), 2), new Point(_cx, _cy), rr, rr);
-            var et = Text($"{ep.Name} · synfält {ep.FovDeg.ToString("0.0#", CultureInfo.GetCultureInfo("sv-SE"))}° · förstoring {ep.Magnification}×", 12, Rgb(200, 210, 235), bold: true);
-            dc.DrawText(et, new Point(_cx - et.Width / 2, Math.Max(8, _cy - rr - et.Height - 8)));
             DrawSkyDirections(dc, rr);
+            // Text ovanför synfältet: instrumentet, riktningen och (på dagen) att bilden visar natthimlen.
+            var et = Text($"{ep.Name} · synfält {ep.FovDeg.ToString("0.0#", CultureInfo.GetCultureInfo("sv-SE"))}° · förstoring {ep.Magnification}×", 12, Rgb(200, 210, 235), bold: true);
             string where = $"Pekar mot {CompassWord(_az)} ({_az:0}°) · {_alt:0}° över horisonten";
             if (daylightInScope) where += "\nDet är ljust ute nu – bilden visar hur det ser ut när det är mörkt";
-            var wt = Text(where, 12, Rgb(200, 210, 235));
+            var wt = Text(where, 12, Rgb(170, 185, 215));
             wt.TextAlignment = TextAlignment.Center;
-            dc.DrawText(wt, new Point(_cx, Math.Min(ActualHeight - wt.Height - 34, _cy + rr + 10)));
+            double top = Math.Max(50, _cy - rr - 8 - et.Height - wt.Height - 2);
+            dc.DrawText(et, new Point(_cx - et.Width / 2, top));
+            dc.DrawText(wt, new Point(_cx, top + et.Height + 2));
         }
 
         // --- Svävande namn vid muspekaren
@@ -961,7 +978,7 @@ public sealed class SkyCanvas : FrameworkElement
     private void DrawCompass(DrawingContext dc)
     {
         double R = 30;
-        var c = new Point(Math.Max(1, ActualWidth - _rightInset) - R - 18, R + 18);
+        var c = new Point(Math.Max(1, ActualWidth - _rightInset) - R - 18, R + 62);
         if (c.X < 200) return;
         dc.DrawEllipse(GetBrush(A(Rgb(12, 18, 36), 0.78)), GetPen(A(Rgb(90, 110, 150), 0.7), 1), c, R, R);
         Point At(double azDeg, double rad)

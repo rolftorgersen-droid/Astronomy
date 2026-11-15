@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.19.1] – 2026-11-15
+
+- **Rättat**: okularets runda synfält får alltid plats i fönstret, med instrument och riktning ovanför. Stjärnbildslinjer och namn visas inte i kikaren och teleskopet, precis som i verkligheten.
+
 ## [1.19.0] – 2026-11-15
 
 - **Nytt**: kikare och teleskop ser ut som på riktigt – mörk himmel i okularet även när det är ljust ute, planeterna med sin riktiga yta, fas och Saturnus ringar, månen med kratrar, strålar kring ljusa stjärnor i spegelteleskop och mörkare kant i synfältet.

@@ -71,7 +71,7 @@ public static class Screenshots
                 await Shot(main, name, () =>
                 {
                     main.ShowSkyAt(utc, sel);
-                    if (SkyCanvasOf(main) is { } c && inst is not null) { c.Eyepiece = inst; c.Fov = inst.FovDeg * 1.25; }
+                    if (SkyCanvasOf(main) is { } c && inst is not null) { c.Eyepiece = inst; c.Fov = c.EyepieceFov(inst); }
                 });
             }
             await Scope("05c_teleskop_jupiter", Local(2027, 1, 15, 23), new SkySelection(Body: SolarSystem.Jupiter), Inst("Teleskop 200 mm, 10"));

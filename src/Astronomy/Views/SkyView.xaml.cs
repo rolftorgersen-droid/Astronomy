@@ -327,7 +327,7 @@ public partial class SkyView : UserControl
         var inst = Instrument.All[Math.Max(0, InstrumentBox.SelectedIndex)];
         if (inst is not null && Sky.Eyepiece is null) _fovBeforeInstrument = Sky.Fov;
         Sky.Eyepiece = inst;
-        Sky.Fov = inst is null ? _fovBeforeInstrument : inst.FovDeg * 1.25;
+        Sky.Fov = inst is null ? _fovBeforeInstrument : Sky.EyepieceFov(inst);
         HintText.Visibility = Visibility.Collapsed;
         BuildInstrumentCard(inst);
     }
