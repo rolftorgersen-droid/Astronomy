@@ -967,9 +967,9 @@ public sealed class SkyCanvas : FrameworkElement
             if (d.Length < 1e-9) continue;
             d.Normalize();
             var pen = GetPen(A(Rgb(34, 211, 238), 0.85), 1.6);
-            dc.DrawLine(pen, c + d * (rr - 12), c + d * (rr + 2));
+            dc.DrawLine(pen, c + d * (rr - 10), c + d * rr);
             var ft = Text(name, 13, Rgb(34, 211, 238), bold: true);
-            var at = c + d * (rr + 14);
+            var at = c + d * (rr - 20);   // innanför kanten, så att texten ovanför synfältet inte skyms
             dc.DrawText(ft, new Point(at.X - ft.Width / 2, at.Y - ft.Height / 2));
         }
     }
