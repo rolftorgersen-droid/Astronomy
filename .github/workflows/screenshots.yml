@@ -3,9 +3,10 @@ name: Skärmbilder
 # Kör programmet i skärmbildsläge på Windows och lägger bilderna på grenen "skarmbilder",
 # så att utseendet kan granskas utan att någon sitter vid datorn. Påverkar aldrig bygget eller publiceringen.
 on:
+  # Bygger bara vid släpp, för att spara Actions-minuter: en commit på main med [släpp] i meddelandet
+  # (eller manuell körning under Actions → Run workflow). Vanliga ändringar testas i Visual Studio först.
   push:
     branches: [ main ]
-    paths-ignore: [ '**.md', '.gitignore', 'LICENSE*' ]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +18,7 @@ concurrency:
 
 jobs:
   shots:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[släpp]')
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
