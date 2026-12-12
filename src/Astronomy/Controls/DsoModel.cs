@@ -24,6 +24,11 @@ public sealed class DsoModel
     private double _diskExt = 1.15, _cardExt = 1.0;
     private volatile bool _ready;
 
+    // Riktig bild (ESA/Hubble) som den ser ut från jorden: norr upp, öster åt vänster. Ligger fast i rymden vänd mot jorden.
+    private BitmapSource? _photo;
+    private double _photoExt = 1;          // bildens halva bredd i objektradier
+    private readonly Vec3 _east, _north, _toward;
+
     // Öppna stjärnhopar: stjärnor i 3D (i enheter av objektets radie).
     private readonly List<(Vec3 Pos, Color C, double Flux)> _stars = [];
 
@@ -43,6 +48,7 @@ public sealed class DsoModel
         east = east.Length < 1e-6 ? north.Cross(v).Normalized() : east.Normalized();
         var major = (north * Math.Cos(pa) + east * Math.Sin(pa)).Normalized();
         var minor = v.Cross(major).Normalized();
+        _east = east; _north = north; _toward = v;
 
         bool spiral = d.Kind == DsoKind.Galaxy && !Ellipticals.Contains(d.M);
         if (spiral)
@@ -61,8 +67,15 @@ public sealed class DsoModel
             MakeClusterStars(d);
 
         int m = d.M;
+        double sizeArcmin = double.IsNaN(d.SizeArcmin) || d.SizeArcmin <= 0 ? 5 : d.SizeArcmin;
         Task.Run(() =>
         {
+            // Den riktiga bilden först – den är det man ser när man kommer fram.
+            if (DsoPhotos.For(m) is { } info && DsoPhotos.Load(m) is { } photo)
+            {
+                _photoExt = info.WidthArcmin / sizeArcmin;
+                _photo = photo;
+            }
             try
             {
                 switch (d.Kind)
@@ -98,7 +111,7 @@ public sealed class DsoModel
             {
                 // Går bilden inte att göra visas den enklare teckningen i stället.
                 _disk = null; _card = null;
-                if (_stars.Count == 0) return;
+                if (_stars.Count == 0 && _photo is null) return;
             }
             _ready = true;
             ready?.Invoke();
@@ -125,7 +138,13 @@ public sealed class DsoModel
             return true;
         }
 
-        dc.PushOpacity(opacity);
+        // Ses objektet ungefär från jordens håll visas den riktiga bilden; flyger man runt tar 3D-modellen över.
+        var view0 = (center - cam).Normalized();
+        double pw = _photo is null ? 0 : Math.Clamp((view0.Dot(_toward) - 0.82) / 0.14, 0, 1);
+        pw = pw * pw * (3 - 2 * pw);
+        double cover = Math.Min(1, _photoExt);
+
+        dc.PushOpacity(opacity * (1 - 0.92 * pw * cover));
         if (_card is { } card)
         {
             // Bilden vänds mot kameran men behåller objektets vridning.
@@ -140,6 +159,14 @@ public sealed class DsoModel
         if (_stars.Count > 0)
             DrawStars(dc, center, radius, cam, f, Proj);
         dc.Pop();
+
+        if (_photo is { } photo && pw > 0.01)
+        {
+            dc.PushOpacity(opacity * pw);
+            double half = radius * _photoExt;
+            DrawQuad(dc, photo, center, _east * -half, _north * -half, Proj);   // bildens höger = väster, nedåt = söder
+            dc.Pop();
+        }
         return true;
     }
 

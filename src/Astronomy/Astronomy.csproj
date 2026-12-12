@@ -31,6 +31,8 @@
     <EmbeddedResource Include="Assets\Planets\*.png" LogicalName="Astronomy.Planets.%(Filename).png" />
     <!-- Vintergatan: The Milky Way panorama, ESO/S. Brunier, CC BY 4.0 (galaktiska koordinater). -->
     <EmbeddedResource Include="Assets\Sky\milkyway.jpg" LogicalName="Astronomy.Sky.milkyway.jpg" />
+    <EmbeddedResource Include="Assets\Dso\*.jpg" LogicalName="Astronomy.Dso.%(Filename).jpg" />
+    <EmbeddedResource Include="Assets\Dso\credits.tsv" LogicalName="Astronomy.Dso.credits.tsv" />
   </ItemGroup>
 
 </Project>

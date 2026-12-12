@@ -136,6 +136,12 @@ public sealed class FlyWindow : Window
             _arrival.Children.Add(new TextBlock { Text = size, TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10) });
         if (_target.Description.Length > 0)
             _arrival.Children.Add(new TextBlock { Text = _target.Description, TextWrapping = TextWrapping.Wrap, FontSize = 13, LineHeight = 19 });
+        if (_target.Dso is { } dsoTarget && Astronomy.Controls.DsoPhotos.For(dsoTarget.M) is { } photoInfo)
+            _arrival.Children.Add(new TextBlock
+            {
+                Text = $"Bild (som från jorden): {photoInfo.Credit}. ESA/Hubble, CC BY 4.0. Flyg runt objektet för att se en 3D-modell.",
+                TextWrapping = TextWrapping.Wrap, FontSize = 11.5, Opacity = 0.7, Margin = new Thickness(0, 8, 0, 0),
+            });
         if (_target.Facts.Count > 0)
         {
             var t = InfoRenderer.Table(_target.Facts);
