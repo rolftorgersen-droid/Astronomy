@@ -96,7 +96,7 @@ public sealed class FlyCanvas : FrameworkElement
         {
             double ratio = dso.SizeArcmin > 0 && !double.IsNaN(dso.Size2Arcmin) ? Math.Clamp(dso.Size2Arcmin / dso.SizeArcmin, 0.12, 1) : 1;
             _dsoArt = SkyCanvas.BuildDsoArt(dso, ratio);
-            try { _dsoModel = new DsoModel(dso); } catch (Exception) { _dsoModel = null; }
+            try { _dsoModel = new DsoModel(dso, () => Dispatcher.BeginInvoke(new Action(InvalidateVisual))); } catch (Exception) { _dsoModel = null; }
         }
         _u = 0;
         _orbitDist = _stopLy;
@@ -334,11 +334,10 @@ public sealed class FlyCanvas : FrameworkElement
         {
             DrawSmallTarget(dc, small, target, tp, tpr, cam);
         }
-        else if (_t.Dso is not null && _dsoModel is not null)
+        else if (_t.Dso is not null && _dsoModel is not null && _dsoModel.Draw(dc, new Size(ActualWidth, ActualHeight), target,
+                     _t.RadiusLy, cam, f, r, up, focal, Math.Clamp(0.45 + 0.55 * _u, 0.45, 1)))
         {
-            // 3D-modellen av tusentals stjärnor och gaspartiklar, sedd från kameran.
-            _dsoModel.Draw(dc, new Size(ActualWidth, ActualHeight), target, _t.RadiusLy, cam, f, r, up, focal,
-                Math.Clamp(0.45 + 0.55 * _u, 0.45, 1));
+            // Den färdigräknade bilden av objektet, utlagd i rymden och sedd från kameran.
         }
         else if (_t.Dso is not null && _dsoArt is not null)
         {
@@ -467,7 +466,8 @@ public sealed class FlyCanvas : FrameworkElement
 
     private void DrawMilkyWay(DrawingContext dc, Rect bounds, Vec3 f, Vec3 r, Vec3 up, double focal, double cx, double cy, double fade)
     {
-        double step = 2 / Display.Scale;   // halva upplösningen i skärmens riktiga punkter
+        // Bakgrunden är mjuk ändå: grövre rutnät gör att den hinner ritas om när man vrider kameran.
+        double step = 3;
         int w = (int)Math.Ceiling(bounds.Width / step), h = (int)Math.Ceiling(bounds.Height / step);
         string key = $"{f.X:F4}{f.Y:F4}{f.Z:F4}|{r.X:F4}{r.Y:F4}|{w}|{h}|{fade:F2}";
         if (key != _mwKey || _mwBmp is null)

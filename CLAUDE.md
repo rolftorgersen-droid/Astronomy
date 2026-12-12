@@ -46,7 +46,7 @@ Säg ärligt att programmet inte har körts i molnmiljön – kontrollen där ä
 - `Controls/Display.cs` – skärmens skalning (sätts i MainWindow); bilder som räknas punkt för punkt görs i skärmens riktiga upplösning.
 - `Controls/SphereTextures.cs` – riktiga ytkartor (`Assets/Planets`, Solar System Scope CC BY 4.0) lagda på klot per bildpunkt; stjärnytor från solkartan.
 - `Controls/PlanetRenderer.cs` – planeternas och månens ytor, poler, fas, atmosfär och ringar (används av FlyCanvas och OrbitCanvas).
-- `Controls/DsoModel.cs` – Messierobjekt i 3D av partiklar (spiral/elliptisk galax, klotformig/öppen hop, nebulosa, planetarisk, supernovarest) med eget additivt ritverk; används i FlyCanvas.
+- `Controls/DsoModel.cs` – Messierobjekt i Flyg dit: varje objekt räknas fram en gång i bakgrunden som en detaljerad bild (brus, spiralarmar, stoft, skal, stjärnor) och läggs ut i rymden – spiralgalaxer som lutande skiva + rund kärna, övriga som bild vänd mot kameran, öppna hopar som stjärnor i 3D. Billigt att rita per bildruta.
 - `Astro/Journey.cs` + `Controls/FlyCanvas.cs` + `Views/FlyWindow.cs` – Flyg dit (3D-resa genom stjärnornas verkliga lägen, restider på riktigt, tidsdilatation).
 - `Services/Updater.cs` – uppdateringar (version.json på rolfit.se, reserv GitHub-release); samma lösning som i Rolfs andra program.
 - `installer/Astronomy.iss` (Inno Setup), `web/` (nedladdningssida, version.json, programkort) och `.github/workflows/build.yml`.
