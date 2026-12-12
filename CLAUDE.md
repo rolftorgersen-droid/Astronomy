@@ -43,6 +43,7 @@ Säg ärligt att programmet inte har körts i molnmiljön – kontrollen där ä
 - `Astro/Moons.cs` – planeternas månar: antal kända (uppdatera vid nya upptäckter) och fakta om de största; ritas i FlyCanvas.
 - `Controls/MilkyWay.cs` – Vintergatan (`Assets/Sky/milkyway.jpg`, ESO/S. Brunier CC BY 4.0) per bildpunkt via galaktiska koordinater; i SkyCanvas och FlyCanvas.
 - `Infrastructure/Screenshots.cs` + `.github/workflows/screenshots.yml` – `Astronomy.exe --skarmbilder <mapp>` tar bilder av sidorna; arbetsflödet lägger dem på grenen `skarmbilder` för granskning.
+- `Controls/Display.cs` – skärmens skalning (sätts i MainWindow); bilder som räknas punkt för punkt görs i skärmens riktiga upplösning.
 - `Controls/SphereTextures.cs` – riktiga ytkartor (`Assets/Planets`, Solar System Scope CC BY 4.0) lagda på klot per bildpunkt; stjärnytor från solkartan.
 - `Controls/PlanetRenderer.cs` – planeternas och månens ytor, poler, fas, atmosfär och ringar (används av FlyCanvas och OrbitCanvas).
 - `Controls/DsoModel.cs` – Messierobjekt i 3D av partiklar (spiral/elliptisk galax, klotformig/öppen hop, nebulosa, planetarisk, supernovarest) med eget additivt ritverk; används i FlyCanvas.
