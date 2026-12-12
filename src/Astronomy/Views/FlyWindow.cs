@@ -139,7 +139,7 @@ public sealed class FlyWindow : Window
         if (_target.Dso is { } dsoTarget && Astronomy.Controls.DsoPhotos.For(dsoTarget.M) is { } photoInfo)
             _arrival.Children.Add(new TextBlock
             {
-                Text = $"Bild (som från jorden): {photoInfo.Credit}. ESA/Hubble, CC BY 4.0. Flyg runt objektet för att se en 3D-modell.",
+                Text = $"Bild: {photoInfo.Credit}. ESA/Hubble, CC BY 4.0.",
                 TextWrapping = TextWrapping.Wrap, FontSize = 11.5, Opacity = 0.7, Margin = new Thickness(0, 8, 0, 0),
             });
         if (_target.Facts.Count > 0)
@@ -232,6 +232,10 @@ public sealed class FlyWindow : Window
         if (arrived)
         {
             _arrival.Visibility = Visibility.Visible;
+            // Galaxer och nebulosor visas som de ser ut härifrån (riktig bild) – där går det bara att zooma.
+            _orbitHint.Text = _target.Dso is not null
+                ? "Rulla med musen för att komma närmare eller längre bort"
+                : "Dra med musen för att flyga runt · rulla för att komma närmare";
             var show = new DoubleAnimationUsingKeyFrames();
             show.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.4))));
             show.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(6))));

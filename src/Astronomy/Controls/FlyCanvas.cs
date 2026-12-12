@@ -119,7 +119,8 @@ public sealed class FlyCanvas : FrameworkElement
     protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        if (!Orbiting) return;
+        // Galaxer och nebulosor vrids inte: de visas som de ser ut från jordens håll.
+        if (!Orbiting || _t?.Dso is not null) return;
         _dragging = true;
         _dragFrom = e.GetPosition(this);
         CaptureMouse();

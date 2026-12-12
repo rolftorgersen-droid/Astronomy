@@ -75,6 +75,13 @@ public sealed class DsoModel
             {
                 _photoExt = info.WidthArcmin / sizeArcmin;
                 _photo = photo;
+                // Täcker bilden hela objektet behövs ingen framräknad bild alls.
+                if (_photoExt >= 0.9)
+                {
+                    _ready = true;
+                    ready?.Invoke();
+                    return;
+                }
             }
             try
             {
@@ -140,8 +147,8 @@ public sealed class DsoModel
 
         // Ses objektet ungefär från jordens håll visas den riktiga bilden; flyger man runt tar 3D-modellen över.
         var view0 = (center - cam).Normalized();
-        double pw = _photo is null ? 0 : Math.Clamp((view0.Dot(_toward) - 0.82) / 0.14, 0, 1);
-        pw = pw * pw * (3 - 2 * pw);
+        // Kameran tittar alltid från jordens håll (objektet vrids inte), så bilden visas fullt.
+        double pw = _photo is null ? 0 : Math.Clamp((view0.Dot(_toward) - 0.5) / 0.3, 0, 1);
         double cover = Math.Min(1, _photoExt);
 
         dc.PushOpacity(opacity * (1 - 0.92 * pw * cover));
