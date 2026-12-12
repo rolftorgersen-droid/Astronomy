@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.19.3] – 2026-12-12
+
+- **Förbättrat**: Astronomy har fått en ny programikon och logotyp med en orange planet och ring, så att programmet är lättare att känna igen på skrivbordet och i aktivitetsfältet.
+
 ## [1.19.2] – 2026-11-15
 
 - **Rättat**: N och Ö står innanför okularets kant och skymmer inte längre texten ovanför synfältet.
