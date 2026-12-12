@@ -467,7 +467,7 @@ public sealed class FlyCanvas : FrameworkElement
 
     private void DrawMilkyWay(DrawingContext dc, Rect bounds, Vec3 f, Vec3 r, Vec3 up, double focal, double cx, double cy, double fade)
     {
-        const int step = 2;
+        double step = 2 / Display.Scale;   // halva upplösningen i skärmens riktiga punkter
         int w = (int)Math.Ceiling(bounds.Width / step), h = (int)Math.Ceiling(bounds.Height / step);
         string key = $"{f.X:F4}{f.Y:F4}{f.Z:F4}|{r.X:F4}{r.Y:F4}|{w}|{h}|{fade:F2}";
         if (key != _mwKey || _mwBmp is null)

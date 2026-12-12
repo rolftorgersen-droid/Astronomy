@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Astronomy.Infrastructure;
 using Astronomy.Services;
@@ -35,7 +36,13 @@ public partial class MainWindow : Window
             TaskbarIcon.Apply(this);
         };
         // Sätt ikonen en gång till när fönstret visas, ifall WPF har skrivit över den.
-        Loaded += (_, _) => TaskbarIcon.Apply(this);
+        Loaded += (_, _) =>
+        {
+            TaskbarIcon.Apply(this);
+            Astronomy.Controls.Display.Scale = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        };
+        // Flyttas fönstret till en skärm med annan skalning ritas bilderna om i rätt upplösning.
+        DpiChanged += (_, e) => Astronomy.Controls.Display.Scale = e.NewDpi.PixelsPerDip;
         Closing += (_, _) =>
         {
             if (_views.TryGetValue("Sky", out var v) && v is SkyView sky) sky.SaveState();

@@ -691,7 +691,7 @@ public sealed class SkyCanvas : FrameworkElement
         // Bilden har inte detaljer nog för stark förstoring: tona bort den under ≈ 10° synfält.
         darkness *= Math.Clamp((_fov - 3) / 7, 0, 1);
         if (darkness <= 0.01) return;
-        const int step = 2;
+        double step = 2 / Display.Scale;   // halva upplösningen i skärmens riktiga punkter
         int w = (int)Math.Ceiling(bounds.Width / step), h = (int)Math.Ceiling(bounds.Height / step);
         bool below = s.ShowBelowHorizon;
         // Ritas bara om när vyn, tiden (per halvminut) eller ljuset ändrats.

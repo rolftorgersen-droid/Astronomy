@@ -275,7 +275,8 @@ public sealed class DsoModel
     public void Draw(DrawingContext dc, Size view, Vec3 center, double radius, Vec3 cam, Vec3 f, Vec3 r, Vec3 u,
         double focal, double opacity)
     {
-        const int step = 2;
+        // Halva skärmupplösningen räcker för de mjuka molnen; räknas i riktiga skärmpunkter.
+        double step = Math.Max(0.75, 2 / Display.Scale);
         int w = (int)Math.Ceiling(view.Width / step), h = (int)Math.Ceiling(view.Height / step);
         if (w < 2 || h < 2) return;
         if (_acc.Length != w * h * 3) { _acc = new float[w * h * 3]; _dust = new float[w * h]; }

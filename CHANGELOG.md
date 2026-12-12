@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.19.5] – 2026-12-12
+
+- **Rättat**: Planeter, solen, Vintergatan och nebulosor blir skarpa även på datorer där Windows skalar upp skärmen (till exempel 125 % eller 150 % på bärbara datorer). Bilderna räknas nu fram i skärmens riktiga upplösning i stället för att förstoras.
+
 ## [1.19.4] – 2026-12-12
 
 - **Förbättrat**: Ramen längst upp (titelraden) har samma färger som programmet i Windows 11.

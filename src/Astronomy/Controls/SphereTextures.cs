@@ -87,7 +87,7 @@ public static class SphereTextures
     {
         var map = Get(id);
         if (map is null) return false;
-        int size = (int)Math.Clamp(Math.Ceiling(pr * 2), 8, 760);
+        int size = (int)Math.Clamp(Math.Ceiling(pr * 2 * Display.Scale), 8, 1100);
         double key = Hash(size, camRight, camUp, toCam, pole, toSun);
         string ck = id + ":" + size;
         if (!Cache.TryGetValue(ck, out var c) || Math.Abs(c.Key - key) > 1e-9)
@@ -176,7 +176,7 @@ public static class SphereTextures
     {
         var map = Get("sun");
         if (map is null || pr < 3) return false;
-        int size = (int)Math.Clamp(Math.Ceiling(pr * 2), 8, 760);
+        int size = (int)Math.Clamp(Math.Ceiling(pr * 2 * Display.Scale), 8, 1100);
         double key = size * 1e-3 + color.R * 7 + color.G * 13 + color.B * 17 + cellScale * 101 + seed + (sunColors ? 0.5 : 0);
         string ck = "star:" + size;
         if (!Cache.TryGetValue(ck, out var c) || Math.Abs(c.Key - key) > 1e-9)
