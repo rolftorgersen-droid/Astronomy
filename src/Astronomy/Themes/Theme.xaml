@@ -9,8 +9,8 @@
     <Color x:Key="BorderColor">#26304F</Color>
     <Color x:Key="TextColor">#E8ECF8</Color>
     <Color x:Key="MutedColor">#8E99B8</Color>
-    <Color x:Key="AccentColor">#FB923C</Color>
-    <Color x:Key="Accent2Color">#FBB03C</Color>
+    <Color x:Key="AccentColor">#22D3EE</Color>
+    <Color x:Key="Accent2Color">#8B5CF6</Color>
     <Color x:Key="GoodColor">#34D399</Color>
     <Color x:Key="WarnColor">#FBBF24</Color>
     <Color x:Key="BadColor">#F87171</Color>
@@ -30,9 +30,9 @@
     <SolidColorBrush x:Key="HoverBrush" Color="#1F2A4A" />
 
     <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#EA580C" Offset="0" />
-        <GradientStop Color="#C2410C" Offset="0.5" />
-        <GradientStop Color="#9A3412" Offset="1" />
+        <GradientStop Color="#22D3EE" Offset="0" />
+        <GradientStop Color="#3B82F6" Offset="0.5" />
+        <GradientStop Color="#8B5CF6" Offset="1" />
     </LinearGradientBrush>
 
     <FontFamily x:Key="UiFont">Segoe UI Variable Display, Segoe UI</FontFamily>
@@ -201,7 +201,7 @@
     <!-- ============ ProgressBar ============ -->
     <Style TargetType="ProgressBar">
         <Setter Property="Height" Value="6" />
-        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource AccentGradient}" />
         <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template">
@@ -449,7 +449,7 @@
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#3A2414" />
+                            <Setter TargetName="Bd" Property="Background" Value="#16324A" />
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
                             <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
                         </Trigger>

@@ -53,8 +53,8 @@ public partial class App : Application
         base.OnStartup(e);
         DispatcherUnhandledException += OnUiException;
 
-        // Titelraden i temats färger (alla fönster): mörkblå som natthimlen, orange kant.
-        global::Astronomy.Infrastructure.ThemedTitleBar.AnvandForAllaFonster("SidebarBrush", "TextBrush", "AccentBrush", morkt: true);
+        // Titelraden i temats färger (alla fönster): mörkblå som natthimlen, diskret kant.
+        global::Astronomy.Infrastructure.ThemedTitleBar.AnvandForAllaFonster("SidebarBrush", "TextBrush", "BorderBrush", morkt: true);
         AppDomain.CurrentDomain.UnhandledException += OnFatalException;
         TaskScheduler.UnobservedTaskException += OnTaskException;
 
