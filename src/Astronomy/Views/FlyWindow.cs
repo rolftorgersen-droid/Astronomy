@@ -139,7 +139,7 @@ public sealed class FlyWindow : Window
         if (_target.Dso is { } dsoTarget && Astronomy.Controls.DsoPhotos.For(dsoTarget.M) is { } photoInfo)
             _arrival.Children.Add(new TextBlock
             {
-                Text = $"Bild: {photoInfo.Credit}. ESA/Hubble, CC BY 4.0.",
+                Text = $"Bild: {photoInfo.Credit} ({photoInfo.Source}, CC BY 4.0).",
                 TextWrapping = TextWrapping.Wrap, FontSize = 11.5, Opacity = 0.7, Margin = new Thickness(0, 8, 0, 0),
             });
         if (_target.Facts.Count > 0)

@@ -1,6 +1,6 @@
 Bilder av Messierobjekt i Flyg dit
 
-Bilderna kommer från ESA/Hubble (esahubble.org) och är släppta under Creative Commons Erkännande 4.0
+Bilderna kommer från ESA/Hubble (esahubble.org), ESO (eso.org) och NOIRLab (noirlab.edu) och är släppta under Creative Commons Erkännande 4.0
 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Bilder från NASA är fria att använda.
 Fotograf och länk för varje bild står i credits.tsv och visas i programmet när man kommer fram.
 

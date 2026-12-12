@@ -6,13 +6,13 @@ using System.Windows.Media.Imaging;
 namespace Astronomy.Controls;
 
 /// <summary>
-/// Riktiga bilder av Messierobjekt (ESA/Hubble, CC BY 4.0) som visas i Flyg dit när man ser objektet ungefär från jordens håll.
+/// Riktiga bilder av Messierobjekt (ESA/Hubble, ESO och NOIRLab, alla CC BY 4.0) som visas i Flyg dit när man ser objektet ungefär från jordens håll.
 /// Bilderna ligger i <c>Assets/Dso</c>: norr uppåt, öster åt vänster (som på himlen), svart himmel och mjuk kant.
 /// <c>credits.tsv</c> anger för varje objekt bildens bredd i bågminuter och vem som tagit den.
 /// </summary>
 public static class DsoPhotos
 {
-    public sealed record Info(int M, string Id, double WidthArcmin, string Credit, string Url);
+    public sealed record Info(int M, string Id, double WidthArcmin, string Credit, string Url, string Source);
 
     private static Dictionary<int, Info>? _index;
     private static readonly Dictionary<int, BitmapSource?> Cache = new();
@@ -38,7 +38,7 @@ public static class DsoPhotos
                             var f = line.Split('\t');
                             if (f.Length < 5 || !int.TryParse(f[0], out int m)) continue;
                             if (!double.TryParse(f[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double w)) continue;
-                            d[m] = new Info(m, f[1], w, f[3], f[4]);
+                            d[m] = new Info(m, f[1], w, f[3], f[4], f.Length > 5 && f[5].Length > 0 ? f[5] : "ESA/Hubble");
                         }
                     }
                 }
