@@ -136,6 +136,12 @@ public sealed class FlyWindow : Window
             _arrival.Children.Add(new TextBlock { Text = size, TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10) });
         if (_target.Description.Length > 0)
             _arrival.Children.Add(new TextBlock { Text = _target.Description, TextWrapping = TextWrapping.Wrap, FontSize = 13, LineHeight = 19 });
+        if (_target.Body is { } photoBody && PlanetPhotos.For(photoBody.Info.Id) is { } planetPhoto)
+            _arrival.Children.Add(new TextBlock
+            {
+                Text = $"Foto: {planetPhoto.Credit}. Fritt att använda.",
+                TextWrapping = TextWrapping.Wrap, FontSize = 11.5, Opacity = 0.7, Margin = new Thickness(0, 8, 0, 0),
+            });
         if (_target.Dso is { } dsoTarget && Astronomy.Controls.DsoPhotos.For(dsoTarget.M) is { } photoInfo)
             _arrival.Children.Add(new TextBlock
             {
@@ -233,7 +239,7 @@ public sealed class FlyWindow : Window
         {
             _arrival.Visibility = Visibility.Visible;
             // Galaxer och nebulosor visas som de ser ut härifrån (riktig bild) – där går det bara att zooma.
-            _orbitHint.Text = _target.Dso is not null
+            _orbitHint.Text = _target.Dso is not null || (_target.Body is { } hb && PlanetPhotos.For(hb.Info.Id) is not null)
                 ? "Rulla med musen för att komma närmare eller längre bort"
                 : "Dra med musen för att flyga runt · rulla för att komma närmare";
             var show = new DoubleAnimationUsingKeyFrames();

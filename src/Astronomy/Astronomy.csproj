@@ -33,6 +33,8 @@
     <EmbeddedResource Include="Assets\Sky\milkyway.jpg" LogicalName="Astronomy.Sky.milkyway.jpg" />
     <EmbeddedResource Include="Assets\Dso\*.jpg" LogicalName="Astronomy.Dso.%(Filename).jpg" />
     <EmbeddedResource Include="Assets\Dso\credits.tsv" LogicalName="Astronomy.Dso.credits.tsv" />
+    <EmbeddedResource Include="Assets\PlanetPhotos\*.jpg" LogicalName="Astronomy.PlanetPhotos.%(Filename).jpg" />
+    <EmbeddedResource Include="Assets\PlanetPhotos\credits.tsv" LogicalName="Astronomy.PlanetPhotos.credits.tsv" />
   </ItemGroup>
 
 </Project>

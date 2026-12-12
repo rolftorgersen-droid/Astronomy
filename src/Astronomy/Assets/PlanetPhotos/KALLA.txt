@@ -1,0 +1,5 @@
+Riktiga foton av planeterna och månen (Flyg dit)
+
+Alla bilder kommer från NASA:s bildbibliotek (images.nasa.gov) och är fria att använda (NASA-bilder omfattas
+i regel inte av upphovsrätt i USA). Rymdsond och fotograf står i credits.tsv och visas i programmet.
+Bearbetning: beskurna kring skivan, nedskalade till 1024×1024 och med svart himmel (tools/planet_photos.py).

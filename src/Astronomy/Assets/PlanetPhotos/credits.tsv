@@ -1,0 +1,10 @@
+# id	nasa_id	skivans_radie_andel	fotograf	länk
+mercury	PIA15160	0.8929	NASA/JHU APL/Carnegie Institution of Washington (MESSENGER)	https://images.nasa.gov/details/PIA15160
+venus	PIA23791	0.8929	NASA/JPL-Caltech (Mariner 10), bearbetning Kevin M. Gill	https://images.nasa.gov/details/PIA23791
+earth	as17-148-22727	0.8929	NASA (Apollo 17-besättningen, 1972)	https://images.nasa.gov/details/as17-148-22727
+moon	PIA00302	0.8929	NASA/JPL/USGS (Clementine)	https://images.nasa.gov/details/PIA00302
+mars	PIA00407	0.8929	NASA/JPL/USGS (Viking)	https://images.nasa.gov/details/PIA00407
+jupiter	PIA04866	0.8929	NASA/JPL/Space Science Institute (Cassini)	https://images.nasa.gov/details/PIA04866
+saturn	PIA06193	0.4082	NASA/JPL/Space Science Institute (Cassini)	https://images.nasa.gov/details/PIA06193
+uranus	PIA00032	0.8929	NASA/JPL (Voyager 2)	https://images.nasa.gov/details/PIA00032
+neptune	PIA01492	0.8929	NASA/JPL (Voyager 2)	https://images.nasa.gov/details/PIA01492

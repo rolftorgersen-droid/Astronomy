@@ -98,6 +98,9 @@ public sealed class FlyCanvas : FrameworkElement
             _dsoArt = SkyCanvas.BuildDsoArt(dso, ratio);
             try { _dsoModel = new DsoModel(dso, () => Dispatcher.BeginInvoke(new Action(InvalidateVisual))); } catch (Exception) { _dsoModel = null; }
         }
+        // Riktigt foto av planeten/månen läses in i förväg, så att det är klart när vi kommer fram.
+        if (t.Body is { } photoBody && PlanetPhotos.For(photoBody.Info.Id) is not null)
+            Task.Run(() => PlanetPhotos.Load(photoBody.Info.Id));
         _u = 0;
         _orbitDist = _stopLy;
         Update();
@@ -119,8 +122,8 @@ public sealed class FlyCanvas : FrameworkElement
     protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        // Galaxer och nebulosor vrids inte: de visas som de ser ut från jordens håll.
-        if (!Orbiting || _t?.Dso is not null) return;
+        // Galaxer, nebulosor och planeter med riktigt foto vrids inte – fotot visar dem från ett håll.
+        if (!Orbiting || _t?.Dso is not null || (_t?.Body is { } bb && PlanetPhotos.For(bb.Info.Id) is not null)) return;
         _dragging = true;
         _dragFrom = e.GetPosition(this);
         CaptureMouse();
@@ -359,7 +362,24 @@ public sealed class FlyCanvas : FrameworkElement
             double mag = body.Magnitude + 5 * Math.Log10(td / Math.Max(1e-15, _t.DistanceLy));
             double bpr = Math.Max(tpr, Math.Clamp(0.6 + 0.5 * (6.5 - mag), 1.2, 6));
             DrawMoons(dc, body, target, tp, bpr, behind: true);
-            DrawBodyDisk(dc, body, tp, bpr, cam, target, f, r, up);
+            // Sista biten av resan tonar det riktiga fotot in över klotet.
+            var photoInfo = PlanetPhotos.For(body.Info.Id);
+            double pw = photoInfo is null ? 0 : Math.Clamp((_u - 0.86) / 0.12, 0, 1);
+            var photo = pw > 0 ? PlanetPhotos.Load(body.Info.Id) : null;
+            if (photo is null) pw = 0;
+            if (pw < 1)
+            {
+                dc.PushOpacity(1 - pw);
+                DrawBodyDisk(dc, body, tp, bpr, cam, target, f, r, up);
+                dc.Pop();
+            }
+            if (photo is not null && photoInfo is not null && pw > 0)
+            {
+                double half = bpr / Math.Max(0.05, photoInfo.DiskFraction);
+                dc.PushOpacity(pw);
+                dc.DrawImage(photo, new Rect(tp.X - half, tp.Y - half, half * 2, half * 2));
+                dc.Pop();
+            }
             DrawMoons(dc, body, target, tp, bpr, behind: false);
         }
         else
