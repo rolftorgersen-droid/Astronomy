@@ -2,6 +2,13 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.20.0] – 2026-12-12
+
+- **Nytt**: Riktiga rymdbilder i Flyg dit – 103 av Messiers 110 galaxer, nebulosor och stjärnhopar visas med äkta foton från ESA/Hubble, ESO och NOIRLab när du kommer fram, i rätt storlek och vridning som på himlen. Fotografen står under FRAMME.
+- **Nytt**: Planeterna och månen visas med riktiga foton från NASA:s rymdsonder (bl.a. Cassini, Voyager, Viking, MESSENGER och Apollo 17) när du kommer fram.
+- **Förbättrat**: Resan till galaxer och nebulosor går jämnt även på datorer utan eget grafikkort – bilden räknas fram en gång i stället för i varje bildruta.
+- **Förbättrat**: Framme vid en galax, nebulosa eller planet med foto zoomar du med mushjulet (objektet vrids inte längre, så bilden alltid ser riktig ut).
+
 ## [1.19.5] – 2026-12-12
 
 - **Rättat**: Planeter, solen, Vintergatan och nebulosor blir skarpa även på datorer där Windows skalar upp skärmen (till exempel 125 % eller 150 % på bärbara datorer). Bilderna räknas nu fram i skärmens riktiga upplösning i stället för att förstoras.
