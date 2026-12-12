@@ -43,7 +43,7 @@ def icon():
         layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         dd = ImageDraw.Draw(layer)
         rx, ry = R * 1.85, R * 0.5
-        for i, (w, col) in enumerate([(34, (34, 211, 238, 255)), (14, (139, 92, 246, 255))]):
+        for i, (w, col) in enumerate([(34, (251, 176, 60, 255)), (14, (234, 88, 12, 255))]):
             off = i * 46
             dd.ellipse([cx - rx - off, cy - ry - off * 0.27, cx + rx + off, cy + ry + off * 0.27], outline=col, width=w)
         layer = layer.rotate(-18, center=(cx, cy), resample=Image.BICUBIC)
@@ -71,7 +71,7 @@ def icon():
             dz = math.sqrt(1 - rr)
             shade = max(0.0, dx * lx + dy * ly + dz * lz)
             t = (dx + dy + 2) / 4
-            base = lerp((34, 211, 238), (139, 92, 246), t)
+            base = lerp((251, 176, 60), (234, 88, 12), t)
             k = 0.25 + 0.85 * shade
             col = tuple(min(255, int(c * k + 60 * shade ** 8)) for c in base)
             a = 255 if rr < 0.985 else int(255 * (1 - rr) / 0.015)
@@ -126,7 +126,7 @@ def logo(ic, path):
     grad = Image.new("RGBA", (W, H))
     gp = grad.load()
     for x in range(W):
-        col = lerp((232, 236, 248), (34, 211, 238), max(0, min(1, (x - 320) / 700)))
+        col = lerp((232, 236, 248), (251, 176, 60), max(0, min(1, (x - 320) / 700)))
         for y in range(H): gp[x, y] = col + (255,)
     im.paste(grad, (0, 0), text)
     d.text((326, 190), "Stjärnhimlen · solsystemet · astrofysik", font=reg, fill=(142, 153, 184, 255))
