@@ -2,6 +2,10 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.19.4] – 2026-12-12
+
+- **Förbättrat**: Ramen längst upp (titelraden) har samma färger som programmet i Windows 11.
+
 ## [1.19.3] – 2026-12-12
 
 - **Förbättrat**: Astronomy har fått en ny programikon och logotyp med en orange planet och ring, så att programmet är lättare att känna igen på skrivbordet och i aktivitetsfältet.
