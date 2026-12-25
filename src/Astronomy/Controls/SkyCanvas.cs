@@ -1111,7 +1111,10 @@ public sealed class SkyCanvas : FrameworkElement
             if (!Project(h, out var p, -0.2) || !OnScreen(p, 0)) continue;
             bool main = i % 2 == 0;
             var ft = Text(names[i], main ? 17 : 12.5, main ? Rgb(232, 236, 248) : Rgb(150, 170, 160), bold: main);
-            dc.DrawText(ft, new Point(p.X - ft.Width / 2, p.Y + 6));
+            // Håll bokstaven ovanför raden med synfält till vänster och knapparna till höger.
+            double buttons = ActualWidth >= 800 ? 310 : 110;
+            double bottom = ActualHeight - (p.X > ActualWidth - buttons ? 52 : 34);
+            dc.DrawText(ft, new Point(p.X - ft.Width / 2, Math.Min(p.Y + 6, bottom - ft.Height)));
         }
     }
 

@@ -226,9 +226,36 @@ public partial class SkyView : UserControl
         if (_playing) parts.Add($"Tiden går: {((ComboBoxItem)SpeedBox.SelectedItem).Content}");
         if (local.Year is < 1800 or > 2050) parts.Add("⚠ planetlägena är osäkra utanför åren 1800–2050");
         SubText.Text = string.Join("  ·  ", parts);
+        UpdateDaylight();
 
         if (!DateInput.IsKeyboardFocusWithin)
             DateInput.Text = local.ToString("yyyy-MM-dd HH:mm", Sv);
+    }
+
+    private bool _daylightHidden;
+
+    /// <summary>Visar en förklaring när dagsljuset döljer stjärnorna, så att det inte ser ut som ett fel.</summary>
+    private void UpdateDaylight()
+    {
+        double sun = Sky.SunAltitude;
+        bool show = AppSettings.Current.RealisticSky && sun > -6 && Sky.Eyepiece is null && _tour is null && !_daylightHidden;
+        DaylightPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (show)
+            DaylightText.Text = sun >= 0
+                ? "Solen är uppe, så stjärnorna syns inte – precis som i verkligheten."
+                : "Himlen är fortfarande ljus, så bara de allra ljusaste stjärnorna syns.";
+    }
+
+    private void ShowStars_Click(object sender, RoutedEventArgs e)
+    {
+        ChipRealistic.IsChecked = false;
+        Chip_Click(ChipRealistic, e);
+    }
+
+    private void HideDaylight_Click(object sender, RoutedEventArgs e)
+    {
+        _daylightHidden = true;
+        UpdateDaylight();
     }
 
     private static string Twilight(double sunAlt) => sunAlt switch
@@ -337,6 +364,8 @@ public partial class SkyView : UserControl
         s.NightMode = ChipNight.IsChecked == true;
         s.Save();
         Sky.RefreshStyle();
+        if (ReferenceEquals(sender, ChipRealistic)) _daylightHidden = false;
+        UpdateDaylight();
     }
 
     private double _fovBeforeInstrument = 100;
@@ -348,6 +377,7 @@ public partial class SkyView : UserControl
         if (inst is not null && Sky.Eyepiece is null) _fovBeforeInstrument = Sky.Fov;
         Sky.Eyepiece = inst;
         Sky.Fov = inst is null ? _fovBeforeInstrument : Sky.EyepieceFov(inst);
+        UpdateDaylight();
         HintText.Visibility = Visibility.Collapsed;
         BuildInstrumentCard(inst);
     }
@@ -417,6 +447,7 @@ public partial class SkyView : UserControl
         _tourStep = 0;
         TourPanel.Visibility = Visibility.Visible;
         ApplyTourStep();
+        UpdateDaylight();
     }
 
     private void ApplyTourStep()
@@ -473,6 +504,7 @@ public partial class SkyView : UserControl
     {
         _tour = null;
         TourPanel.Visibility = Visibility.Collapsed;
+        UpdateDaylight();
     }
 
     private void MagSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

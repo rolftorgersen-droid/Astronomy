@@ -2,6 +2,11 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.21.1] – 2026-12-25
+
+- **Förbättrat**: När det är ljust ute förklarar Himlen nu varför stjärnorna inte syns, med knappen Visa stjärnorna ändå.
+- **Rättat**: Väderstrecken längst ned på himlen hamnar inte längre ovanpå texten om synfält och riktning.
+
 ## [1.21.0] – 2026-12-25
 
 - **Förbättrat**: Astronomy fungerar bättre i små fönster. Menyn visar bara ikoner (namnet syns när du pekar), sidopanelerna blir smalare och knapparna på Himlen nu tar mindre plats – så att himlen, diagrammen och planetsystemen får mer utrymme.
