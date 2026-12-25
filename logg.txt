@@ -1,0 +1,50 @@
+01_himlen_kvall: 1028×749
+02_himlen_orion: 1028×749
+03_himlen_hela: 1028×749
+04_himlen_andromeda: 1028×749
+05_himlen_orionnebulosan: 1028×749
+05b_himlen_jupiter: 1028×749
+05c_teleskop_jupiter: 1028×749
+05d_teleskop_saturnus: 1028×749
+05e_teleskop_manen: 1028×749
+05f_kikare_plejaderna: 1028×749
+05g_teleskop_dagtid: 1028×749
+06_tur_stjarnas_liv: 1028×749
+07_tour_ui: 1028×749
+10_handelser: 1028×749
+11_satelliter: 1028×749
+11b_kometer: 1028×749
+09_i_kvall: 1028×749
+12_solsystemet: 1028×749
+13_stjarnors_liv: 1028×749
+14_exoplaneter: 1028×749
+15_kosmologi: 1028×749
+16_fysiklabb: 1028×749
+17_quiz: 1028×749
+18_stjarnkarta: 1028×749
+19_om: 1028×749
+20_solsystemet_saturnus: 1028×749
+21_solsystemet_jupiter: 1028×749
+30_flyg_jupiter: 1044×788
+31_flyg_saturnus: 1044×788
+32_flyg_saturnus_snett: 1044×788
+33_flyg_mars: 1044×788
+34_flyg_manen: 1044×788
+35_flyg_venus: 1044×788
+36_flyg_solen: 1044×788
+37_flyg_betelgeuse: 1044×788
+38_flyg_vega: 1044×788
+39_flyg_rigel: 1044×788
+40_flyg_andromeda: 1044×788
+41_flyg_orionnebulosan: 1044×788
+42_flyg_m13: 1044×788
+43_flyg_halvvags_sirius: 1044×788
+47_flyg_trappist-1: 1030×774
+47_flyg_kepler-90: 1030×774
+12 dvärgplaneter och asteroider (JPL) · 989 kometer (Minor Planet Center, 25 dec. 14:13)
+44_flyg_pluto: 1044×788
+45_flyg_ceres: 1044×788
+Ljusaste kometen: 161P/Hartley-IRAS mag 11.5, r 1.33, Δ 1.73
+46_flyg_komet: 1044×788
+Ceres: mag 7.0, r 2.613, Δ 1.659, RA/Dek 7.503 h / 28.61°
+Klart.
