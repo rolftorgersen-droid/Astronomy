@@ -15,7 +15,7 @@
         <!-- ================= Massa och uppspelning ================= -->
         <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Width="300">
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" x:Name="TitlePanel" Width="300">
                     <TextBlock Text="Stjärnors liv" FontSize="19" FontWeight="SemiBold" />
                     <TextBlock x:Name="FateText" Style="{StaticResource Muted}" Margin="0,3,0,0" TextWrapping="Wrap" />
                 </StackPanel>
@@ -63,7 +63,7 @@
                     <Grid>
                         <c:HrCanvas x:Name="Hr" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,14,0">
-                            <TextBlock IsHitTestVisible="False" Foreground="#A0AECB" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"
+                            <TextBlock x:Name="HrHint" IsHitTestVisible="False" Foreground="#A0AECB" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"
                                        Text="Rulla för att zooma · dra för att flytta · klicka på en stjärna" />
                             <TextBox x:Name="StarSearch" Width="150" KeyDown="StarSearch_KeyDown"
                                      ToolTip="Skriv en stjärna, t.ex. Betelgeuse, Vega eller Sirius, och tryck Enter" />

@@ -52,5 +52,7 @@ Säg ärligt att programmet inte har körts i molnmiljön – kontrollen där ä
 - `Astro/Journey.cs` + `Controls/FlyCanvas.cs` + `Views/FlyWindow.cs` – Flyg dit (3D-resa genom stjärnornas verkliga lägen, restider på riktigt, tidsdilatation).
 - `Services/Updater.cs` – uppdateringar (version.json på rolfit.se, reserv GitHub-release); samma lösning som i Rolfs andra program.
 - `installer/Astronomy.iss` (Inno Setup), `web/` (nedladdningssida, version.json, programkort) och `.github/workflows/build.yml`.
+- `Infrastructure/Responsive.cs` – smalare sidopaneler i små fönster (kopplas i `MainWindow.Navigate`); menyn blir ikoner under 1280 bildpunkter (`SetCompactMenu`).
+- `LICENSE` (MIT) gäller bara koden. Bilder och data: `DATA-LICENSER.md` – fyll på när en ny bild eller datakälla läggs till.
 - `Views/` – sidorna. `InfoRenderer` ritar informationspanelerna.
 - `Data/` – stjärnor (HYG 4.1), stjärnbildslinjer (Stellarium) och exoplaneter (Open Exoplanet Catalogue), byggs med skripten i `tools/`.

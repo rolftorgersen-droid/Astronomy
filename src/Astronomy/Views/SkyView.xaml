@@ -16,7 +16,7 @@
         <!-- ================= Tid och plats ================= -->
         <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" MinWidth="330">
+                <StackPanel x:Name="DatePanel" DockPanel.Dock="Left" VerticalAlignment="Center" MinWidth="330">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock x:Name="DateText" Text="–" FontSize="19" FontWeight="SemiBold" />
                         <Border x:Name="LiveBadge" Margin="10,0,0,0" CornerRadius="6" Padding="7,1" VerticalAlignment="Center"
@@ -56,7 +56,7 @@
 
         <!-- ================= Vad som visas + sök ================= -->
         <DockPanel Grid.Row="1" Margin="20,10,20,4">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+            <StackPanel x:Name="SearchPanel" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                 <ComboBox x:Name="InstrumentBox" Width="200" Margin="0,0,10,0" SelectionChanged="InstrumentBox_SelectionChanged"
                           ToolTip="Se himlen som i en kikare eller ett teleskop" />
                 <TextBox x:Name="SearchBox" Width="200" KeyDown="SearchBox_KeyDown" ToolTip="Sök stjärna, planet, stjärnbild eller Messierobjekt, t.ex. Vega, Mars, Orion eller M42" />
@@ -118,7 +118,7 @@
                     <c:SkyCanvas x:Name="Sky" />
                     <!-- Snabbval av riktning -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10">
-                        <TextBlock Text="Titta mot" IsHitTestVisible="False" Foreground="#C8D2EB" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock x:Name="LookLabel" Text="Titta mot" IsHitTestVisible="False" Foreground="#C8D2EB" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <Button Style="{StaticResource ToolButton}" Content="N" Tag="0" Click="Look_Click" ToolTip="Norr" />
                         <Button Style="{StaticResource ToolButton}" Content="O" Tag="90" Click="Look_Click" ToolTip="Öster" />
                         <Button Style="{StaticResource ToolButton}" Content="S" Tag="180" Click="Look_Click" ToolTip="Söder" />
@@ -129,14 +129,14 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10">
                         <Button Style="{StaticResource ToolButton}" Click="Fullscreen_Click" ToolTip="Himlen över hela skärmen (F11)" Margin="0,0,4,0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE740;" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Helskärm" />
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE740;" VerticalAlignment="Center" />
+                                <TextBlock x:Name="FullscreenButtonText" Text="Helskärm" Margin="6,0,0,0" />
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource ToolButton}" Click="Wallpaper_Click" ToolTip="Levande stjärnhimmel som skrivbordsbakgrund, på en eller flera skärmar" Margin="0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE7F4;" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock x:Name="WallpaperButtonText" Text="Skrivbordsbakgrund" />
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE7F4;" VerticalAlignment="Center" />
+                                <TextBlock x:Name="WallpaperButtonText" Text="Skrivbordsbakgrund" Margin="6,0,0,0" />
                             </StackPanel>
                         </Button>
                     </StackPanel>

@@ -538,7 +538,7 @@ public static class ObjectInfoBuilder
         if (!double.IsNaN(teq)) info.Rows.Add(("Jämviktstemperatur", $"≈ {N(teq, 0)} K ({N(teq - 273.15, 0)} °C)"));
         var (hzIn, hzOut) = p.HabitableZone;
         if (!double.IsNaN(hzIn))
-            info.Rows.Add(("Beboelig zon", $"{N(hzIn, 2)}–{N(hzOut, 2)} AU – planeten är {(p.InHabitableZone ? "INNANFÖR zonen" : double.IsNaN(p.A) ? "okänd" : p.A < hzIn ? "för nära (för varm)" : "för långt ut (för kall)")}"));
+            info.Rows.Add(("Beboelig zon", $"{N(hzIn, 2)}–{N(hzOut, 2)} AU – planeten är {(p.InHabitableZone ? "i zonen" : double.IsNaN(p.A) ? "okänd" : p.A < hzIn ? "för nära (för varm)" : "för långt ut (för kall)")}"));
 
         info.Facts.Add(("Stjärna", p.Star));
         if (p.StarSpect.Length > 0) info.Facts.Add(("Spektraltyp", p.StarSpect));
@@ -863,6 +863,14 @@ public static class ObjectInfoBuilder
         >= 10 => N(x, 0),
         >= 1 => N(x, 1),
         >= 0.01 => N(x, 2),
+        // Små tal med två värdesiffror, t.ex. 0,00053 i stället för 5,286E−4.
+        >= 1e-6 => Small(x),
         _ => x.ToString("0.###E+0", Sv),
     };
+
+    private static string Small(double x)
+    {
+        int decimals = 1 - (int)Math.Floor(Math.Log10(x));
+        return Math.Round(x, decimals).ToString("0." + new string('#', decimals), Sv);
+    }
 }

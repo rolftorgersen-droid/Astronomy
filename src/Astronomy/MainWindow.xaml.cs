@@ -49,9 +49,41 @@ public partial class MainWindow : Window
             SkyScreens.CloseAll();
         };
 
+        SizeChanged += (_, e) => SetCompactMenu(e.NewSize.Width < CompactMenuWidth);
+
         Navigate("Sky");
         Log.Info("Astronomy startade");
         if (!App.ScreenshotMode) StartUpdateChecks();
+    }
+
+    /// <summary>I fönster smalare än så visar menyn bara ikoner, så att innehållet får plats.</summary>
+    private const double CompactMenuWidth = 1280;
+    private bool _compactMenu;
+
+    private void SetCompactMenu(bool compact)
+    {
+        if (compact == _compactMenu) return;
+        _compactMenu = compact;
+
+        var text = compact ? Visibility.Collapsed : Visibility.Visible;
+        SidebarColumn.Width = new GridLength(compact ? 80 : 276);
+        SidebarPanel.Margin = compact ? new Thickness(8, 18, 8, 14) : new Thickness(14, 18, 14, 14);
+        LogoText.Visibility = text;
+        VersionCard.Visibility = text;
+
+        foreach (var child in NavPanel.Children)
+        {
+            if (child is TextBlock heading)
+            {
+                heading.Visibility = text;
+            }
+            else if (child is RadioButton { Content: StackPanel { Children: [TextBlock icon, TextBlock label] } } button)
+            {
+                icon.Margin = new Thickness(0, 0, compact ? 0 : 12, 0);
+                label.Visibility = text;
+                button.ToolTip = compact ? label.Text : null;
+            }
+        }
     }
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
@@ -78,7 +110,13 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Visar en sida (används av skärmbildsläget).</summary>
-    public void ShowView(string key) => Navigate(key);
+    public void ShowView(string key)
+    {
+        foreach (var button in NavPanel.Children.OfType<RadioButton>())
+            if (button.Tag is string tag && tag == key) button.IsChecked = true;
+        Navigate(key);
+    }
+
     public object? CurrentView => Host.Content;
 
     private void VersionCard_Click(object sender, MouseButtonEventArgs e) => NavAbout.IsChecked = true;
@@ -106,6 +144,7 @@ public partial class MainWindow : Window
                 _ => throw new ArgumentOutOfRangeException(nameof(key)),
             };
             _views[key] = view;
+            Responsive.Attach(view);
         }
         Host.Content = view;
     }

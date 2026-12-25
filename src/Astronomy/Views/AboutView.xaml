@@ -76,6 +76,12 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="Licens" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
+            <Border Style="{StaticResource Card}">
+                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
+                           Text="Astronomy har öppen källkod. Programkoden får användas, ändras och spridas fritt enligt MIT-licensen. Bilderna, stjärnkatalogen och andra data har egna licenser, som står här under." />
+            </Border>
+
             <TextBlock Text="Data och tack" Style="{StaticResource H2}" FontSize="17" Margin="0,26,0,12" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>

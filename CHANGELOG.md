@@ -2,6 +2,15 @@
 
 Alla viktiga ändringar i Astronomy. Versionsnumret ändras i `Directory.Build.props`.
 
+## [1.21.0] – 2026-12-25
+
+- **Förbättrat**: Astronomy fungerar bättre i små fönster. Menyn visar bara ikoner (namnet syns när du pekar), sidopanelerna blir smalare och knapparna på Himlen nu tar mindre plats – så att himlen, diagrammen och planetsystemen får mer utrymme.
+- **Förbättrat**: Hjälptexterna lägger sig inte längre ovanpå knapparna när himlen eller HR-diagrammet är litet.
+- **Förbättrat**: Små tal skrivs så att de går att läsa, till exempel 0,00053 i stället för 5,286E−4.
+- **Rättat**: Hela namnet Kometer och dvärgplaneter syns i menyn.
+- **Rättat**: Exoplaneter i den beboeliga zonen beskrivs tydligare.
+- **Nytt**: Astronomy har öppen källkod med MIT-licens. Bilderna och datan har egna licenser, som står under Om Astronomy.
+
 ## [1.20.0] – 2026-12-12
 
 - **Nytt**: Riktiga rymdbilder i Flyg dit – 103 av Messiers 110 galaxer, nebulosor och stjärnhopar visas med äkta foton från ESA/Hubble, ESO och NOIRLab när du kommer fram, i rätt storlek och vridning som på himlen. Fotografen står under FRAMME.

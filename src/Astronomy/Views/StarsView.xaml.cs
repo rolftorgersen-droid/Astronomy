@@ -27,6 +27,8 @@ public partial class StarsView : UserControl
     public StarsView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => TitlePanel.Width = e.NewSize.Width < Responsive.NarrowPage ? 220 : 300;
+        Hr.SizeChanged += (_, e) => HrHint.Visibility = e.NewSize.Width >= 780 ? Visibility.Visible : Visibility.Collapsed;
 
         foreach (var (name, m) in new (string, double)[]
                  {

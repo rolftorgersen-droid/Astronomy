@@ -30,6 +30,24 @@ public partial class SkyView : UserControl
     private bool _follow;
     private bool _loading = true;
 
+    /// <summary>I smala fönster får sökraden en egen rad, så att knapparna för vad som visas inte staplas på höjden.</summary>
+    private void FitPage(double width)
+    {
+        bool narrow = width < Responsive.NarrowPage;
+        DockPanel.SetDock(SearchPanel, narrow ? Dock.Top : Dock.Right);
+        SearchPanel.Margin = new Thickness(0, 0, 0, narrow ? 8 : 0);
+        DatePanel.MinWidth = narrow ? 250 : 330;
+    }
+
+    /// <summary>När himlen är liten göms hjälptexter som annars hamnar ovanpå knapparna.</summary>
+    private void FitSky(double width)
+    {
+        static Visibility Show(bool show) => show ? Visibility.Visible : Visibility.Collapsed;
+        HintText.Opacity = width >= 820 ? 1 : 0;   // Visibility styrs av om man börjat titta runt
+        LookLabel.Visibility = Show(width >= 600);
+        FullscreenButtonText.Visibility = WallpaperButtonText.Visibility = Show(width >= 800);
+    }
+
     private City _city = Cities.Default;
     private SkyFrame _frame;
     private List<BodyState> _bodies;
@@ -37,6 +55,8 @@ public partial class SkyView : UserControl
     public SkyView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => FitPage(e.NewSize.Width);
+        Sky.SizeChanged += (_, e) => FitSky(e.NewSize.Width);
         var s = AppSettings.Current;
 
         _city = Cities.Find(s.City);
