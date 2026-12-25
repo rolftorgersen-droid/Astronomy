@@ -86,7 +86,7 @@ Programmet uppdaterar sig självt när en ny version finns.
 ## Bygga
 
 Öppna `Astronomy.slnx` i Visual Studio 2022 (17.14 eller senare) och kör. Versionsnumret ändras bara i `Directory.Build.props`.
-GitHub Actions bygger och publicerar bara när en ny version släpps.
+GitHub Actions kontrollerar varje ändring, men publicerar bara när en ny version släpps.
 
 ## Licens
 
